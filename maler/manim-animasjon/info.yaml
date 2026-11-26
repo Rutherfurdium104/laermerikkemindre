@@ -1,0 +1,7 @@
+tittel: Skriv tittel her
+beskrivelse: Én setning om hva animasjonen viser.
+fag: [matte9]
+trinn: ["9"]
+tagger: [geometri]
+kvalitet: middels   # lav / middels / hoy
+# scene: MinScene   # hvis filen har flere scener

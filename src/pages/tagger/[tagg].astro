@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import IllKort from '../../components/IllKort.astro';
+import { tagger, illustrasjoner, hentTimer, timeUrl, gruppeNavn, fagMap, url } from '../../lib/data';
+import { penDato } from '../../lib/timeplan';
+export function getStaticPaths() {
+  return Object.keys(tagger).map((tagg) => ({ params: { tagg } }));
+}
+const { tagg } = Astro.params;
+const ill = illustrasjoner.filter((i) => i.tagger.includes(tagg));
+const timer = (await hentTimer()).filter((t) => t.tagger.includes(tagg)).reverse();
+---
+<Layout tittel={`# ${tagger[tagg]}`} aktiv="tagger">
+  <a class="liten" href={url('tagger/')}>← Alle tagger</a>
+  <h1># {tagger[tagg]}</h1>
+  <h2>Illustrasjoner</h2>
+  {ill.length ? <div class="rutenett">{ill.map((i) => <IllKort ill={i} />)}</div> : <p class="tom">Ingen illustrasjoner med denne taggen.</p>}
+  <h2>Timer</h2>
+  {timer.length ? (
+    <ul class="timer">
+      {timer.map((t) => <li><a href={timeUrl(t.id)}><span class="etikett fag" style={`--f:${fagMap[t.fag].farge}`}>{gruppeNavn(t.gruppe)}</span> {penDato(t.dato)}{t.tittel && ` – ${t.tittel}`}</a></li>)}
+    </ul>
+  ) : <p class="tom">Ingen timer med denne taggen.</p>}
+</Layout>
+<style>
+  .timer { list-style: none; padding: 0; display: grid; gap: .4rem; }
+</style>

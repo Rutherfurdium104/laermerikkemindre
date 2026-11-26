@@ -1,0 +1,7 @@
+# Å GJØRE – vises på forsiden.
+# Sett "gjort: true" (eller slett linjen) når noe er ferdig.
+# viktig: true gir rød markering. frist er valgfri.
+- { tekst: "Forberede 1P", frist: 2026-11-27 }
+- { tekst: "Forberede 9D matte", frist: 2026-11-27 }
+- { tekst: "Rette prøver" }
+- { tekst: "Eksamensvakt rom 32", viktig: true }

@@ -1,0 +1,6 @@
+tittel: Skriv tittel her
+beskrivelse: Én setning om hva illustrasjonen viser.
+fag: [matte9]          # id-er fra innhold/fag.yaml
+trinn: ["9"]           # 8, 9, 10, vg1, vg2, vg3
+tagger: [funksjoner]   # id-er fra innhold/tagger.yaml
+# vis_kode: true       # vis Python-koden under grafikken (fint i IT2)

@@ -1,0 +1,22 @@
+---
+// Viser en illustrasjon (interaktiv HTML, video, bilde) med fullskjermknapp.
+import { type Illustrasjon, illFil, url } from '../lib/data';
+interface Props { ill: Illustrasjon; lenke?: boolean }
+const { ill, lenke = false } = Astro.props;
+---
+{ill.visning === 'feil' ? (
+  <div class="visning"><div class="feil">
+    <strong>Illustrasjonen «{ill.tittel}» kunne ikke bygges.</strong>
+    <pre>{ill.feil}</pre>
+  </div></div>
+) : ill.filer.map((fil) => (
+  <div class="visning galleri">
+    {ill.visning === 'html' && <iframe class="ramme" src={illFil(ill, fil)} title={ill.tittel} loading="lazy" allow="fullscreen"></iframe>}
+    {ill.visning === 'video' && <video class="ramme" src={illFil(ill, fil)} controls preload="metadata"></video>}
+    {ill.visning === 'bilde' && <img class="ramme" src={illFil(ill, fil)} alt={ill.tittel} loading="lazy" />}
+    <div class="verktoy">
+      {lenke && <a class="knapp" href={url(`illustrasjoner/${ill.slug}/`)}>Åpne</a>}
+      <button class="knapp" data-fullskjerm type="button" title="Fullskjerm (Esc for å gå ut)">⛶ Fullskjerm</button>
+    </div>
+  </div>
+))}

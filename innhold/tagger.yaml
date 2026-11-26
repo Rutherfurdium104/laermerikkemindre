@@ -1,0 +1,58 @@
+# FAST TAGGLISTE
+# Bruk bare tagger herfra (siden sjekker dette når den bygges, så du ikke får både
+# "funksjon" og "funksjoner"). Legg gjerne til nye – id: Visningsnavn
+
+# Matematikk
+tall: Tall og tallforståelse
+brok: Brøk
+prosent: Prosent
+potenser: Potenser og røtter
+algebra: Algebra
+likninger: Likninger
+ulikheter: Ulikheter
+funksjoner: Funksjoner
+lineaere-funksjoner: Lineære funksjoner
+andregradsfunksjoner: Andregradsfunksjoner
+eksponentialfunksjoner: Eksponentialfunksjoner
+vekst: Vekst og vekstfaktor
+proporsjonalitet: Proporsjonalitet
+geometri: Geometri
+pytagoras: Pytagoras
+areal-volum: Areal og volum
+formlikhet: Formlikhet
+trigonometri: Trigonometri
+statistikk: Statistikk
+sannsynlighet: Sannsynlighet
+okonomi: Personlig økonomi
+modellering: Modellering
+regneark: Regneark
+
+# Naturfag
+partikkelmodellen: Partikkelmodellen
+kjemi: Kjemi
+grunnstoffer: Grunnstoffer og periodesystemet
+reaksjoner: Kjemiske reaksjoner
+syrer-baser: Syrer og baser
+fysikk: Fysikk
+krefter: Krefter og bevegelse
+energi: Energi
+elektrisitet: Elektrisitet
+lys-lyd: Lys og lyd
+celler: Celler
+kropp-helse: Kropp og helse
+okologi: Økologi
+klima: Klima og bærekraft
+jorda-universet: Jorda og universet
+forskning: Utforskende arbeid
+
+# Programmering / IT2
+programmering: Programmering
+python: Python
+algoritmer: Algoritmer
+sortering: Sortering
+datastrukturer: Datastrukturer
+oop: Objektorientering
+webutvikling: Webutvikling
+datavisualisering: Datavisualisering
+simulering: Simulering
+spillutvikling: Spillutvikling

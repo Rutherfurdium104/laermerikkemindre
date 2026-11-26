@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { tagger, illustrasjoner, hentTimer, url } from '../../lib/data';
+const timer = await hentTimer();
+const liste = Object.entries(tagger).map(([id, navn]) => ({
+  id, navn,
+  n: illustrasjoner.filter((i) => i.tagger.includes(id)).length + timer.filter((t) => t.tagger.includes(id)).length,
+}));
+---
+<Layout tittel="Tagger" aktiv="tagger">
+  <h1>Tagger</h1>
+  <p class="dempet">Tema på tvers av fag og trinn. Listen redigeres i <code>innhold/tagger.yaml</code>.</p>
+  <div class="sky">
+    {liste.map((t) => <a class:list={['etikett', { tom: t.n === 0 }]} href={url(`tagger/${t.id}/`)}># {t.navn} <span class="dempet">{t.n}</span></a>)}
+  </div>
+</Layout>
+<style>
+  .sky { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .sky .etikett { font-size: .92rem; padding: .3rem .8rem; background: var(--flate); border: 1px solid var(--linje); }
+  .sky .tom { opacity: .5; font-style: normal; }
+</style>

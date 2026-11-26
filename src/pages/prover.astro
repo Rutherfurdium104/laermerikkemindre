@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { prover, gruppeNavn, grupper, fagMap, redigerUrl } from '../lib/data';
+import { penDato } from '../lib/timeplan';
+---
+<Layout tittel="Prøver og vurderinger" aktiv="prover">
+  <div class="overskrift-rad">
+    <h1>Prøver og vurderinger</h1>
+    <a class="knapp" href={redigerUrl('innhold/prover.yaml')} target="_blank" rel="noopener">✎ Rediger listen</a>
+  </div>
+  <p class="dempet">Bare datoer og tema. Resultater og elevinformasjon hører ikke hjemme her, fordi siden er offentlig tilgjengelig.</p>
+  <div class="kort">
+    {prover.length === 0 ? <p class="tom">Ingen prøver lagt inn.</p> : (
+      <table>
+        <thead><tr><th>Dato</th><th>Gruppe</th><th>Hva</th></tr></thead>
+        <tbody>
+          {prover.map((p) => (
+            <tr data-dato={p.dato}>
+              <td>{penDato(p.dato)}</td>
+              <td><span class="etikett fag" style={`--f:${fagMap[grupper[p.gruppe]?.fag]?.farge}`}>{gruppeNavn(p.gruppe)}</span></td>
+              <td>{p.tittel}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</Layout>
+<script>
+  import { iso } from '../lib/timeplan';
+  const idag = iso(new Date());
+  document.querySelectorAll<HTMLElement>('tr[data-dato]').forEach((tr) => { if (tr.dataset.dato! < idag) tr.classList.add('forbi'); });
+</script>
+<style>
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--linje); }
+  th { font-size: .8rem; color: var(--dempet); text-transform: uppercase; letter-spacing: .05em; }
+  tr.forbi { opacity: .5; }
+</style>

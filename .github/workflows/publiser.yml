@@ -1,0 +1,74 @@
+name: Bygg og publiser
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer Python-pakker
+        run: pip install -r requirements.txt
+
+      # Ferdigbygde illustrasjoner gjenbrukes, så bare endrede skript kjøres
+      - uses: actions/cache@v4
+        with:
+          path: .illustrasjon-cache
+          key: illustrasjoner-${{ github.run_id }}
+          restore-keys: illustrasjoner-
+
+      - name: Trengs manim?
+        id: plan
+        run: python verktoy/bygg_illustrasjoner.py --plan
+
+      - name: Installer manim (bare når en animasjon er endret)
+        if: steps.plan.outputs.manim == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg
+          pip install -r requirements-manim.txt
+
+      - name: Bygg illustrasjoner
+        run: python verktoy/bygg_illustrasjoner.py
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bygg nettsiden
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  publiser:
+    needs: bygg
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

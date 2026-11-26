@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.illustrasjon-cache/
+public/grafikk/
+src/generert/
+__pycache__/
+ut/
+media/
+.venv/
+.DS_Store

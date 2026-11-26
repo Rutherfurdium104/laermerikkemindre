@@ -1,0 +1,41 @@
+# TIMEPLAN – HØST 2026
+# Gjelder fra/til dato. Til våren lager du en ny fil (f.eks. 2027-var.yaml).
+navn: Høst 2026
+fra: 2026-08-17
+til: 2026-12-20
+
+# A/B-uker: oppgi én uke du VET hva er (ISO-ukenummer). Siden regner ut resten.
+# Uke 49 (30.11–4.12) er B-uke (naturfag tirsdag).
+ab_referanse: { uke: 49, er: B }
+
+# Unntak: uker som er fri, eller der A/B-rytmen brytes.
+unntak:
+  40: fri     # høstferie (sjekk!)
+  # 51: A     # eksempel: tving uke 51 til A-uke
+
+# Timer som er HELT LIKE i A- og B-uker
+alle_uker:
+  mandag:
+    - { tid: "08:30-09:15", gruppe: 9d-matte, rom: "32" }
+    - { tid: "10:20-11:50", gruppe: 1p, rom: "302" }
+    - { tid: "13:15-14:00", gruppe: 9e-matte, rom: "23" }
+  tirsdag:
+    - { tid: "10:20-11:50", gruppe: it2, rom: B42 }
+  onsdag:
+    - { tid: "08:30-10:00", gruppe: 9e-matte, rom: "23" }
+    - { tid: "12:45-14:15", gruppe: it2, rom: B42 }
+    - { tid: "14:30-16:00", gruppe: 9e-nat, rom: "23" }
+  torsdag:
+    - { tid: "10:20-11:50", gruppe: 1p, rom: "205" }
+    - { tid: "12:30-14:00", gruppe: 1p, rom: "205" }
+  fredag:
+    - { tid: "08:30-10:00", gruppe: 1p, rom: "302" }
+    - { tid: "10:20-11:50", gruppe: 9d-matte, rom: "32" }
+
+# Timer som KUN er i A-uker
+kun_a: {}
+
+# Timer som KUN er i B-uker
+kun_b:
+  tirsdag:
+    - { tid: "14:30-16:00", gruppe: 9e-nat, rom: "23" }

@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import { fag, url } from '../lib/data';
+
+interface Props { tittel: string; aktiv?: string }
+const { tittel, aktiv } = Astro.props;
+const lenker = [
+  { id: 'forside', href: url(''), tekst: 'I dag og ukeplan' },
+  { id: 'prover', href: url('prover/'), tekst: 'Prøver og vurderinger' },
+];
+const bibliotek = [
+  { id: 'illustrasjoner', href: url('illustrasjoner/'), tekst: 'Illustrasjoner' },
+  { id: 'tagger', href: url('tagger/'), tekst: 'Tagger' },
+];
+---
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href={`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f6fd6'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>π</text></svg>`} />
+  <title>{tittel} · Lær mer, ikke mindre</title>
+</head>
+<body>
+  <div class="skall">
+    <aside class="meny">
+      <a class="logo" href={url('')}>Lær mer, ikke mindre<span>naturfag · matematikk · IT2</span></a>
+      <nav>
+        <ul>{lenker.map((l) => <li><a href={l.href} aria-current={aktiv === l.id ? 'page' : undefined}>{l.tekst}</a></li>)}</ul>
+        <h4>Fag</h4>
+        <ul>
+          {fag.map((f) => (
+            <li><a href={url(`fag/${f.id}/`)} aria-current={aktiv === `fag-${f.id}` ? 'page' : undefined}>
+              <span class="prikk" style={`--f:${f.farge}`}></span>{f.kort}</a></li>
+          ))}
+        </ul>
+        <h4>Bibliotek</h4>
+        <ul>{bibliotek.map((l) => <li><a href={l.href} aria-current={aktiv === l.id ? 'page' : undefined}>{l.tekst}</a></li>)}</ul>
+      </nav>
+    </aside>
+    <main class="innhold"><slot /></main>
+  </div>
+  <script>
+    // Fullskjerm for illustrasjoner (fungerer på alle sider)
+    document.addEventListener('click', (e) => {
+      const k = (e.target as HTMLElement).closest('[data-fullskjerm]');
+      if (!k) return;
+      const v = k.closest('.visning') as HTMLElement | null;
+      if (document.fullscreenElement) document.exitFullscreen();
+      else v?.requestFullscreen?.();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Visning from '../../components/Visning.astro';
+import { hentTimer, fagMap, grupper, gruppeNavn, illustrasjonMap, taggNavn, timeUrl, redigerUrl, url, youtubeEmbed, nyFilUrl, TIMEMAL } from '../../lib/data';
+import { penDato, stor } from '../../lib/timeplan';
+
+export async function getStaticPaths() {
+  const timer = await hentTimer();
+  return timer.map((t) => ({ params: { id: t.id }, props: { id: t.id } }));
+}
+const timer = await hentTimer();
+const t = timer.find((x) => x.id === Astro.props.id)!;
+const f = fagMap[t.fag];
+const gruppeTimer = timer.filter((x) => x.gruppe === t.gruppe);
+const i = gruppeTimer.findIndex((x) => x.id === t.id);
+const forrige = gruppeTimer[i - 1];
+const neste = gruppeTimer[i + 1];
+const { Content } = await render(t.entry);
+const harInnhold = !!t.entry.body?.trim();
+---
+<Layout tittel={`${gruppeNavn(t.gruppe)} ${penDato(t.dato, false)}`} aktiv={`fag-${t.fag}`}>
+  <div class="time" style={`--f:${f.farge}`}>
+    <aside class="sidestolpe">
+      <a class="liten" href={url(`fag/${f.id}/`)}>← {f.kort}</a>
+      <h3>{gruppeNavn(t.gruppe)}</h3>
+      <ol>
+        {[...gruppeTimer].reverse().map((x) => (
+          <li><a href={timeUrl(x.id)} aria-current={x.id === t.id ? 'page' : undefined}>{penDato(x.dato, false)}{x.start && gruppeTimer.filter((y) => y.dato === x.dato).length > 1 ? ` ${x.start}` : ''}<span>{x.tittel}</span></a></li>
+        ))}
+      </ol>
+    </aside>
+
+    <article>
+      <div class="overskrift-rad">
+        <div>
+          <div class="etiketter">
+            <span class="etikett fag" style={`--f:${f.farge}`}>{gruppeNavn(t.gruppe)}</span>
+            {t.start && <span class="etikett">kl. {t.start}{t.slutt ? `–${t.slutt}` : ''}</span>}
+            {t.rom && <span class="etikett">rom {t.rom}</span>}
+          </div>
+          <h1>{stor(penDato(t.dato))}{t.tittel && <><span class="dempet">: </span>{t.tittel}</>}</h1>
+        </div>
+        <div class="knapper">
+          {forrige && <a class="knapp" href={timeUrl(forrige.id)}>◀ Forrige</a>}
+          {neste && <a class="knapp" href={timeUrl(neste.id)}>Neste ▶</a>}
+          <a class="knapp" href={redigerUrl(`innhold/timer/${t.id}.md`)} target="_blank" rel="noopener">✎ Rediger</a>
+        </div>
+      </div>
+
+      {t.advarsler.length > 0 && <div class="advarsel"><strong>Sjekk timefilen:</strong><ul>{t.advarsler.map((a) => <li>{a}</li>)}</ul></div>}
+
+      {forrige && (
+        <section class="forrige kort">
+          <h3>Fra forrige time · <a href={timeUrl(forrige.id)}>{penDato(forrige.dato)}</a>{forrige.tittel && ` – ${forrige.tittel}`}</h3>
+          {forrige.mal.length > 0 && <div><span class="dempet">Mål da:</span> {forrige.mal.join(' · ')}</div>}
+          {forrige.start_neste
+            ? <div class="start-her">➜ Start her: {forrige.start_neste}</div>
+            : <div class="dempet liten">Ingen «start_neste» skrevet i forrige time.</div>}
+        </section>
+      )}
+
+      <section class="kort">
+        <h2>Mål for timen</h2>
+        {t.mal.length > 0 ? <ul class="mal">{t.mal.map((m) => <li>{m}</li>)}</ul> : <p class="tom">Ingen mål skrevet ennå.</p>}
+      </section>
+
+      {harInnhold && <section class="kort plan"><h2>Plan</h2><Content /></section>}
+
+      {t.illustrasjoner.length > 0 && (
+        <section>
+          <h2>Grafikk</h2>
+          {t.illustrasjoner.map((s) => illustrasjonMap[s] && (
+            <div class="ill"><h3>{illustrasjonMap[s].tittel}</h3><Visning ill={illustrasjonMap[s]} lenke /></div>
+          ))}
+        </section>
+      )}
+
+      {(t.onenote || t.presentasjon || t.lenker.length > 0) && (
+        <section>
+          <h2>Ressurser</h2>
+          <div class="ressurser">
+            {t.onenote && <a class="knapp" href={t.onenote} target="_blank" rel="noopener">📓 OneNote / arbeidsark</a>}
+            {t.presentasjon && <a class="knapp" href={t.presentasjon} target="_blank" rel="noopener">🖥 Presentasjon</a>}
+            {t.lenker.map((l) => <a class="knapp" href={l.url} target="_blank" rel="noopener">🔗 {l.tekst}</a>)}
+          </div>
+        </section>
+      )}
+
+      {t.video.length > 0 && (
+        <section>
+          <h2>Video</h2>
+          {t.video.map((v) => {
+            const e = youtubeEmbed(v);
+            return e
+              ? <div class="visning"><iframe class="ramme" src={e} title="Video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+              : <a class="knapp" href={v} target="_blank" rel="noopener">▶ {v}</a>;
+          })}
+        </section>
+      )}
+
+      <section class="kort neste-start">
+        <h3>Hvor starter vi neste time?</h3>
+        {t.start_neste ? <p>{t.start_neste}</p> : <p class="tom">Ikke skrevet ennå. Fyll inn <code>start_neste</code> etter timen (✎ Rediger).</p>}
+        {neste
+          ? <a href={timeUrl(neste.id)}>Neste time: {penDato(neste.dato)}{neste.tittel && ` – ${neste.tittel}`} →</a>
+          : null}
+      </section>
+
+      {t.tagger.length > 0 && (
+        <div class="etiketter tagger">{t.tagger.map((x) => <a class="etikett" href={url(`tagger/${x}/`)}># {taggNavn(x)}</a>)}</div>
+      )}
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .time { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 1.6rem; }
+  @media (max-width: 900px) { .time { grid-template-columns: 1fr; } .sidestolpe { order: 2; } }
+  .sidestolpe { border-right: 1px solid var(--linje); padding-right: 1rem; }
+  .sidestolpe h3 { margin: .8rem 0 .4rem; }
+  .sidestolpe ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .1rem; font-size: .88rem; }
+  .sidestolpe a { display: block; padding: .3rem .5rem; border-radius: 7px; color: var(--tekst); }
+  .sidestolpe a span { display: block; color: var(--dempet); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidestolpe a[aria-current] { background: color-mix(in srgb, var(--f) 15%, transparent); font-weight: 600; }
+  article { display: grid; gap: 1.1rem; align-content: start; }
+  article h1 { margin: .5rem 0 0; }
+  article h2 { margin: 0 0 .6rem; }
+  .knapper { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .forrige { background: color-mix(in srgb, var(--f) 7%, var(--flate)); border-color: color-mix(in srgb, var(--f) 35%, var(--linje)); display: grid; gap: .3rem; }
+  .forrige h3 { margin: 0; font-size: .95rem; }
+  .start-her { font-weight: 700; color: var(--ok); font-size: 1.05rem; }
+  .mal { margin: 0; padding-left: 1.2rem; font-size: 1.15rem; display: grid; gap: .25rem; }
+  .plan :global(p:first-child) { margin-top: 0; }
+  .ill + .ill { margin-top: 1rem; }
+  .ill h3 { margin: 0 0 .4rem; color: var(--dempet); font-weight: 600; }
+  .ressurser { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .neste-start h3 { margin: 0 0 .3rem; }
+  .neste-start p { margin: 0 0 .5rem; }
+</style>

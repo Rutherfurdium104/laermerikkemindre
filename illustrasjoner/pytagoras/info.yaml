@@ -1,0 +1,6 @@
+tittel: Pytagoras – kvadratene
+beskrivelse: Animasjon som viser at arealet av kvadratet på hypotenusen er like stort som de to andre til sammen.
+fag: [matte9]
+trinn: ["9", "10"]
+tagger: [pytagoras, geometri, areal-volum]
+kvalitet: middels   # lav / middels / hoy

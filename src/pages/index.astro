@@ -1,0 +1,66 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Ukeplan from '../components/Ukeplan.astro';
+import { gjoremal, prover, gruppeNavn, grupper, fagMap, redigerUrl, url } from '../lib/data';
+import { penDato } from '../lib/timeplan';
+const liste = [...gjoremal].sort((a, b) => Number(!!b.viktig) - Number(!!a.viktig) || (a.frist ?? '9').localeCompare(b.frist ?? '9'));
+---
+<Layout tittel="I dag" aktiv="forside">
+  <h1 id="idag-tittel">I dag</h1>
+  <div class="to-kol topp">
+    <section class="kort">
+      <div class="overskrift-rad"><h2>Å gjøre</h2><a class="liten" href={redigerUrl('innhold/gjoremal.yaml')} target="_blank" rel="noopener">Rediger</a></div>
+      {liste.length === 0 ? <p class="tom">Ingenting – nyt dagen!</p> : (
+        <ul class="gjore">
+          {liste.map((g) => (
+            <li class:list={[{ viktig: g.viktig }]} data-frist={g.frist}>
+              <span>{g.tekst}</span>
+              {g.frist && <span class="frist dempet liten">innen {penDato(g.frist)}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+    <section class="kort">
+      <div class="overskrift-rad"><h2>Kommende prøver</h2><a class="liten" href={url('prover/')}>Alle</a></div>
+      <ul class="prover-liste">
+        {prover.map((p) => (
+          <li data-dato={p.dato} class="stripe" style={`--f:${fagMap[grupper[p.gruppe]?.fag]?.farge}`}>
+            <strong>{penDato(p.dato)}</strong> · {gruppeNavn(p.gruppe)}<br /><span class="dempet">{p.tittel}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="tom" id="ingen-prover" hidden>Ingen prøver planlagt.</p>
+    </section>
+  </div>
+  <section class="kort"><Ukeplan /></section>
+</Layout>
+
+<script>
+  import { iso, penDato, stor } from '../lib/timeplan';
+  const idag = iso(new Date());
+  document.getElementById('idag-tittel')!.textContent = stor(penDato(idag));
+  let synlige = 0;
+  document.querySelectorAll<HTMLElement>('.prover-liste li').forEach((li) => {
+    const kommende = li.dataset.dato! >= idag;
+    li.hidden = !kommende;
+    if (kommende) synlige++;
+  });
+  document.getElementById('ingen-prover')!.hidden = synlige > 0;
+  document.querySelectorAll<HTMLElement>('.gjore li[data-frist]').forEach((li) => {
+    if (li.dataset.frist! < idag) li.classList.add('forfalt');
+  });
+</script>
+
+<style>
+  .topp { margin-bottom: 1.2rem; }
+  h2 { margin-top: 0; }
+  ul { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .45rem; }
+  .gjore li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .7rem; border-radius: 8px; background: var(--flate-2); }
+  .gjore li::before { content: '○'; color: var(--dempet); margin-right: .2rem; }
+  .gjore li span:first-of-type { flex: 1; }
+  .gjore li.viktig { background: var(--fare-svak); color: var(--fare); font-weight: 700; }
+  .gjore li.viktig::before { content: '!'; color: var(--fare); font-weight: 800; }
+  .gjore li.forfalt .frist { color: var(--fare); }
+  .prover-liste li { padding: .3rem .7rem; }
+</style>

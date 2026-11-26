@@ -1,0 +1,16 @@
+{
+  "name": "laermerikkemindre",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "illustrasjoner": "python3 verktoy/bygg_illustrasjoner.py",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "alt": "python3 verktoy/bygg_illustrasjoner.py && astro build"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "yaml": "2.9.1"
+  }
+}

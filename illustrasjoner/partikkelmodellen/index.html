@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partikkelmodellen</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1520; color: #e9eef6;
+    font-family: system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .panel { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%);
+    display: flex; gap: 1.2rem; align-items: center; background: rgba(15,21,32,.85);
+    padding: .8rem 1.4rem; border-radius: 14px; font-size: clamp(16px, 2.2vw, 28px); }
+  input[type=range] { width: min(40vw, 420px); accent-color: #f07b3f; }
+  .tilstand { position: absolute; top: 4%; left: 0; right: 0; text-align: center;
+    font-size: clamp(28px, 5vw, 64px); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="tilstand" id="tilstand">Fast stoff</div>
+<canvas id="c"></canvas>
+<div class="panel">
+  <span>Kaldt</span>
+  <input id="temp" type="range" min="0" max="100" value="10">
+  <span>Varmt</span>
+  <span id="grader" style="min-width:5ch;text-align:right"></span>
+</div>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const temp = document.getElementById('temp');
+const N = 64, R = 14;
+let W, H, p = [];
+function storrelse() { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', storrelse); storrelse();
+// gitterplasser for fast stoff
+const kol = 8, rad = 8;
+function gitter(i) {
+  const s = R * 2.3 * devicePixelRatio, x0 = W / 2 - (kol - 1) * s / 2, y0 = H - 140 * devicePixelRatio - (rad - 1) * s;
+  return [x0 + (i % kol) * s, y0 + Math.floor(i / kol) * s];
+}
+for (let i = 0; i < N; i++) { const [x, y] = gitter(i); p.push({ x, y, vx: 0, vy: 0 }); }
+
+function steg() {
+  const T = +temp.value, r = R * devicePixelRatio;
+  const fart = (0.3 + T / 8) * devicePixelRatio;
+  const tilstand = T < 33 ? 'Fast stoff' : T < 66 ? 'Væske' : 'Gass';
+  document.getElementById('tilstand').textContent = tilstand;
+  document.getElementById('grader').textContent = Math.round(T * 1.5 - 30) + ' °C';
+  ctx.fillStyle = '#0f1520'; ctx.fillRect(0, 0, W, H);
+  // beholder
+  const bx = W * 0.15, bw = W * 0.7, by = H * 0.14, bh = H - by - 110 * devicePixelRatio;
+  ctx.strokeStyle = '#5b6b84'; ctx.lineWidth = 4 * devicePixelRatio;
+  ctx.strokeRect(bx, by, bw, bh);
+  for (let i = 0; i < N; i++) {
+    const q = p[i];
+    if (tilstand === 'Fast stoff') {
+      const [gx, gy] = gitter(i);
+      q.vx += (gx - q.x) * 0.2 + (Math.random() - .5) * fart; q.vy += (gy - q.y) * 0.2 + (Math.random() - .5) * fart;
+      q.vx *= 0.5; q.vy *= 0.5;
+    } else {
+      q.vx += (Math.random() - .5) * fart * 0.6; q.vy += (Math.random() - .5) * fart * 0.6;
+      if (tilstand === 'Væske') q.vy += 0.35 * devicePixelRatio;
+      const maks = fart * (tilstand === 'Gass' ? 2.2 : 0.9);
+      const v = Math.hypot(q.vx, q.vy); if (v > maks) { q.vx *= maks / v; q.vy *= maks / v; }
+    }
+    q.x += q.vx; q.y += q.vy;
+    if (q.x < bx + r) { q.x = bx + r; q.vx = Math.abs(q.vx); }
+    if (q.x > bx + bw - r) { q.x = bx + bw - r; q.vx = -Math.abs(q.vx); }
+    if (q.y < by + r) { q.y = by + r; q.vy = Math.abs(q.vy); }
+    if (q.y > by + bh - r) { q.y = by + bh - r; q.vy = -Math.abs(q.vy) * 0.6; }
+  }
+  // enkel frastøting så partiklene ikke overlapper
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+    const a = p[i], b = p[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d > 0 && d < 2 * r) { const k = (2 * r - d) / d / 2; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; }
+  }
+  const farge = `hsl(${220 - T * 2.1}, 80%, 60%)`;
+  for (const q of p) { ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fillStyle = farge; ctx.fill(); }
+  requestAnimationFrame(steg);
+}
+steg();
+</script>
+</body>
+</html>

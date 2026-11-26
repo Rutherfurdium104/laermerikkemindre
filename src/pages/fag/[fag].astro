@@ -1,0 +1,96 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import IllKort from '../../components/IllKort.astro';
+import { fag, grupper, hentTimer, illustrasjoner, prover, timeUrl, url } from '../../lib/data';
+import { penDato } from '../../lib/timeplan';
+
+export function getStaticPaths() {
+  return fag.map((f) => ({ params: { fag: f.id }, props: { f } }));
+}
+const { f } = Astro.props;
+const timer = (await hentTimer()).filter((t) => t.fag === f.id);
+const ill = illustrasjoner.filter((i) => i.fag.includes(f.id));
+const fagProver = prover.filter((p) => grupper[p.gruppe]?.fag === f.id);
+const perGruppe = f.grupper.map((gid) => ({
+  g: grupper[gid],
+  timer: timer.filter((t) => t.gruppe === gid).map((t) => ({
+    id: t.id, dato: t.dato, start: t.start, tittel: t.tittel, mal: t.mal, start_neste: t.start_neste ?? '', url: timeUrl(t.id),
+  })),
+}));
+---
+<Layout tittel={f.navn} aktiv={`fag-${f.id}`}>
+  <div class="hode" style={`--f:${f.farge}`}>
+    <span class="etikett fag" style={`--f:${f.farge}`}>Fagside</span>
+    <h1>{f.navn}</h1>
+  </div>
+
+  <div class="grupper">
+    {perGruppe.map(({ g, timer: gt }) => (
+      <section class="kort stripe gruppe" style={`--f:${f.farge}`} data-timer={JSON.stringify(gt)}>
+        <div class="overskrift-rad">
+          <h2>{g.navn}</h2>
+          {g.kode && <span class="dempet liten">{g.kode}</span>}
+        </div>
+        <div class="fn">
+          <div class="boks" data-boks="forrige"><h3>Forrige time</h3><div class="tom">Ingen ennå</div></div>
+          <div class="boks" data-boks="neste"><h3>Neste time</h3><div class="tom">Ikke planlagt ennå</div></div>
+        </div>
+        <details>
+          <summary>Alle timer ({gt.length})</summary>
+          <ol class="timeliste">
+            {[...gt].reverse().map((t) => (
+              <li><a href={t.url}><span class="dempet">{penDato(t.dato)}{t.start ? ` ${t.start}` : ''}</span> {t.tittel || 'Uten tittel'}</a></li>
+            ))}
+          </ol>
+        </details>
+      </section>
+    ))}
+  </div>
+
+  {fagProver.length > 0 && (
+    <>
+      <h2>Prøver</h2>
+      <ul class="prover">
+        {fagProver.map((p) => <li data-dato={p.dato}><strong>{penDato(p.dato)}</strong> · {grupper[p.gruppe]?.navn}: {p.tittel}</li>)}
+      </ul>
+    </>
+  )}
+
+  <div class="overskrift-rad"><h2>Illustrasjoner i {f.kort}</h2><a href={url(`illustrasjoner/?fag=${f.id}`)}>Se alle</a></div>
+  {ill.length === 0 ? <p class="tom">Ingen illustrasjoner ennå.</p> : (
+    <div class="rutenett">{ill.map((i) => <IllKort ill={i} />)}</div>
+  )}
+</Layout>
+
+<script>
+  import { iso, penDato } from '../../lib/timeplan';
+  const idag = iso(new Date());
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  type T = { id: string; dato: string; start?: string; tittel: string; mal: string[]; start_neste: string; url: string };
+  const vis = (t: T, slags: string) => `
+    <a class="time-lenke" href="${t.url}"><strong>${penDato(t.dato)}${t.start ? ' kl. ' + t.start : ''}</strong> – ${esc(t.tittel || 'Uten tittel')}</a>
+    ${t.mal.length ? `<div class="liten"><span class="dempet">Mål:</span> ${t.mal.map(esc).join(' · ')}</div>` : ''}
+    ${slags === 'forrige' && t.start_neste ? `<div class="start-her">➜ Start neste time: ${esc(t.start_neste)}</div>` : ''}`;
+  document.querySelectorAll<HTMLElement>('.gruppe').forEach((sek) => {
+    const timer: T[] = JSON.parse(sek.dataset.timer!);
+    const forrige = [...timer].reverse().find((t) => t.dato < idag);
+    const neste = timer.find((t) => t.dato >= idag);
+    if (forrige) sek.querySelector('[data-boks="forrige"] .tom')!.outerHTML = vis(forrige, 'forrige');
+    if (neste) sek.querySelector('[data-boks="neste"] .tom')!.outerHTML = vis(neste, 'neste');
+  });
+  document.querySelectorAll<HTMLElement>('.prover li').forEach((li) => { if (li.dataset.dato! < idag) li.style.opacity = '.5'; });
+</script>
+
+<style is:global>
+  .hode h1 { margin-top: .4rem; }
+  .grupper { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .gruppe h2 { margin: 0; }
+  .fn { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .9rem 0; }
+  @media (max-width: 500px) { .fn { grid-template-columns: 1fr; } }
+  .boks { background: var(--flate-2); border-radius: 10px; padding: .7rem .8rem; display: grid; gap: .35rem; align-content: start; }
+  .boks h3 { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--dempet); margin: 0; }
+  .start-her { font-size: .87rem; font-weight: 600; color: var(--ok); }
+  .timeliste { padding-left: 1.1rem; margin: .5rem 0 0; display: grid; gap: .2rem; }
+  details summary { cursor: pointer; color: var(--dempet); font-size: .9rem; }
+  .prover { padding-left: 1.1rem; }
+</style>

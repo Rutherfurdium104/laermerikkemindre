@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import IllKort from '../../components/IllKort.astro';
+import { illustrasjoner, fag, taggNavn } from '../../lib/data';
+const brukteTagger = [...new Set(illustrasjoner.flatMap((i) => i.tagger))].sort((a, b) => taggNavn(a).localeCompare(taggNavn(b), 'nb'));
+---
+<Layout tittel="Illustrasjoner" aktiv="illustrasjoner">
+  <h1>Illustrasjoner</h1>
+  <p class="dempet">Grafikk til intro og gjennomgang. Ny illustrasjon: lag en mappe i <code>illustrasjoner/</code> (se README).</p>
+  <div class="filter kort">
+    <input type="search" id="sok" placeholder="Søk …" aria-label="Søk" />
+    <div class="etiketter" id="fagfilter">
+      <button class="etikett valgt" data-fag="" type="button">Alle fag</button>
+      {fag.map((f) => <button class="etikett fag" data-fag={f.id} style={`--f:${f.farge}`} type="button">{f.kort}</button>)}
+    </div>
+    <select id="tagg" aria-label="Tagg">
+      <option value="">Alle tagger</option>
+      {brukteTagger.map((t) => <option value={t}>{taggNavn(t)}</option>)}
+    </select>
+  </div>
+  <div class="rutenett" id="liste">{illustrasjoner.map((i) => <IllKort ill={i} />)}</div>
+  <p class="tom" id="ingen" hidden>Ingen treff.</p>
+</Layout>
+<script>
+  const q = new URLSearchParams(location.search);
+  let fag = q.get('fag') ?? '', tagg = q.get('tagg') ?? '';
+  const sok = document.getElementById('sok') as HTMLInputElement;
+  const velg = document.getElementById('tagg') as HTMLSelectElement;
+  velg.value = tagg;
+  function oppdater() {
+    const s = sok.value.toLowerCase().trim();
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('#liste > a').forEach((k) => {
+      const ok = (!fag || k.dataset.fag!.split(' ').includes(fag)) && (!tagg || k.dataset.tagger!.split(' ').includes(tagg)) && (!s || k.dataset.sok!.includes(s));
+      k.hidden = !ok; if (ok) n++;
+    });
+    document.getElementById('ingen')!.hidden = n > 0;
+    document.querySelectorAll<HTMLElement>('#fagfilter button').forEach((b) => b.classList.toggle('valgt', b.dataset.fag === fag));
+    const u = new URL(location.href);
+    fag ? u.searchParams.set('fag', fag) : u.searchParams.delete('fag');
+    tagg ? u.searchParams.set('tagg', tagg) : u.searchParams.delete('tagg');
+    history.replaceState(null, '', u);
+  }
+  document.querySelectorAll<HTMLElement>('#fagfilter button').forEach((b) => b.addEventListener('click', () => { fag = b.dataset.fag!; oppdater(); }));
+  velg.addEventListener('change', () => { tagg = velg.value; oppdater(); });
+  sok.addEventListener('input', oppdater);
+  oppdater();
+</script>
+<style>
+  .filter { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-bottom: 1.2rem; padding: .8rem 1rem; }
+  .filter input, .filter select { font: inherit; padding: .45rem .7rem; border-radius: 8px; border: 1px solid var(--linje); background: var(--bg); color: var(--tekst); }
+  .filter input { flex: 1 1 180px; }
+  .filter button { border: 2px solid transparent; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 600; }
+  .filter button.valgt { border-color: currentColor; }
+</style>

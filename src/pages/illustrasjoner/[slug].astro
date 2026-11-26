@@ -1,0 +1,57 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../../layouts/Layout.astro';
+import Visning from '../../components/Visning.astro';
+import { illustrasjoner, fagMap, taggNavn, hentTimer, timeUrl, gruppeNavn, url, GITHUB, GREN } from '../../lib/data';
+import { penDato } from '../../lib/timeplan';
+
+export function getStaticPaths() {
+  return illustrasjoner.map((ill) => ({ params: { slug: ill.slug }, props: { ill } }));
+}
+const { ill } = Astro.props;
+const brukt = (await hentTimer()).filter((t) => t.illustrasjoner.includes(ill.slug));
+const kildeNavn = { python: 'Python (lag.py)', manim: 'manim (scene.py)', html: 'HTML/JavaScript' }[ill.kilde ?? ''] ?? '–';
+---
+<Layout tittel={ill.tittel} aktiv="illustrasjoner">
+  <a class="liten" href={url('illustrasjoner/')}>← Alle illustrasjoner</a>
+  <h1>{ill.tittel}</h1>
+  {ill.beskrivelse && <p class="ingress">{ill.beskrivelse}</p>}
+  <div class="etiketter rad">
+    {ill.fag.map((f) => fagMap[f] && <a class="etikett fag" href={url(`fag/${f}/`)} style={`--f:${fagMap[f].farge}`}>{fagMap[f].kort}</a>)}
+    {ill.trinn.map((t) => <span class="etikett">{/^\d+$/.test(t) ? `${t}. trinn` : t.toUpperCase()}</span>)}
+    {ill.tagger.map((t) => <a class="etikett" href={url(`tagger/${t}/`)}># {taggNavn(t)}</a>)}
+  </div>
+  {ill.advarsler.length > 0 && <div class="advarsel"><strong>Sjekk info.yaml:</strong><ul>{ill.advarsler.map((a) => <li>{a}</li>)}</ul></div>}
+
+  <Visning ill={ill} />
+
+  {ill.kode && (
+    <details class="kode" open>
+      <summary>Koden bak ({ill.kodefil})</summary>
+      <Code code={ill.kode} lang={ill.kodefil?.endsWith('.html') ? 'html' : 'python'} theme="github-dark" />
+    </details>
+  )}
+
+  <div class="to-kol bunn">
+    <section class="kort">
+      <h3>Brukt i timer</h3>
+      {brukt.length === 0 ? <p class="tom">Ikke koblet til noen time ennå. Legg <code>illustrasjoner: [{ill.slug}]</code> i en timefil.</p> : (
+        <ul>{brukt.map((t) => <li><a href={timeUrl(t.id)}>{gruppeNavn(t.gruppe)} · {penDato(t.dato)}{t.tittel && ` – ${t.tittel}`}</a></li>)}</ul>
+      )}
+    </section>
+    <section class="kort liten">
+      <h3>Om filen</h3>
+      <p>Laget med: {kildeNavn}<br />Mappe: <code>illustrasjoner/{ill.slug}/</code></p>
+      <a class="knapp" href={`${GITHUB}/tree/${GREN}/illustrasjoner/${ill.slug}`} target="_blank" rel="noopener">Se/rediger på GitHub</a>
+    </section>
+  </div>
+</Layout>
+<style>
+  .ingress { font-size: 1.1rem; max-width: 70ch; }
+  .rad { margin: .6rem 0 1.2rem; }
+  .kode { margin-top: 1.2rem; }
+  .kode summary { cursor: pointer; font-weight: 600; margin-bottom: .5rem; }
+  .kode :global(pre) { padding: 1rem; border-radius: 10px; font-size: .9rem; overflow-x: auto; }
+  .bunn { margin-top: 1.2rem; }
+  .bunn h3 { margin-top: 0; }
+</style>

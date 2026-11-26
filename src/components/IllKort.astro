@@ -1,0 +1,30 @@
+---
+import { type Illustrasjon, fagMap, illFil, taggNavn, url } from '../lib/data';
+interface Props { ill: Illustrasjon }
+const { ill } = Astro.props;
+const forste = fagMap[ill.fag[0]];
+const ikon = { html: 'Interaktiv', video: 'Video', bilde: 'Figur', feil: 'Feil', ukjent: '?' }[ill.visning];
+---
+<a class="ill-kort kort" href={url(`illustrasjoner/${ill.slug}/`)}
+   data-fag={ill.fag.join(' ')} data-tagger={ill.tagger.join(' ')} data-sok={`${ill.tittel} ${ill.beskrivelse} ${ill.tagger.map(taggNavn).join(' ')}`.toLowerCase()}
+   style={`--f:${forste?.farge ?? 'var(--aksent)'}`}>
+  <div class="bilde">
+    {ill.visning === 'bilde' ? <img src={illFil(ill, ill.filer[0])} alt="" loading="lazy" /> : <span>{ikon}</span>}
+  </div>
+  <div class="tekst">
+    <strong>{ill.tittel}</strong>
+    <div class="etiketter">
+      {ill.fag.map((f) => fagMap[f] && <span class="etikett fag" style={`--f:${fagMap[f].farge}`}>{fagMap[f].kort}</span>)}
+      {ill.tagger.slice(0, 3).map((t) => <span class="etikett">{taggNavn(t)}</span>)}
+    </div>
+  </div>
+</a>
+<style>
+  .ill-kort { padding: 0; overflow: hidden; color: var(--tekst); display: flex; flex-direction: column; }
+  .ill-kort:hover { text-decoration: none; border-color: var(--f); }
+  .bilde { aspect-ratio: 16/9; background: linear-gradient(135deg, color-mix(in srgb, var(--f) 30%, var(--flate)), color-mix(in srgb, var(--f) 8%, var(--flate)));
+    display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--linje); }
+  .bilde img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .bilde span { font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: .8rem; color: color-mix(in srgb, var(--f) 70%, var(--tekst)); }
+  .tekst { padding: .8rem 1rem 1rem; display: grid; gap: .5rem; }
+</style>

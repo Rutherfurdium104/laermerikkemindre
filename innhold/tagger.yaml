@@ -25,7 +25,12 @@ statistikk: Statistikk
 sannsynlighet: Sannsynlighet
 okonomi: Personlig økonomi
 modellering: Modellering
+figurtall: Figurtall
+tallmonstre: Tallmønstre
 regneark: Regneark
+
+# Felles
+repetisjon: Repetisjon
 
 # Naturfag
 partikkelmodellen: Partikkelmodellen

@@ -93,8 +93,8 @@ export const illFil = (i: Illustrasjon, fil: string) => url(`grafikk/${i.slug}/$
 // ---------- timer ----------
 export type Time = {
   id: string; dato: string; gruppe: string; fag: string; start?: string; slutt?: string; rom?: string;
-  tittel: string; mal: string[]; start_neste?: string | null; onenote?: string | null; presentasjon?: string | null;
-  video: string[]; lenker: { tekst: string; url: string }[]; illustrasjoner: string[]; tagger: string[];
+  tittel: string; status: 'utkast' | 'klar'; mal: string[]; start_neste?: string | null; onenote?: string | null; presentasjon?: string | null;
+  video: string[]; lenker: { tekst: string; url: string }[]; illustrasjoner: string[]; ark: string[]; tagger: string[];
   advarsler: string[]; entry: CollectionEntry<'timer'>;
 };
 
@@ -120,15 +120,18 @@ export async function hentTimer(): Promise<Time[]> {
     const dagens = plasser(timeplaner, dato(d)).filter((p) => p.gruppe === gruppe);
     const plass = hhmm ? dagens.find((p) => p.start.replace(':', '') === hhmm) : dagens[0];
     if (!plass) advarsler.push(`Fant ingen ${gruppeNavn(gruppe)}-time i timeplanen ${d}${hhmm ? ' kl. ' + hhmm : ''}.`);
+    if (e.data.mal.length === 0) advarsler.push('Timen har ingen mål ennå (mal:). Målene vises for elevene i presentasjonsmodus.');
     for (const t of e.data.tagger) if (!tagger[t]) advarsler.push(`Ukjent tagg «${t}» – legg den til i innhold/tagger.yaml.`);
     for (const s of e.data.illustrasjoner) if (!illustrasjonMap[s]) advarsler.push(`Fant ingen illustrasjon som heter «${s}».`);
+    const arkIder = new Set((await hentArk()).map((a) => a.id));
+    for (const s of e.data.ark) if (!arkIder.has(s)) advarsler.push(`Fant ikke arbeidsarket «${s}» i innhold/ark/.`);
     ut.push({
       id: e.id, dato: d, gruppe, fag: grupper[gruppe].fag,
       start: plass?.start ?? (hhmm ? `${hhmm.slice(0, 2)}:${hhmm.slice(2)}` : undefined),
       slutt: plass?.slutt, rom: plass?.rom,
-      tittel: e.data.tittel ?? '', mal: e.data.mal, start_neste: e.data.start_neste,
+      tittel: e.data.tittel ?? '', status: e.data.status, mal: e.data.mal, start_neste: e.data.start_neste,
       onenote: e.data.onenote || null, presentasjon: e.data.presentasjon || null,
-      video: e.data.video, lenker: e.data.lenker ?? [], illustrasjoner: e.data.illustrasjoner, tagger: e.data.tagger,
+      video: e.data.video, lenker: e.data.lenker ?? [], illustrasjoner: e.data.illustrasjoner, ark: e.data.ark, tagger: e.data.tagger,
       advarsler, entry: e,
     });
   }
@@ -143,6 +146,7 @@ export const nyFilUrl = (mappe: string, filnavn: string, innhold: string) =>
   `${GITHUB}/new/${GREN}/${mappe}?filename=${encodeURIComponent(filnavn)}&value=${encodeURIComponent(innhold)}`;
 
 export const TIMEMAL = `---
+status: utkast   # endre til klar når timen er ferdig planlagt
 tittel:
 mal:
   -
@@ -160,3 +164,11 @@ export function youtubeEmbed(u: string): string | null {
   const m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
   return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
 }
+
+// ---------- arbeidsark ----------
+let _ark: CollectionEntry<'ark'>[] | null = null;
+export async function hentArk() {
+  if (!_ark) _ark = (await getCollection('ark')).sort((a, b) => a.data.tittel.localeCompare(b.data.tittel, 'nb'));
+  return _ark;
+}
+export const arkUrl = (id: string) => url(`ark/${id}/`);

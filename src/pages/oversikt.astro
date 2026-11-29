@@ -1,0 +1,89 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PlanData from '../components/PlanData.astro';
+import { fag } from '../lib/data';
+import '../styles/plan.css';
+---
+<Layout tittel="Oversikt fremover" aktiv="oversikt">
+  <h1>Oversikt fremover</h1>
+  <p class="dempet">Alle timer fra valgt dag og fremover. Trykk på en time for å åpne eller planlegge den.</p>
+  <div class="kort filter">
+    <label>Fra <input type="date" id="fra" /></label>
+    <label>Vis
+      <select id="uker">
+        <option value="1">1 uke</option><option value="2" selected>2 uker</option>
+        <option value="3">3 uker</option><option value="4">4 uker</option><option value="8">8 uker</option>
+      </select>
+    </label>
+    <label>Fag
+      <select id="fag">
+        <option value="">Alle fag</option>
+        {fag.map((f) => <option value={f.grupper.join(' ')}>{f.kort}</option>)}
+      </select>
+    </label>
+    <label class="avkrysning"><input type="checkbox" id="bare-mangler" /> Bare det som ikke er klart</label>
+  </div>
+  <div class="sammendrag" id="sammendrag"></div>
+  <div id="dager"></div>
+  <PlanData />
+</Layout>
+
+<script>
+  import { iso, penDato, stor, isoUke, ukeType, dato, mandag } from '../lib/timeplan';
+  import { lesPlanData, plasser, skoledager, status, kort, esc, STATUSTEKST, type Status } from '../lib/plan';
+  const D = lesPlanData();
+  const q = new URLSearchParams(location.search);
+  const fra = document.getElementById('fra') as HTMLInputElement;
+  const uker = document.getElementById('uker') as HTMLSelectElement;
+  const fagValg = document.getElementById('fag') as HTMLSelectElement;
+  const bareMangler = document.getElementById('bare-mangler') as HTMLInputElement;
+  fra.value = q.get('fra') ?? iso(new Date());
+  if (q.get('uker')) uker.value = q.get('uker')!;
+
+  function tegn() {
+    const start = fra.value ? dato(fra.value) : new Date();
+    const grupper = fagValg.value ? fagValg.value.split(' ') : null;
+    const telling: Record<Status, number> = { 'ikke-planlagt': 0, utkast: 0, 'uten-mal': 0, klar: 0 };
+    let html = '', forrigeUke = -1;
+    for (const d of skoledager(start, Number(uker.value) * 5)) {
+      const s = iso(d);
+      const type = ukeType(D.timeplaner, d);
+      if (isoUke(d) !== forrigeUke) {
+        forrigeUke = isoUke(d);
+        html += `<h2 class="uke-skille">Uke ${forrigeUke}${type ? ` · ${type === 'fri' ? 'fri' : type + '-uke'}` : ''}</h2>`;
+      }
+      let liste = plasser(D.timeplaner, d).filter((p) => !grupper || grupper.includes(p.gruppe));
+      liste.forEach((p) => telling[status(D, p)]++);
+      if (bareMangler.checked) liste = liste.filter((p) => status(D, p) !== 'klar');
+      const prover = D.prover.filter((p) => p.dato === s && (!grupper || grupper.includes(p.gruppe)));
+      if (!liste.length && !prover.length && bareMangler.checked) continue;
+      html += `<section class="dag-rad ${s === iso(new Date()) ? 'idag' : ''}"><div class="dag-navn">${stor(penDato(s))}</div><div class="dag-timer">`;
+      html += prover.map((p) => `<div class="prove">📝 ${esc(D.grupper[p.gruppe]?.navn ?? p.gruppe)}: ${esc(p.tittel)}</div>`).join('');
+      html += liste.length ? liste.map((p) => kort(D, p)).join('') : `<span class="dempet liten">${type === 'fri' ? 'Fri' : 'Ingen timer'}</span>`;
+      html += '</div></section>';
+    }
+    document.getElementById('dager')!.innerHTML = html;
+    document.getElementById('sammendrag')!.innerHTML = (Object.keys(telling) as Status[])
+      .map((k) => `<span class="merke ${k}">${STATUSTEKST[k]}: ${telling[k]}</span>`).join('');
+    const u = new URL(location.href);
+    u.searchParams.set('fra', fra.value); u.searchParams.set('uker', uker.value);
+    history.replaceState(null, '', u);
+  }
+  [fra, uker, fagValg, bareMangler].forEach((el) => el.addEventListener('change', tegn));
+  tegn();
+</script>
+
+<style is:global>
+  .filter { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; padding: .8rem 1rem; }
+  .filter input, .filter select { font: inherit; padding: .35rem .6rem; border-radius: 8px; border: 1px solid var(--linje); background: var(--bg); color: var(--tekst); margin-left: .3rem; }
+  .filter .avkrysning input { margin: 0 .3rem 0 0; }
+  .sammendrag { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .4rem; }
+  .sammendrag .merke { font-size: .8rem; padding: .25rem .7rem; }
+  .uke-skille { margin: 1.6rem 0 .6rem; font-size: 1.1rem; color: var(--dempet); }
+  .dag-rad { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--linje); }
+  .dag-rad.idag .dag-navn { color: var(--aksent); }
+  .dag-navn { font-weight: 700; padding-top: .3rem; }
+  .dag-timer { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; }
+  .dag-timer .prove { grid-column: 1 / -1; font-size: .85rem; font-weight: 600; border-radius: 8px; padding: .3rem .6rem; background: var(--fare-svak); color: var(--fare); }
+  @media (max-width: 640px) { .dag-rad { grid-template-columns: 1fr; gap: .4rem; } }
+</style>

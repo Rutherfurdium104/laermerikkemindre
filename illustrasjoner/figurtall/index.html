@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figurtall</title>
+<style>
+  :root { --a: #2f6fd6; --b: #e07a2f; --c: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2vh 2.5vw; gap: 1.5vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .topp { display: flex; flex-wrap: wrap; gap: .5em 1em; align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 1.6em; }
+  .valg, .knapper { display: flex; flex-wrap: wrap; gap: .4em; }
+  button { font: inherit; font-size: .8em; padding: .35em .8em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button:hover { border-color: var(--a); }
+  button.på { background: var(--a); border-color: var(--a); color: #fff; }
+  #figurer { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4%; }
+  .fig { display: flex; flex-direction: column; align-items: center; gap: .3em; }
+  .fig .navn { font-weight: 700; }
+  .fig .antall { color: var(--a); font-weight: 800; font-size: 1.2em; min-height: 1.3em; }
+  .bunn { display: flex; flex-wrap: wrap; gap: 1em 3em; align-items: center; justify-content: center; }
+  table { border-collapse: collapse; font-size: 1em; }
+  th, td { border: 2px solid var(--linje); padding: .2em .7em; text-align: center; min-width: 2.2em; }
+  th { background: #f3f5f9; }
+  td.skjult { color: transparent; }
+  .uttrykk { font-size: 1.7em; font-weight: 800; min-height: 1.3em; }
+  .uttrykk .del-a { color: var(--a); } .uttrykk .del-b { color: var(--b); } .uttrykk .del-c { color: var(--c); }
+  .uttrykk.skjult { visibility: hidden; }
+  .sporsmal { color: var(--dempet); font-size: 2.2em; font-weight: 800; align-self: center; }
+</style>
+</head>
+<body>
+  <div class="topp">
+    <h1 id="tittel">Kvadrattall</h1>
+    <div class="valg" id="valg"></div>
+  </div>
+  <div id="figurer"></div>
+  <div class="bunn">
+    <table id="tabell"></table>
+    <div class="uttrykk skjult" id="uttrykk"></div>
+  </div>
+  <div class="topp">
+    <div class="knapper">
+      <button id="minus" title="Færre figurer">− figur</button>
+      <button id="pluss" title="Flere figurer">+ figur</button>
+      <button id="ny">❔ Neste figur?</button>
+    </div>
+    <div class="knapper">
+      <button id="b-antall">Vis antall</button>
+      <button id="b-tabell">Vis tabell</button>
+      <button id="b-uttrykk">Vis uttrykk</button>
+      <button id="b-ekstra"></button>
+    </div>
+  </div>
+<script>
+const A = 'var(--a)', B = 'var(--b)', C = 'var(--c)';
+const n2 = '<i>n</i>';
+const TYPER = {
+  kvadrat: {
+    navn: 'Kvadrattall',
+    punkter: (n) => { const p = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) p.push([c, r, A]); return p; },
+    antall: (n) => n * n,
+    uttrykk: () => `${n2} · ${n2} = ${n2}²`,
+  },
+  rektangel: {
+    navn: 'Rektangeltall', ekstra: 'Vis delene',
+    punkter: (n, x) => { const p = []; for (let r = 0; r < n; r++) for (let c = 0; c <= n; c++) p.push([c, r, x && c === n ? B : A]); return p; },
+    antall: (n) => n * (n + 1),
+    uttrykk: (x) => x ? `<span class="del-a">${n2}²</span> + <span class="del-b">${n2}</span> = ${n2}(${n2} + 1)` : `${n2} · (${n2} + 1)`,
+  },
+  trekant: {
+    navn: 'Trekanttall', ekstra: 'Vis to trekanter',
+    punkter: (n, x) => { const p = []; for (let r = 0; r < n; r++) for (let c = 0; c <= (x ? n : r); c++) p.push([c, r, c <= r ? A : B]); return p; },
+    antall: (n) => n * (n + 1) / 2,
+    uttrykk: (x) => x ? `To trekanter = ${n2}(${n2} + 1) &nbsp;⇒&nbsp; én trekant = <span class="del-a">${n2}(${n2} + 1) : 2</span>` : `${n2}(${n2} + 1) : 2`,
+  },
+  sammensatt: {
+    navn: 'Sammensatt figur',
+    punkter: (n) => {
+      const p = [[(n - 1) / 2, 0, C]];
+      for (let r = 1; r <= n; r++) for (let c = 0; c < n; c++) p.push([c, r, A]);
+      for (let c = 0; c < n; c++) p.push([c, n + 1, B]);
+      return p;
+    },
+    antall: (n) => n * n + n + 1,
+    uttrykk: () => `<span class="del-a">${n2}²</span> + <span class="del-b">${n2}</span> + <span class="del-c">1</span>`,
+  },
+};
+let type = 'kvadrat', k = 4, ekstra = false, visAntall = false, visTabell = false, visUttrykk = false, gjett = false;
+const $ = (id) => document.getElementById(id);
+
+for (const [id, t] of Object.entries(TYPER)) {
+  const b = document.createElement('button');
+  b.textContent = t.navn; b.dataset.type = id;
+  b.onclick = () => { type = id; ekstra = false; visAntall = visTabell = visUttrykk = gjett = false; tegn(); };
+  $('valg').append(b);
+}
+$('minus').onclick = () => { k = Math.max(1, k - 1); tegn(); };
+$('pluss').onclick = () => { k = Math.min(7, k + 1); tegn(); };
+$('ny').onclick = () => { gjett = !gjett; tegn(); };
+$('b-antall').onclick = () => { visAntall = !visAntall; tegn(); };
+$('b-tabell').onclick = () => { visTabell = !visTabell; tegn(); };
+$('b-uttrykk').onclick = () => { visUttrykk = !visUttrykk; tegn(); };
+$('b-ekstra').onclick = () => { ekstra = !ekstra; tegn(); };
+addEventListener('resize', () => tegn());
+
+function tegn() {
+  const t = TYPER[type];
+  $('tittel').textContent = t.navn;
+  document.querySelectorAll('#valg button').forEach((b) => b.classList.toggle('på', b.dataset.type === type));
+  for (const [id, v] of [['b-antall', visAntall], ['b-tabell', visTabell], ['b-uttrykk', visUttrykk], ['b-ekstra', ekstra], ['ny', gjett]]) $(id).classList.toggle('på', v);
+  $('b-ekstra').hidden = !t.ekstra; $('b-ekstra').textContent = t.ekstra ?? '';
+
+  // figurer
+  const figs = [];
+  for (let n = 1; n <= k; n++) {
+    const p = t.punkter(n, ekstra);
+    const b = Math.max(...p.map((q) => q[0])) + 1, h = Math.max(...p.map((q) => q[1])) + 1;
+    figs.push({ n, p, b, h });
+  }
+  const omr = $('figurer');
+  omr.innerHTML = '';
+  const totB = figs.reduce((s, f) => s + f.b, 0) + (gjett ? 3 : 0);
+  const maksH = Math.max(...figs.map((f) => f.h));
+  const s = Math.min((omr.clientWidth * 0.78) / totB, (omr.clientHeight - 90) / maksH, 56);
+  for (const f of figs) {
+    const d = document.createElement('div'); d.className = 'fig';
+    const r = s * 0.4;
+    const sirkler = f.p.map(([x, y, c]) => `<circle cx="${(x + .5) * s}" cy="${(y + .5) * s}" r="${r}" fill="${c}"/>`).join('');
+    d.innerHTML = `<svg width="${f.b * s}" height="${f.h * s}">${sirkler}</svg>
+      <div class="navn">Figur ${f.n}</div><div class="antall">${visAntall ? t.antall(f.n) : ''}</div>`;
+    omr.append(d);
+  }
+  if (gjett) { const q = document.createElement('div'); q.className = 'fig sporsmal'; q.innerHTML = `Figur ${k + 1}?`; omr.append(q); }
+
+  // tabell
+  const kol = figs.map((f) => f.n);
+  $('tabell').hidden = !visTabell;
+  $('tabell').innerHTML =
+    `<tr><th>Figur nr.</th>${kol.map((n) => `<th>${n}</th>`).join('')}<th>10</th><th><i>n</i></th></tr>` +
+    `<tr><th>Antall</th>${kol.map((n) => `<td class="${visAntall ? '' : 'skjult'}">${t.antall(n)}</td>`).join('')}` +
+    `<td>${visUttrykk ? t.antall(10) : '?'}</td><td>${visUttrykk ? t.uttrykk(ekstra) : '?'}</td></tr>`;
+  $('uttrykk').innerHTML = `Figur ${n2}: ${t.uttrykk(ekstra)}`;
+  $('uttrykk').classList.toggle('skjult', !visUttrykk);
+}
+tegn();
+</script>
+</body>
+</html>

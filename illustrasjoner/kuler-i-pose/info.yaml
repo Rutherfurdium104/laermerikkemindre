@@ -1,0 +1,5 @@
+tittel: Kuler i en pose – sannsynlighet og relativ frekvens
+beskrivelse: Velg hvor mange kuler av hver farge, regn ut sannsynligheten og trekk 1, 10 eller 1000 ganger. Nærmer den relative frekvensen seg sannsynligheten?
+fag: [matte9]
+trinn: ["8", "9", "10"]
+tagger: [sannsynlighet, simulering]

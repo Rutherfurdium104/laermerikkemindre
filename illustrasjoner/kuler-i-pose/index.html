@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuler i en pose</title>
+<style>
+  :root { --rod: #d1345b; --bla: #2f6fd6; --gul: #e6b100; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto 1fr auto; gap: 1.5vh 3vw; padding: 2.5vh 3vw; font-size: clamp(14px, 1.6vw, 24px); overflow: hidden; }
+  h1 { grid-column: 1 / -1; margin: 0; font-size: 1.5em; }
+  .pose { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1em; }
+  .posekropp { width: 100%; max-width: 22em; aspect-ratio: 1 / .85; border: .25em solid #8a6d4b; border-radius: 1em 1em 45% 45%; background: #f6efe4; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .35em; padding: 1.2em; }
+  .kule { width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset -.2em -.2em .3em rgb(0 0 0 / .2); }
+  .kule.trukket { outline: .25em solid #1d2330; outline-offset: .1em; transform: scale(1.25); }
+  .sist { font-size: 1.3em; font-weight: 800; min-height: 1.4em; }
+  .tabell { align-self: center; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: .35em .6em; border-bottom: 2px solid var(--linje); text-align: left; }
+  td.tall { text-align: right; font-variant-numeric: tabular-nums; }
+  .farge { display: inline-flex; align-items: center; gap: .4em; font-weight: 700; }
+  .prikk { width: 1em; height: 1em; border-radius: 50%; }
+  .stolpe { position: relative; height: 1.1em; background: #eef1f6; border-radius: .3em; min-width: 6em; }
+  .stolpe .rf { position: absolute; inset: 0 auto 0 0; border-radius: .3em; transition: width .25s; }
+  .stolpe .p { position: absolute; top: -.25em; bottom: -.25em; width: .25em; background: #1d2330; }
+  .skjult { visibility: hidden; }
+  .kontroll { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .6em 1.2em; justify-content: center; align-items: center; }
+  .antall { display: flex; align-items: center; gap: .3em; }
+  .antall button { width: 1.8em; padding: .2em 0; }
+  button { font: inherit; font-size: .85em; padding: .35em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; }
+  button.primar { background: var(--bla); border-color: var(--bla); color: #fff; }
+  button.på { background: #1d2330; border-color: #1d2330; color: #fff; }
+  .forklaring { color: var(--dempet); font-size: .8em; margin-top: .5em; }
+</style>
+</head>
+<body>
+  <h1>Kuler i en pose</h1>
+  <div class="pose"><div class="posekropp" id="pose"></div><div class="sist" id="sist"></div></div>
+  <div class="tabell">
+    <table>
+      <thead><tr><th>Farge</th><th>Sannsynlighet</th><th>Trukket</th><th>Relativ frekvens</th><th></th></tr></thead>
+      <tbody id="rader"></tbody>
+    </table>
+    <div class="forklaring">Svart strek = sannsynligheten · farget stolpe = relativ frekvens · <span id="totalt"></span></div>
+  </div>
+  <div class="kontroll" id="kontroll">
+    <span id="antall-valg"></span>
+    <button id="vis-p">Vis sannsynlighet</button>
+    <button class="primar" data-trekk="1">Trekk 1</button>
+    <button class="primar" data-trekk="10">Trekk 10</button>
+    <button class="primar" data-trekk="1000">Trekk 1000</button>
+    <button id="nullstill">Nullstill</button>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const FARGER = [{ id: 'rod', navn: 'Rød', f: 'var(--rod)' }, { id: 'bla', navn: 'Blå', f: 'var(--bla)' }, { id: 'gul', navn: 'Gul', f: 'var(--gul)' }];
+const antall = { rod: 4, bla: 3, gul: 5 };
+let trukket = { rod: 0, bla: 0, gul: 0 }, sist = null, visP = false;
+const total = () => FARGER.reduce((s, f) => s + antall[f.id], 0);
+const n = () => FARGER.reduce((s, f) => s + trukket[f.id], 0);
+function lagValg() {
+  $('antall-valg').innerHTML = FARGER.map((f) => `<span class="antall"><span class="prikk" style="background:${f.f}"></span>
+    <button data-f="${f.id}" data-d="-1">−</button><strong>${antall[f.id]}</strong><button data-f="${f.id}" data-d="1">+</button></span>`).join(' ');
+  $('antall-valg').querySelectorAll('button').forEach((b) => b.onclick = () => {
+    antall[b.dataset.f] = Math.max(0, Math.min(12, antall[b.dataset.f] + +b.dataset.d));
+    if (total() === 0) antall[b.dataset.f] = 1;
+    nullstill();
+  });
+}
+function nullstill() { trukket = { rod: 0, bla: 0, gul: 0 }; sist = null; lagValg(); tegn(); }
+function trekk(k) {
+  const pose = FARGER.flatMap((f) => Array(antall[f.id]).fill(f.id));
+  for (let i = 0; i < k; i++) {
+    const idx = Math.floor(Math.random() * pose.length);
+    trukket[pose[idx]]++; sist = idx;
+  }
+  tegn();
+}
+function brok(a, b) { const g = (x, y) => (y ? g(y, x % y) : x); const d = g(a, b) || 1; return a === 0 ? '0' : `${a}/${b}` + (d > 1 ? ` = ${a / d}/${b / d}` : ''); }
+function tegn() {
+  const pose = FARGER.flatMap((f) => Array(antall[f.id]).fill(f));
+  $('pose').innerHTML = pose.map((f, i) => `<div class="kule ${i === sist ? 'trukket' : ''}" style="background:${f.f}"></div>`).join('');
+  $('sist').innerHTML = sist === null ? '&nbsp;' : `Trakk: ${pose[sist].navn.toLowerCase()}`;
+  const N = n(), T = total();
+  $('rader').innerHTML = FARGER.map((f) => {
+    const p = antall[f.id] / T, rf = N ? trukket[f.id] / N : 0;
+    return `<tr><td><span class="farge"><span class="prikk" style="background:${f.f}"></span>${f.navn}</span></td>
+      <td class="${visP ? '' : 'skjult'}">${brok(antall[f.id], T)}</td>
+      <td class="tall">${trukket[f.id]}</td>
+      <td class="tall">${N ? rf.toFixed(2).replace('.', ',') : '–'}</td>
+      <td><div class="stolpe"><div class="rf" style="width:${rf * 100}%;background:${f.f}"></div>${visP ? `<div class="p" style="left:calc(${p * 100}% - .12em)"></div>` : ''}</div></td></tr>`;
+  }).join('');
+  $('totalt').textContent = `${N} trekninger (kula legges tilbake hver gang)`;
+  $('vis-p').classList.toggle('på', visP);
+}
+document.querySelectorAll('[data-trekk]').forEach((b) => b.onclick = () => trekk(+b.dataset.trekk));
+$('nullstill').onclick = nullstill;
+$('vis-p').onclick = () => { visP = !visP; tegn(); };
+lagValg(); tegn();
+</script>
+</body>
+</html>

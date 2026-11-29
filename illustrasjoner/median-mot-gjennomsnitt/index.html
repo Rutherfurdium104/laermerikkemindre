@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Median mot gjennomsnitt</title>
+<style>
+  :root { --punkt: #2f6fd6; --ekstrem: #e07a2f; --snitt: #c62f3f; --median: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.2vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  h1 { margin: 0; font-size: 1.5em; }
+  .data { font-size: 1.2em; letter-spacing: .02em; }
+  .data .m { background: #1f9d6b22; color: var(--median); font-weight: 800; border-radius: .25em; padding: 0 .15em; }
+  .data .e { color: var(--ekstrem); font-weight: 800; }
+  #tegning { flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; }
+  .tall { display: flex; gap: 2.5em; justify-content: center; font-size: 1.4em; font-weight: 800; min-height: 1.4em; }
+  .tall .snitt { color: var(--snitt); } .tall .med { color: var(--median); }
+  .kontroll { display: flex; flex-wrap: wrap; gap: .6em 1.6em; justify-content: center; align-items: center; }
+  input[type=range] { width: min(40vw, 520px); accent-color: var(--ekstrem); }
+  button { font: inherit; font-size: .85em; padding: .35em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; }
+  button.på { color: #fff; }
+  #b-snitt.på { background: var(--snitt); border-color: var(--snitt); }
+  #b-median.på { background: var(--median); border-color: var(--median); }
+</style>
+</head>
+<body>
+  <h1>Skjermtid i går (timer) – ti elever</h1>
+  <div class="data" id="data"></div>
+  <div id="tegning"><svg id="svg"></svg></div>
+  <div class="tall"><span class="snitt" id="t-snitt"></span><span class="med" id="t-median"></span></div>
+  <div class="kontroll">
+    <label>Elev nr. 10: <input type="range" id="v" min="0" max="24" value="12" step="1"> <strong id="vv"></strong> timer</label>
+    <button id="b-snitt">Vis gjennomsnitt</button>
+    <button id="b-median">Vis median</button>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const fast = [2, 3, 3, 4, 4, 4, 5, 6, 7];
+let visSnitt = false, visMedian = false;
+const fmt = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+function tegn() {
+  const v = +$('v').value; $('vv').textContent = v;
+  const alle = [...fast.map((x) => ({ x, e: false })), { x: v, e: true }].sort((a, b) => a.x - b.x || a.e - b.e);
+  const verdier = alle.map((a) => a.x);
+  const snitt = verdier.reduce((s, x) => s + x, 0) / verdier.length;
+  const median = (verdier[4] + verdier[5]) / 2;
+  $('data').innerHTML = 'Sortert: ' + alle.map((a, i) => `<span class="${i === 4 || i === 5 ? 'm' : ''} ${a.e ? 'e' : ''}">${a.x}</span>`).join(', ');
+  $('t-snitt').textContent = visSnitt ? `Gjennomsnitt = ${fmt(snitt)}` : '';
+  $('t-median').textContent = visMedian ? `Median = ${fmt(median)}` : '';
+  $('b-snitt').classList.toggle('på', visSnitt); $('b-median').classList.toggle('på', visMedian);
+
+  const boks = $('tegning').getBoundingClientRect(), W = boks.width, H = boks.height;
+  const svg = $('svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const maks = 24, x0 = W * 0.05, x1 = W * 0.95, sx = (x) => x0 + (x / maks) * (x1 - x0);
+  const ay = H * 0.62, r = Math.min((x1 - x0) / maks * 0.38, H * 0.07);
+  let h = `<line x1="${x0}" y1="${ay}" x2="${x1}" y2="${ay}" stroke="#1d2330" stroke-width="3"/>`;
+  for (let t = 0; t <= maks; t++) {
+    h += `<line x1="${sx(t)}" y1="${ay - 6}" x2="${sx(t)}" y2="${ay + 6}" stroke="#1d2330" stroke-width="2"/>`;
+    if (t % 2 === 0) h += `<text x="${sx(t)}" y="${ay + 28}" text-anchor="middle" font-size="${Math.max(13, r * 0.9)}" fill="#1d2330">${t}</text>`;
+  }
+  const stabel = {};
+  for (const a of alle) {
+    const n = (stabel[a.x] = (stabel[a.x] ?? 0) + 1);
+    h += `<circle cx="${sx(a.x)}" cy="${ay - r * 1.15 - (n - 1) * r * 2.2}" r="${r}" fill="${a.e ? 'var(--ekstrem)' : 'var(--punkt)'}"/>`;
+  }
+  const pil = (x, farge, tekst, dy) => `<path d="M ${sx(x)} ${ay + 40 + dy} l ${-r * .8} ${r * 1.4} l ${r * 1.6} 0 z" fill="${farge}"/>
+    <text x="${sx(x)}" y="${ay + 40 + dy + r * 1.4 + 22}" text-anchor="middle" font-size="${Math.max(14, r)}" font-weight="800" fill="${farge}">${tekst}</text>`;
+  if (visMedian) h += pil(median, 'var(--median)', 'median', 0);
+  if (visSnitt) h += pil(snitt, 'var(--snitt)', 'gjennomsnitt', visMedian && Math.abs(snitt - median) < 2.5 ? r * 3.2 : 0);
+  svg.innerHTML = h;
+}
+$('v').oninput = tegn;
+$('b-snitt').onclick = () => { visSnitt = !visSnitt; tegn(); };
+$('b-median').onclick = () => { visMedian = !visMedian; tegn(); };
+addEventListener('resize', tegn);
+tegn();
+</script>
+</body>
+</html>

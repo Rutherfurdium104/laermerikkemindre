@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arealmodell</title>
+<style>
+  :root { --x2: #2f6fd6; --bx: #e07a2f; --dx: #8a4fd0; --bd: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2vh 2.5vw; gap: 1vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .uttrykk { font-size: 1.9em; font-weight: 800; text-align: center; min-height: 1.3em; }
+  .linje2 { font-size: 1.35em; font-weight: 700; text-align: center; min-height: 1.3em; }
+  .x2 { color: var(--x2); } .bx { color: var(--bx); } .dx { color: var(--dx); } .bd { color: var(--bd); }
+  #tegning { flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; }
+  .kontroll { display: flex; flex-wrap: wrap; gap: .6em 1.6em; justify-content: center; align-items: center; }
+  label { display: flex; align-items: center; gap: .4em; }
+  input[type=range] { width: 8em; accent-color: var(--x2); }
+  button { font: inherit; font-size: .85em; padding: .35em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; }
+  button.på, button.primar { background: var(--x2); border-color: var(--x2); color: #fff; }
+</style>
+</head>
+<body>
+  <div class="uttrykk" id="uttrykk"></div>
+  <div class="linje2" id="linje2"></div>
+  <div id="tegning"><svg id="svg"></svg></div>
+  <div class="kontroll">
+    <label>b = <input type="range" id="b" min="1" max="6" value="3"><span id="bv"></span></label>
+    <label>d = <input type="range" id="d" min="1" max="6" value="2"><span id="dv"></span></label>
+    <button id="tall">x = 10</button>
+    <button id="forrige">◀</button>
+    <button id="neste" class="primar">Neste steg ▶</button>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+let steg = 0, tall = false;
+const STEG = 4;
+function tegn() {
+  const b = +$('b').value, d = +$('d').value;
+  $('bv').textContent = b; $('dv').textContent = d;
+  $('tall').classList.toggle('på', tall);
+  const X = tall ? 10 : 7;               // tegnet lengde av x
+  const xs = tall ? '10' : 'x';
+  const W = X + b, H = X + d;
+  const svg = $('svg'), boks = $('tegning').getBoundingClientRect();
+  const marg = 2.4;
+  const s = Math.min(boks.width / (W + marg * 2), boks.height / (H + marg * 1.6));
+  svg.setAttribute('viewBox', `0 0 ${boks.width} ${boks.height}`);
+  const ox = (boks.width - W * s) / 2, oy = (boks.height - H * s) / 2 + s * 0.4;
+  const fs = Math.max(14, Math.min(s * 1.1, 46));
+  const deler = [
+    { x: 0, y: 0, w: X, h: X, k: 'x2', t: tall ? '10 · 10 = 100' : 'x · x = x²' },
+    { x: X, y: 0, w: b, h: X, k: 'bx', t: tall ? `${b} · 10 = ${b * 10}` : `${b}x` },
+    { x: 0, y: X, w: X, h: d, k: 'dx', t: tall ? `10 · ${d} = ${d * 10}` : `${d}x` },
+    { x: X, y: X, w: b, h: d, k: 'bd', t: `${b * d}` },
+  ];
+  const farge = { x2: '#2f6fd6', bx: '#e07a2f', dx: '#8a4fd0', bd: '#1f9d6b' };
+  let h = '';
+  // rutenett i b·d-delen (og alt i tall-modus) viser enhetsruter
+  for (const del of deler) {
+    const fyll = steg >= 1 ? farge[del.k] + '33' : '#eef1f6';
+    h += `<rect x="${ox + del.x * s}" y="${oy + del.y * s}" width="${del.w * s}" height="${del.h * s}" fill="${fyll}" stroke="${steg >= 1 ? farge[del.k] : '#9aa3b5'}" stroke-width="${steg >= 1 ? 3 : 1.5}"/>`;
+    if (steg >= 1 && (tall || del.k === 'bd')) {
+      for (let i = 1; i < del.w; i++) h += `<line x1="${ox + (del.x + i) * s}" y1="${oy + del.y * s}" x2="${ox + (del.x + i) * s}" y2="${oy + (del.y + del.h) * s}" stroke="${farge[del.k]}" stroke-opacity=".35"/>`;
+      for (let j = 1; j < del.h; j++) h += `<line x1="${ox + del.x * s}" y1="${oy + (del.y + j) * s}" x2="${ox + (del.x + del.w) * s}" y2="${oy + (del.y + j) * s}" stroke="${farge[del.k]}" stroke-opacity=".35"/>`;
+    }
+    if (steg >= 2) {
+      const lf = Math.min(fs, del.w * s * 0.28, del.h * s * 0.55);
+      h += `<text x="${ox + (del.x + del.w / 2) * s}" y="${oy + (del.y + del.h / 2) * s}" font-size="${lf}" text-anchor="middle" dominant-baseline="central" font-weight="800" fill="${farge[del.k]}">${del.t}</text>`;
+    }
+  }
+  if (steg === 0) h += `<rect x="${ox}" y="${oy}" width="${W * s}" height="${H * s}" fill="none" stroke="#1d2330" stroke-width="3"/>`;
+  // sidemål
+  const mål = (x, y, t, anker = 'middle') => `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${anker}" dominant-baseline="central" font-weight="700" fill="#1d2330">${t}</text>`;
+  h += mål(ox + X * s / 2, oy - fs * 0.9, xs) + mål(ox + (X + b / 2) * s, oy - fs * 0.9, b);
+  h += mål(ox - fs * 0.8, oy + X * s / 2, xs, 'end') + mål(ox - fs * 0.8, oy + (X + d / 2) * s, d, 'end');
+  svg.innerHTML = h;
+
+  const p1 = tall ? `(10 + ${b})` : `(x + ${b})`, p2 = tall ? `(10 + ${d})` : `(x + ${d})`;
+  $('uttrykk').innerHTML = `${p1} · ${p2}` + (steg === 0 ? ' = ?' : '');
+  let l2 = '';
+  if (steg >= 3) l2 = tall
+    ? `= <span class="x2">100</span> + <span class="bx">${b * 10}</span> + <span class="dx">${d * 10}</span> + <span class="bd">${b * d}</span>`
+    : `= <span class="x2">x²</span> + <span class="bx">${b}x</span> + <span class="dx">${d}x</span> + <span class="bd">${b * d}</span>`;
+  if (steg >= 4) l2 += tall ? ` = <strong>${(10 + b) * (10 + d)}</strong> &nbsp; (sjekk: ${10 + b} · ${10 + d} = ${(10 + b) * (10 + d)})`
+    : ` = <strong>x² + ${b + d}x + ${b * d}</strong>`;
+  if (steg === 0) l2 = '<span style="color:var(--dempet)">Hva er arealet av rektangelet?</span>';
+  $('linje2').innerHTML = l2;
+  $('neste').disabled = steg >= STEG; $('forrige').disabled = steg <= 0;
+}
+$('neste').onclick = () => { steg = Math.min(STEG, steg + 1); tegn(); };
+$('forrige').onclick = () => { steg = Math.max(0, steg - 1); tegn(); };
+$('tall').onclick = () => { tall = !tall; tegn(); };
+$('b').oninput = $('d').oninput = tegn;
+addEventListener('resize', tegn);
+tegn();
+</script>
+</body>
+</html>

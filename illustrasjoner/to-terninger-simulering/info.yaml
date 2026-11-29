@@ -1,0 +1,5 @@
+tittel: To terninger – fra relativ frekvens til sannsynlighet
+beskrivelse: Summen av to terninger kastet 10, 100, 1000 … ganger. Dra i glidebryteren og se søylene (relativ frekvens) nærme seg sannsynligheten (strekene).
+fag: [matte9]
+trinn: ["9", "10"]
+tagger: [sannsynlighet, statistikk, simulering]

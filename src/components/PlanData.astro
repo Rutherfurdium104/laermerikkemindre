@@ -1,0 +1,15 @@
+---
+// Felles data for ukeplan, forside-kontroll og oversikt. Tegnes ut én gang per side.
+import { timeplaner, grupper, gruppeNavn, fagMap, prover, hentTimer, url, GITHUB, GREN, TIMEMAL } from '../lib/data';
+const timer = await hentTimer();
+const data = {
+  timeplaner,
+  grupper: Object.fromEntries(Object.values(grupper).map((g) => [g.id, { navn: gruppeNavn(g.id), farge: fagMap[g.fag]?.farge }])),
+  timer: Object.fromEntries(timer.map((t) => [t.id, { tittel: t.tittel, status: t.status, mal: t.mal.length, ill: t.illustrasjoner.length }])),
+  prover,
+  base: url(''),
+  nyFil: `${GITHUB}/new/${GREN}/innhold/timer`,
+  mal: TIMEMAL,
+};
+---
+<script type="application/json" id="plan-data" set:html={JSON.stringify(data)}></script>

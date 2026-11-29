@@ -13,6 +13,8 @@ const timer = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './innhold/timer', generateId: ({ entry }) => entry.replace(/\.md$/, '').split('/').pop()! }),
   schema: z.object({
     tittel: z.string().nullish(),
+    // utkast = påbegynt, ikke ferdig. klar (eller tomt) = ferdig planlagt.
+    status: z.enum(['utkast', 'klar']).nullish().transform((v) => v ?? 'klar'),
     mal: tekster,
     start_neste: z.string().nullish(),
     onenote: lenke,
@@ -20,8 +22,21 @@ const timer = defineCollection({
     video: tekster,
     lenker: z.array(z.object({ tekst: z.string(), url: z.string().url() })).nullish(),
     illustrasjoner: tekster,
+    ark: tekster,
     tagger: tekster,
   }),
 });
 
-export const collections = { timer };
+// Arbeidsark: innhold/ark/<navn>.md
+const ark = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './innhold/ark', generateId: ({ entry }) => entry.replace(/\.md$/, '').split('/').pop()! }),
+  schema: z.object({
+    tittel: z.string(),
+    beskrivelse: z.string().nullish(),
+    fag: tekster,
+    trinn: tekster,
+    tagger: tekster,
+  }),
+});
+
+export const collections = { timer, ark };

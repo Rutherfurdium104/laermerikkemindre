@@ -101,10 +101,54 @@ a.etikett:hover { text-decoration: none; filter: brightness(.95); }
 .visning .ramme { aspect-ratio: 16 / 9; width: 100%; display: block; border: 0; background: #fff; }
 .visning img.ramme { object-fit: contain; }
 .visning video.ramme { background: #000; }
-.visning .verktoy { position: absolute; top: .5rem; right: .5rem; display: flex; gap: .3rem; opacity: .85; }
-.visning:fullscreen { border-radius: 0; border: 0; display: flex; align-items: center; justify-content: center; background: #fff; }
+.visning .verktoy { display: flex; justify-content: flex-end; gap: .3rem; padding: .35rem .5rem; background: var(--flate); border-top: 1px solid var(--linje); }
+.visning .verktoy .knapp { padding: .25rem .7rem; font-size: .82rem; }
+.visning:fullscreen { border-radius: 0; border: 0; display: block; background: #fff; }
 .visning:fullscreen .ramme { aspect-ratio: auto; height: 100vh; width: 100vw; }
+.visning:fullscreen .verktoy { position: fixed; right: .6rem; bottom: .6rem; background: none; border: 0; opacity: .3; }
+.visning:fullscreen .verktoy:hover { opacity: 1; }
 .visning .feil { padding: 1rem; background: var(--fare-svak); color: var(--fare); }
 .visning .feil pre { white-space: pre-wrap; font-size: .8rem; max-height: 300px; overflow: auto; }
 .galleri + .galleri { margin-top: .8rem; }
 pre code, pre .line { background: none; padding: 0; border-radius: 0; font-size: inherit; }
+
+/* ---- lærernotater og fasit (fra ## Lærernotater / ## Fasit i markdown) ---- */
+section.laerer { background: #fff7df; color: #4a3b10; border: 1px dashed #d9b64a; border-radius: 10px; padding: .2rem 1rem .6rem; margin-top: 1rem; }
+section.laerer h2 { font-size: 1rem; margin: .8rem 0 .3rem; }
+section.laerer h2::before { content: '🔒 '; }
+:root[data-theme="dark"] section.laerer { background: #2e2814; color: #f1e3b3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) section.laerer { background: #2e2814; color: #f1e3b3; } }
+section.fasit { display: none; }
+html.vis-fasit section.fasit { display: block; border-top: 2px dashed var(--linje); margin-top: 1.5rem; }
+
+/* ---- presentasjonsmodus ---- */
+.avslutt-presenter { display: none; }
+html.presenter body { font-size: clamp(18px, 1.6vw, 26px); background: var(--flate); }
+html.presenter .skall { display: block; }
+html.presenter .meny,
+html.presenter .sidestolpe,
+html.presenter .knapper,
+html.presenter .advarsel,
+html.presenter .skjul-presenter,
+html.presenter section.laerer,
+html.presenter .visning .verktoy a { display: none !important; }
+html.presenter .innhold { max-width: none; padding: 3vh 5vw 6vh; }
+html.presenter .time { display: block; }
+html.presenter .kort { box-shadow: none; }
+html.presenter .avslutt-presenter { display: inline-flex; position: fixed; right: 1rem; bottom: 1rem; opacity: .35; z-index: 10; }
+html.presenter .avslutt-presenter:hover { opacity: 1; }
+html.presenter h1 { font-size: clamp(2rem, 4vw, 3.6rem); }
+
+/* ---- utskrift ---- */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  :root { --bg: #fff; --flate: #fff; --flate-2: #f2f2f2; --tekst: #000; --dempet: #444; --linje: #999; color-scheme: light; }
+  body { font-size: 10.5pt; background: #fff; }
+  .skall { display: block; }
+  .meny, .knapper, .ikke-utskrift, .avslutt-presenter, section.laerer { display: none !important; }
+  .innhold { padding: 0; max-width: none; }
+  .kort { box-shadow: none; border: 0; padding: 0; }
+  table, figure, svg, pre, .husk, h3 { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  a { color: inherit; }
+}

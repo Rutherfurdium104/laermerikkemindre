@@ -7,6 +7,10 @@ const liste = [...gjoremal].sort((a, b) => Number(!!b.viktig) - Number(!!a.vikti
 ---
 <Layout tittel="I dag" aktiv="forside">
   <h1 id="idag-tittel">I dag</h1>
+  <section class="kort kontroll">
+    <div class="overskrift-rad"><h2>Planlegging de neste dagene</h2><a class="liten" id="kontroll-lenke" href={url('oversikt/')}>Se alt fremover →</a></div>
+    <div id="kontroll"></div>
+  </section>
   <div class="to-kol topp">
     <section class="kort">
       <div class="overskrift-rad"><h2>Å gjøre</h2><a class="liten" href={redigerUrl('innhold/gjoremal.yaml')} target="_blank" rel="noopener">Rediger</a></div>
@@ -38,7 +42,30 @@ const liste = [...gjoremal].sort((a, b) => Number(!!b.viktig) - Number(!!a.vikti
 
 <script>
   import { iso, penDato, stor } from '../lib/timeplan';
+  import { lesPlanData, plasser, skoledager, status, STATUSTEKST, nyLenke, timeLenke, esc } from '../lib/plan';
   const idag = iso(new Date());
+  {
+    // Kontroll: i dag + de to neste skoledagene
+    const D = lesPlanData();
+    let html = '', mangler = 0;
+    for (const d of skoledager(new Date(), 3)) {
+      const s = iso(d);
+      const rader = plasser(D.timeplaner, d).map((p) => ({ p, st: status(D, p) })).filter((x) => x.st !== 'klar');
+      const alle = plasser(D.timeplaner, d).length;
+      mangler += rader.length;
+      html += `<div class="k-dag"><a class="k-dato" href="${D.base}oversikt/?fra=${s}">${stor(penDato(s))}${s === idag ? ' · i dag' : ''}</a>`;
+      if (alle === 0) html += `<span class="dempet liten">Ingen timer</span>`;
+      else if (!rader.length) html += `<span class="k-ok">✓ Alle ${alle} timer er klare</span>`;
+      else html += '<ul>' + rader.map(({ p, st }) => {
+        const g = D.grupper[p.gruppe];
+        const t = D.timer[p.timeId];
+        const handling = t ? `<a href="${timeLenke(D, p)}">${esc(t.tittel || 'Åpne')}</a>` : `<a target="_blank" rel="noopener" href="${nyLenke(D, p)}">＋ Planlegg</a>`;
+        return `<li style="--f:${g?.farge}"><span class="merke ${st}">${STATUSTEKST[st]}</span><span class="k-tid">${p.start}</span><strong>${esc(g?.navn ?? p.gruppe)}</strong>${handling}</li>`;
+      }).join('') + '</ul>';
+      html += '</div>';
+    }
+    document.getElementById('kontroll')!.innerHTML = (mangler ? '' : '<p class="k-ok">✓ Alt er planlagt for de neste dagene.</p>') + html;
+  }
   document.getElementById('idag-tittel')!.textContent = stor(penDato(idag));
   let synlige = 0;
   document.querySelectorAll<HTMLElement>('.prover-liste li').forEach((li) => {
@@ -54,6 +81,15 @@ const liste = [...gjoremal].sort((a, b) => Number(!!b.viktig) - Number(!!a.vikti
 
 <style>
   .topp { margin-bottom: 1.2rem; }
+  .kontroll { margin-bottom: 1.2rem; }
+  .kontroll :global(#kontroll) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: .6rem; }
+  .kontroll :global(#kontroll > p) { grid-column: 1 / -1; margin: 0; }
+  @media (max-width: 900px) { .kontroll :global(#kontroll) { grid-template-columns: 1fr; } }
+  .kontroll :global(.k-dato) { display: block; font-weight: 700; color: var(--tekst); margin-bottom: .3rem; }
+  .kontroll :global(ul) { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+  .kontroll :global(li) { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; padding: .35rem .55rem; border-radius: 8px; background: var(--flate-2); border-left: 4px solid var(--f); font-size: .92rem; }
+  .kontroll :global(.k-tid) { color: var(--dempet); font-size: .82rem; }
+  .kontroll :global(.k-ok) { color: var(--ok); font-weight: 600; font-size: .92rem; }
   h2 { margin-top: 0; }
   ul { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .45rem; }
   .gjore li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .7rem; border-radius: 8px; background: var(--flate-2); }

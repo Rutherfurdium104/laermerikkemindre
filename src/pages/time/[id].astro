@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Visning from '../../components/Visning.astro';
-import { hentTimer, fagMap, grupper, gruppeNavn, illustrasjonMap, taggNavn, timeUrl, redigerUrl, url, youtubeEmbed, nyFilUrl, TIMEMAL } from '../../lib/data';
+import { hentTimer, hentArk, arkUrl, fagMap, gruppeNavn, illustrasjonMap, taggNavn, timeUrl, redigerUrl, url, youtubeEmbed } from '../../lib/data';
 import { penDato, stor } from '../../lib/timeplan';
 
 export async function getStaticPaths() {
@@ -18,6 +18,8 @@ const forrige = gruppeTimer[i - 1];
 const neste = gruppeTimer[i + 1];
 const { Content } = await render(t.entry);
 const harInnhold = !!t.entry.body?.trim();
+const arkMap = Object.fromEntries((await hentArk()).map((a) => [a.id, a]));
+const ark = t.ark.map((id) => arkMap[id]).filter(Boolean);
 ---
 <Layout tittel={`${gruppeNavn(t.gruppe)} ${penDato(t.dato, false)}`} aktiv={`fag-${t.fag}`}>
   <div class="time" style={`--f:${f.farge}`}>
@@ -38,10 +40,12 @@ const harInnhold = !!t.entry.body?.trim();
             <span class="etikett fag" style={`--f:${f.farge}`}>{gruppeNavn(t.gruppe)}</span>
             {t.start && <span class="etikett">kl. {t.start}{t.slutt ? `–${t.slutt}` : ''}</span>}
             {t.rom && <span class="etikett">rom {t.rom}</span>}
+            {t.status === 'utkast' && <span class="etikett utkast-merke skjul-presenter">✎ Utkast – ikke ferdig</span>}
           </div>
           <h1>{stor(penDato(t.dato))}{t.tittel && <><span class="dempet">: </span>{t.tittel}</>}</h1>
         </div>
         <div class="knapper">
+          <button class="knapp primar" type="button" data-presenter title="Fullskjerm uten meny og lærernotater – til å dele skjerm i klasserommet">▶ Presenter</button>
           {forrige && <a class="knapp" href={timeUrl(forrige.id)}>◀ Forrige</a>}
           {neste && <a class="knapp" href={timeUrl(neste.id)}>Neste ▶</a>}
           <a class="knapp" href={redigerUrl(`innhold/timer/${t.id}.md`)} target="_blank" rel="noopener">✎ Rediger</a>
@@ -51,7 +55,7 @@ const harInnhold = !!t.entry.body?.trim();
       {t.advarsler.length > 0 && <div class="advarsel"><strong>Sjekk timefilen:</strong><ul>{t.advarsler.map((a) => <li>{a}</li>)}</ul></div>}
 
       {forrige && (
-        <section class="forrige kort">
+        <section class="forrige kort skjul-presenter">
           <h3>Fra forrige time · <a href={timeUrl(forrige.id)}>{penDato(forrige.dato)}</a>{forrige.tittel && ` – ${forrige.tittel}`}</h3>
           {forrige.mal.length > 0 && <div><span class="dempet">Mål da:</span> {forrige.mal.join(' · ')}</div>}
           {forrige.start_neste
@@ -65,7 +69,14 @@ const harInnhold = !!t.entry.body?.trim();
         {t.mal.length > 0 ? <ul class="mal">{t.mal.map((m) => <li>{m}</li>)}</ul> : <p class="tom">Ingen mål skrevet ennå.</p>}
       </section>
 
-      {harInnhold && <section class="kort plan"><h2>Plan</h2><Content /></section>}
+      {harInnhold && <section class="kort plan"><h2>Plan for timen</h2><Content /></section>}
+
+      {ark.length > 0 && (
+        <section>
+          <h2>Arbeidsark</h2>
+          <div class="ressurser">{ark.map((a) => <a class="knapp ark-knapp" href={arkUrl(a.id)}>📄 {a.data.tittel}</a>)}</div>
+        </section>
+      )}
 
       {t.illustrasjoner.length > 0 && (
         <section>
@@ -80,8 +91,8 @@ const harInnhold = !!t.entry.body?.trim();
         <section>
           <h2>Ressurser</h2>
           <div class="ressurser">
-            {t.onenote && <a class="knapp" href={t.onenote} target="_blank" rel="noopener">📓 OneNote / arbeidsark</a>}
-            {t.presentasjon && <a class="knapp" href={t.presentasjon} target="_blank" rel="noopener">🖥 Presentasjon</a>}
+            {t.onenote && <a class="knapp skjul-presenter" href={t.onenote} target="_blank" rel="noopener">📓 OneNote / arbeidsark</a>}
+            {t.presentasjon && <a class="knapp skjul-presenter" href={t.presentasjon} target="_blank" rel="noopener">🖥 Presentasjon</a>}
             {t.lenker.map((l) => <a class="knapp" href={l.url} target="_blank" rel="noopener">🔗 {l.tekst}</a>)}
           </div>
         </section>
@@ -99,7 +110,7 @@ const harInnhold = !!t.entry.body?.trim();
         </section>
       )}
 
-      <section class="kort neste-start">
+      <section class="kort neste-start skjul-presenter">
         <h3>Hvor starter vi neste time?</h3>
         {t.start_neste ? <p>{t.start_neste}</p> : <p class="tom">Ikke skrevet ennå. Fyll inn <code>start_neste</code> etter timen (✎ Rediger).</p>}
         {neste
@@ -108,7 +119,7 @@ const harInnhold = !!t.entry.body?.trim();
       </section>
 
       {t.tagger.length > 0 && (
-        <div class="etiketter tagger">{t.tagger.map((x) => <a class="etikett" href={url(`tagger/${x}/`)}># {taggNavn(x)}</a>)}</div>
+        <div class="etiketter tagger skjul-presenter">{t.tagger.map((x) => <a class="etikett" href={url(`tagger/${x}/`)}># {taggNavn(x)}</a>)}</div>
       )}
     </article>
   </div>
@@ -135,6 +146,10 @@ const harInnhold = !!t.entry.body?.trim();
   .ill + .ill { margin-top: 1rem; }
   .ill h3 { margin: 0 0 .4rem; color: var(--dempet); font-weight: 600; }
   .ressurser { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .utkast-merke { background: #fdebd9; color: #9a4310; }
+  :global(html.presenter) .mal { font-size: 1.4em; }
+  :global(html.presenter) article { gap: 1.6rem; }
+  :global(html.presenter) .ark-knapp { font-size: 1em; }
   .neste-start h3 { margin: 0 0 .3rem; }
   .neste-start p { margin: 0 0 .5rem; }
 </style>

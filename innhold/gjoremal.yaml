@@ -1,7 +1,12 @@
 # Å GJØRE – vises på forsiden.
 # Sett "gjort: true" (eller slett linjen) når noe er ferdig.
-# viktig: true gir rød markering. frist er valgfri.
-- { tekst: "Forberede 1P", frist: 2026-11-27 }
-- { tekst: "Forberede 9D matte", frist: 2026-11-27 }
-- { tekst: "Rette prøver" }
+# viktig: true gir rød markering. frist er valgfri (ÅÅÅÅ-MM-DD).
 - { tekst: "Eksamensvakt rom 32", viktig: true }
+- { tekst: "Gå gjennom og ferdigstill utkastene for 9. trinn (repetisjon kap. 11–13) – sett status: klar", frist: 2026-11-30, viktig: true }
+- { tekst: "Sett riktig dag for halvdagsprøven i uke 51 (innhold/prover.yaml)", frist: 2026-12-04 }
+- { tekst: "Rette prøver" }
+- { tekst: "Årsplan Matte 9 (resten av skoleåret)" }
+- { tekst: "Årsplan 1P (resten av skoleåret)" }
+- { tekst: "Årsplan Naturfag 9 (resten av skoleåret)" }
+- { tekst: "Årsplan IT2 (resten av skoleåret)" }
+- { tekst: "Fast timestruktur for hver klasse: oppstart, mål, problemløsning og avslutning (Matte 9, 1P, Naturfag 9, IT2)" }

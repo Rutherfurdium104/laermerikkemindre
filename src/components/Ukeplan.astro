@@ -1,16 +1,7 @@
 ---
 // Ukeplanen tegnes i nettleseren, slik at «i dag» og «denne uka» alltid stemmer.
-import { timeplaner, grupper, gruppeNavn, fagMap, prover, hentTimer, url, GITHUB, GREN, TIMEMAL } from '../lib/data';
-const timer = await hentTimer();
-const data = {
-  timeplaner,
-  grupper: Object.fromEntries(Object.values(grupper).map((g) => [g.id, { navn: gruppeNavn(g.id), farge: fagMap[g.fag]?.farge }])),
-  timer: Object.fromEntries(timer.map((t) => [t.id, { tittel: t.tittel, harMal: t.mal.length > 0 }])),
-  prover,
-  base: url(''),
-  nyFil: `${GITHUB}/new/${GREN}/innhold/timer`,
-  mal: TIMEMAL,
-};
+import PlanData from './PlanData.astro';
+import '../styles/plan.css';
 ---
 <section class="ukeplan" id="ukeplan">
   <div class="overskrift-rad">
@@ -23,17 +14,12 @@ const data = {
   </div>
   <div class="uke" id="uke"></div>
 </section>
-<script type="application/json" id="ukeplan-data" set:html={JSON.stringify(data)}></script>
+<PlanData />
 
 <script>
-  import { plasser, mandag, leggTil, iso, isoUke, ukeType, penDato, stor, dato, type Timeplan } from '../lib/timeplan';
-  type Data = {
-    timeplaner: Timeplan[]; grupper: Record<string, { navn: string; farge?: string }>;
-    timer: Record<string, { tittel: string; harMal: boolean }>; prover: { dato: string; gruppe: string; tittel: string }[];
-    base: string; nyFil: string; mal: string;
-  };
-  const D: Data = JSON.parse(document.getElementById('ukeplan-data')!.textContent!);
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  import { mandag, leggTil, iso, isoUke, ukeType, penDato, stor } from '../lib/timeplan';
+  import { lesPlanData, plasser, kort, esc } from '../lib/plan';
+  const D = lesPlanData();
   let offset = 0;
   try { offset = Number(sessionStorage.getItem('uke-offset') ?? 0) || 0; } catch {}
 
@@ -52,19 +38,11 @@ const data = {
     for (let i = 0; i < 5; i++) {
       const d = leggTil(man, i);
       const s = iso(d);
-      const dagProver = D.prover.filter((p) => p.dato === s);
       html += `<div class="dag ${s === idagIso ? 'idag' : ''} ${s < idagIso ? 'forbi' : ''}">
-        <div class="dag-topp">${stor(penDato(s))}</div>`;
-      for (const p of dagProver) html += `<div class="prove" style="--f:${D.grupper[p.gruppe]?.farge}">📝 ${esc(D.grupper[p.gruppe]?.navn ?? p.gruppe)}: ${esc(p.tittel)}</div>`;
-      for (const p of plasser(D.timeplaner, d)) {
-        const g = D.grupper[p.gruppe] ?? { navn: p.gruppe };
-        const t = D.timer[p.timeId];
-        const fil = `${p.timeId}.md`;
-        const hode = `<div class="okt-tid">${p.start}–${p.slutt}${p.rom ? ' · rom ' + esc(p.rom) : ''}</div><div class="okt-navn">${esc(g.navn)}</div>`;
-        html += t
-          ? `<a class="okt planlagt" style="--f:${g.farge}" href="${D.base}time/${p.timeId}/">${hode}<div class="okt-plan">${esc(t.tittel || 'Planlagt')}</div></a>`
-          : `<div class="okt" style="--f:${g.farge}">${hode}<a class="okt-ny" target="_blank" rel="noopener" href="${D.nyFil}?filename=${encodeURIComponent(fil)}&value=${encodeURIComponent(D.mal)}" title="Lag ${fil} på GitHub">＋ Planlegg</a></div>`;
-      }
+        <a class="dag-topp" href="${D.base}oversikt/?fra=${s}" title="Se alle timer fra denne dagen og fremover">${stor(penDato(s))}</a>`;
+      for (const p of D.prover.filter((p) => p.dato === s))
+        html += `<div class="prove">📝 ${esc(D.grupper[p.gruppe]?.navn ?? p.gruppe)}: ${esc(p.tittel)}</div>`;
+      for (const p of plasser(D.timeplaner, d)) html += kort(D, p);
       if (type === 'fri') html += `<div class="tom">Fri</div>`;
       html += `</div>`;
     }
@@ -90,15 +68,8 @@ const data = {
   .dag { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--radius); padding: .6rem; display: flex; flex-direction: column; gap: .5rem; min-height: 140px; }
   .dag.idag { border-color: var(--aksent); box-shadow: 0 0 0 2px var(--aksent-svak); }
   .dag.forbi { opacity: .72; }
-  .dag-topp { font-weight: 700; font-size: .92rem; }
+  .dag-topp { font-weight: 700; font-size: .92rem; color: var(--tekst); }
   .dag.idag .dag-topp::after { content: ' · i dag'; color: var(--aksent); }
-  .okt { display: block; border-radius: 9px; padding: .45rem .6rem; color: var(--tekst);
-    background: color-mix(in srgb, var(--f, #888) 9%, var(--flate)); border-left: 4px solid var(--f, #888); }
-  a.okt:hover { text-decoration: none; background: color-mix(in srgb, var(--f, #888) 18%, var(--flate)); }
-  .okt-tid { font-size: .76rem; color: var(--dempet); }
-  .okt-navn { font-weight: 700; }
-  .okt-plan { font-size: .86rem; margin-top: .1rem; }
-  .okt-ny { font-size: .8rem; font-weight: 600; }
   .prove { font-size: .8rem; font-weight: 600; border-radius: 8px; padding: .3rem .5rem; background: var(--fare-svak); color: var(--fare); }
   @media (max-width: 900px) { .uke { grid-template-columns: 1fr; } .dag { min-height: 0; } }
 </style>

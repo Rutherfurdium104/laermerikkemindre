@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { hentArk, arkUrl, fagMap, taggNavn } from '../../lib/data';
+const ark = await hentArk();
+---
+<Layout tittel="Arbeidsark" aktiv="ark">
+  <h1>Arbeidsark</h1>
+  <p class="dempet">Korte ark med sjekkliste, ord og regler, og oppgaver. Åpne et ark for å skrive det ut, lagre det som PDF eller vise det på skjermen.</p>
+  <div class="rutenett">
+    {ark.map((a) => (
+      <a class="kort stripe ark-kort" href={arkUrl(a.id)} style={`--f:${fagMap[a.data.fag[0]]?.farge ?? 'var(--aksent)'}`}>
+        <strong>{a.data.tittel}</strong>
+        {a.data.beskrivelse && <span class="dempet liten">{a.data.beskrivelse}</span>}
+        <span class="etiketter">
+          {a.data.fag.map((f) => fagMap[f] && <span class="etikett fag" style={`--f:${fagMap[f].farge}`}>{fagMap[f].kort}</span>)}
+          {a.data.tagger.slice(0, 3).map((t) => <span class="etikett">{taggNavn(t)}</span>)}
+        </span>
+      </a>
+    ))}
+  </div>
+</Layout>
+<style>
+  .ark-kort { display: grid; gap: .5rem; color: var(--tekst); }
+  .ark-kort:hover { text-decoration: none; border-color: var(--f); }
+</style>

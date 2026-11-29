@@ -6,10 +6,12 @@ interface Props { tittel: string; aktiv?: string }
 const { tittel, aktiv } = Astro.props;
 const lenker = [
   { id: 'forside', href: url(''), tekst: 'I dag og ukeplan' },
+  { id: 'oversikt', href: url('oversikt/'), tekst: 'Oversikt fremover' },
   { id: 'prover', href: url('prover/'), tekst: 'Prøver og vurderinger' },
 ];
 const bibliotek = [
   { id: 'illustrasjoner', href: url('illustrasjoner/'), tekst: 'Illustrasjoner' },
+  { id: 'ark', href: url('ark/'), tekst: 'Arbeidsark' },
   { id: 'tagger', href: url('tagger/'), tekst: 'Tagger' },
 ];
 ---
@@ -40,14 +42,31 @@ const bibliotek = [
       </nav>
     </aside>
     <main class="innhold"><slot /></main>
+    <button class="knapp avslutt-presenter" type="button" onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.classList.remove('presenter')">✕ Avslutt</button>
   </div>
   <script>
+    // Presentasjonsmodus: fullskjerm uten meny, lærernotater og knapper.
+    const rot = document.documentElement;
+    const settPresenter = (på: boolean) => rot.classList.toggle('presenter', på);
+    if (new URLSearchParams(location.search).has('presenter')) settPresenter(true);
+    document.addEventListener('click', (e) => {
+      const k = (e.target as HTMLElement).closest('[data-presenter]');
+      if (!k) return;
+      settPresenter(true);
+      rot.requestFullscreen?.().catch(() => {});
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && rot.classList.contains('presenter')) settPresenter(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rot.classList.contains('presenter') && !document.fullscreenElement) settPresenter(false);
+    });
     // Fullskjerm for illustrasjoner (fungerer på alle sider)
     document.addEventListener('click', (e) => {
       const k = (e.target as HTMLElement).closest('[data-fullskjerm]');
       if (!k) return;
       const v = k.closest('.visning') as HTMLElement | null;
-      if (document.fullscreenElement) document.exitFullscreen();
+      if (document.fullscreenElement === v) document.exitFullscreen();
       else v?.requestFullscreen?.();
     });
   </script>

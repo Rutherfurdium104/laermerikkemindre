@@ -18,6 +18,25 @@ Siden: https://rutherfurdium104.github.io/laermerikkemindre/
 | **Krysse av et gjøremål** | Trykk *Rediger* ved «Å gjøre» og slett linjen (eller skriv `gjort: true`). |
 | **Legge inn en prøve** | Rediger `innhold/prover.yaml`. |
 | **Lage ny grafikk** | Se under. |
+| **Vise timen i klasserommet** | Trykk **▶ Presenter** på timesiden. Du får fullskjerm med mål, plan, arbeidsark og grafikk. Meny, timeliste, rediger-knapper og lærernotater er skjult. Esc avslutter. |
+| **Se alt som kommer** | **Oversikt fremover** i menyen, eller trykk på en dag i ukeplanen. Velg startdato, antall uker og fag, og kryss av for «Bare det som ikke er klart». |
+| **Ha kontroll de neste dagene** | Forsiden viser alt som ikke er klart i dag og de to neste skoledagene. |
+| **Arbeidsark** | **Arbeidsark** i menyen. Skriv ut eller lagre som PDF, vis fasit, eller vis arket på skjerm. |
+
+### Status på timene
+
+| Status | Betyr | Hvordan det ser ut |
+|---|---|---|
+| Ikke planlagt | Ingen timefil finnes | Stiplet kort med «＋ Planlegg» |
+| **Utkast** | `status: utkast`. Påbegynt, men ikke gjennomgått. Alt Claude lager, starter som utkast. | Oransje merke og stiplet kant |
+| Mangler mål | Timen er klar, men har ingen `mal:` | Rødt merke |
+| Klar | `status: klar` og har mål | Vanlig kort |
+
+Når du har gått gjennom et utkast, endrer du `status: utkast` til `status: klar`.
+
+### Lærernotater og fasit
+
+Alt du skriver under overskriften `## Lærernotater` i en timefil, er skjult i presentasjonsmodus. Det samme gjelder `## Fasit` i arbeidsark, som bare vises når du trykker «Vis fasit».
 
 ### En timefil (`innhold/timer/2026-11-27-9d-matte.md`)
 
@@ -26,10 +45,12 @@ Har gruppen to timer samme dag, får den andre timen klokkeslett i filnavnet: `2
 
 ```yaml
 ---
+status: utkast                       # endre til klar når timen er ferdig
 tittel: Stigningstall
 mal:
   - Kunne finne stigningstallet fra en graf
-illustrasjoner: [stigningstall]      # mappenavn i illustrasjoner/
+illustrasjoner: [stigningstall]      # 1–4 grafiske eksempler (mappenavn i illustrasjoner/)
+ark: [kap11-figurtall-og-tallmonster]  # arbeidsark (filnavn i innhold/ark/)
 onenote: https://...                 # arbeidsark osv.
 presentasjon: https://...
 video: https://youtube.com/watch?v=...   # YouTube vises direkte på siden
@@ -38,6 +59,9 @@ tagger: [funksjoner]
 ---
 1. Intro med illustrasjonen
 2. Gjennomgang
+
+## Lærernotater
+Vises ikke for elevene.
 ```
 
 Gruppe-id-er: `9d-matte`, `9e-matte`, `9e-nat`, `1p`, `it2` (se `innhold/fag.yaml`).

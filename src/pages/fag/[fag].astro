@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import IllKort from '../../components/IllKort.astro';
-import { fag, grupper, hentTimer, illustrasjoner, prover, timeUrl, url } from '../../lib/data';
+import { fag, grupper, hentTimer, hentArk, arkUrl, illustrasjoner, prover, timeUrl, url } from '../../lib/data';
 import { penDato } from '../../lib/timeplan';
 
 export function getStaticPaths() {
@@ -10,6 +10,7 @@ export function getStaticPaths() {
 const { f } = Astro.props;
 const timer = (await hentTimer()).filter((t) => t.fag === f.id);
 const ill = illustrasjoner.filter((i) => i.fag.includes(f.id));
+const fagArk = (await hentArk()).filter((a) => a.data.fag.includes(f.id));
 const fagProver = prover.filter((p) => grupper[p.gruppe]?.fag === f.id);
 const perGruppe = f.grupper.map((gid) => ({
   g: grupper[gid],
@@ -53,6 +54,13 @@ const perGruppe = f.grupper.map((gid) => ({
       <ul class="prover">
         {fagProver.map((p) => <li data-dato={p.dato}><strong>{penDato(p.dato)}</strong> · {grupper[p.gruppe]?.navn}: {p.tittel}</li>)}
       </ul>
+    </>
+  )}
+
+  {fagArk.length > 0 && (
+    <>
+      <h2>Arbeidsark</h2>
+      <div class="etiketter">{fagArk.map((a) => <a class="knapp" href={arkUrl(a.id)}>📄 {a.data.tittel}</a>)}</div>
     </>
   )}
 

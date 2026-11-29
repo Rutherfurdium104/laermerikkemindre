@@ -1,0 +1,18 @@
+/* Timekort i ukeplan og oversikt */
+.okt { display: block; border-radius: 9px; padding: .45rem .6rem; color: var(--tekst);
+  background: color-mix(in srgb, var(--f, #888) 9%, var(--flate)); border-left: 4px solid var(--f, #888); }
+a.okt:hover { text-decoration: none; background: color-mix(in srgb, var(--f, #888) 18%, var(--flate)); }
+.okt.st-utkast { border: 2px dashed color-mix(in srgb, var(--f, #888) 70%, transparent); border-left-width: 4px; border-left-style: solid; }
+.okt.st-ikke-planlagt { background: var(--flate); border: 1px dashed var(--linje); border-left: 4px solid var(--f, #888); }
+.okt-tid { font-size: .76rem; color: var(--dempet); }
+.okt-navn { font-weight: 700; }
+.okt-plan { font-size: .86rem; margin-top: .1rem; }
+.okt-fot { display: flex; gap: .4rem; align-items: center; margin-top: .25rem; flex-wrap: wrap; }
+.okt-fot:empty { display: none; }
+.okt-ill { font-size: .75rem; color: var(--dempet); }
+.okt-ny { font-size: .8rem; font-weight: 600; }
+.merke { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: .08rem .45rem; border-radius: 999px; }
+.merke.utkast { background: #fdebd9; color: #9a4310; }
+.merke.uten-mal { background: var(--fare-svak); color: var(--fare); }
+.merke.ikke-planlagt { background: var(--flate-2); color: var(--dempet); }
+.merke.klar { background: #e2f4ec; color: #17734f; }

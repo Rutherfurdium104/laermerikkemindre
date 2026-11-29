@@ -14,19 +14,19 @@ Kryss av for hvor sikker du er nå, og bruk oppgavene til å øve.
 
 | Jeg kan … | Usikker | Litt | Sikker | Oppgave |
 |---|:-:|:-:|:-:|:-:|
-| forklare hvordan vi ganger to parenteser, og hvorfor det stemmer | ☐ | ☐ | ☐ | 1 |
-| gange ut to parenteser og trekke sammen | ☐ | ☐ | ☐ | 1, 2 |
+| gange ut to parenteser og trekke sammen utrykket | ☐ | ☐ | ☐ | 1, 2 |
 | finne og beskrive mønsteret i figurtall | ☐ | ☐ | ☐ | 3, 4 |
 | lage uttrykk for kvadrattall, rektangeltall og trekanttall | ☐ | ☐ | ☐ | 3 |
 | lage uttrykk for antall brikker i figur *n* når figuren består av flere deler | ☐ | ☐ | ☐ | 4 |
 | beskrive tallmønstre med ord, tegning og algebraisk uttrykk | ☐ | ☐ | ☐ | 5 |
 | begrunne hvilke tall et mønster gjelder for | ☐ | ☐ | ☐ | 5, 6 |
+| jeg kan forskjell på oddetall og partall  | ☐ | ☐ | ☐ | ☐ | 11.41 (boka) |
 
 ## Ord og regler
 
 | Ord | Betydning | Eksempel |
 |---|---|---|
-| **Ledd** | Deler som legges sammen eller trekkes fra | 3*x* + 2 har to ledd |
+| **Ledd** | Deler som legges sammen eller trekkes fra, + eller - skiller et ledd fra et annet| 3*x* + 2 har to ledd |
 | **Trekke sammen** | Legge sammen ledd av samme type | 2*x* + 3*x* = 5*x* |
 | **Gange to parenteser** | Hvert ledd i den første parentesen ganges med hvert ledd i den andre | (*x* + 3)(*x* + 2) = *x*² + 2*x* + 3*x* + 6 = *x*² + 5*x* + 6 |
 | **Figurtall** | Tall vi kan vise som et mønster av brikker | |
@@ -70,7 +70,6 @@ a) Tegn figur 5. Hvor mange brikker er det?
 b) Figuren består av tre deler (tre farger). Beskriv hver del med ord og med *n*.
 c) Lag et uttrykk for antall brikker i figur *n*.
 d) Hvor mange brikker er det i figur 10?
-e) ⭐ Hvilken figur har 157 brikker?
 
 ### 5 Tallmønster
 
@@ -85,7 +84,7 @@ d) Er 101 med i mønsteret? Er 150 med? Begrunn svarene.
 
 a) Velg tre tall som kommer etter hverandre, for eksempel 7, 8 og 9, og legg dem sammen. Prøv med flere. Hva oppdager du?
 b) Kall det første tallet *n*. Skriv summen med *n*, og vis at det du oppdaget alltid stemmer.
-c) ⭐ Vis at summen av to trekanttall som kommer etter hverandre alltid er et kvadrattall (1 + 3, 3 + 6, 6 + 10, …). Tegn!
+c) Vis at summen av to trekanttall som kommer etter hverandre alltid er et kvadrattall (1 + 3, 3 + 6, 6 + 10, …). Tegn!
 
 ## Fasit
 

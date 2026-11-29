@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gjør om enheter</title>
+<style>
+  :root { --opp: #2f6fd6; --ned: #c2571a; --fra: #2f6fd6; --til: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #c9cfdb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.5vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5em; }
+  h1 { margin: 0; font-size: 1.5em; }
+  .valg { display: flex; gap: .35em; flex-wrap: wrap; }
+  button { font: inherit; font-size: .8em; padding: .35em .85em; border-radius: .5em; border: 2px solid #dcdfe6; background: #fff; color: var(--tekst); cursor: pointer; }
+  button.på { background: var(--tekst); border-color: var(--tekst); color: #fff; }
+  button.primar { background: var(--til); border-color: var(--til); color: #fff; }
+  .oppgave { text-align: center; font-size: 2.1em; font-weight: 800; min-height: 1.3em; }
+  .oppgave .fra { color: var(--fra); } .oppgave .til { color: var(--til); }
+  .trapp-omr { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  .trapp { display: flex; position: relative; z-index: 1; }
+  .enhet { min-width: 3.4em; padding: .55em .4em; text-align: center; font-size: 1.35em; font-weight: 700; border: 2px solid var(--linje); margin-left: -2px; background: #fff; cursor: pointer; user-select: none; }
+  .enhet:hover { background: #f3f5f9; }
+  .enhet.fra { background: #e3ecfb; border-color: var(--fra); color: var(--fra); z-index: 2; position: relative; }
+  .enhet.til { background: #e2f4ec; border-color: var(--til); color: var(--til); z-index: 2; position: relative; }
+  svg.piler { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .merknad { text-align: center; color: var(--dempet); min-height: 1.3em; }
+  .regning { text-align: center; font-size: 1.5em; font-weight: 700; min-height: 1.4em; }
+  .regning .svar { color: var(--til); }
+  .kontroll { display: flex; justify-content: center; gap: .6em; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--dempet); font-size: .8em; }
+</style>
+</head>
+<body>
+  <div class="topp"><h1>Gjør om enheter</h1><div class="valg" id="valg"></div></div>
+  <div class="oppgave" id="oppgave"></div>
+  <div class="trapp-omr" id="omr"><svg class="piler" id="piler"></svg><div class="trapp" id="trapp"></div></div>
+  <div class="merknad" id="merknad"></div>
+  <div class="regning" id="regning"></div>
+  <div class="kontroll">
+    <button id="nytt" class="primar">🎲 Nytt eksempel</button>
+    <button id="vis">Vis svar steg for steg</button>
+    <span class="hint">Eller trykk på to enheter i trappa: først «fra», så «til».</span>
+  </div>
+<script>
+const KAT = {
+  lengde: { navn: 'Lengde', e: ['mil', 'km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'], f: [10, 10, 10, 10, 10, 10, 10] },
+  masse: { navn: 'Masse', e: ['tonn', 'kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg'], f: [1000, 10, 10, 10, 10, 10, 10] },
+  areal: { navn: 'Areal', e: ['km²', 'hm²', 'dam²', 'm²', 'dm²', 'cm²', 'mm²'], f: [100, 100, 100, 100, 100, 100] },
+  volum: { navn: 'Volum', e: ['m³', 'dm³', 'cm³', 'mm³'], f: [1000, 1000, 1000], merk: '1 dm³ = 1 L &nbsp;·&nbsp; 1 cm³ = 1 mL' },
+  liter: { navn: 'Liter', e: ['hL', 'L', 'dL', 'cL', 'mL'], f: [100, 10, 10, 10], merk: '1 L = 1 dm³ &nbsp;·&nbsp; 1 mL = 1 cm³' },
+  tid: { navn: 'Tid', e: ['d', 'h', 'min', 's'], f: [24, 60, 60], merk: 'd = døgn, h = timer, min = minutter, s = sekunder' },
+};
+let kat = 'lengde', fra = null, til = null, verdi = null, vist = 0, anim = null;
+const $ = (id) => document.getElementById(id);
+const tall = (x) => {
+  const r = parseFloat(x.toPrecision(12));
+  return r.toLocaleString('nb-NO', { maximumFractionDigits: 6 }).replace(/ /g, ' ');
+};
+for (const [id, k] of Object.entries(KAT)) {
+  const b = document.createElement('button'); b.textContent = k.navn; b.dataset.k = id;
+  b.onclick = () => { kat = id; nytt(); };
+  $('valg').append(b);
+}
+function produkt(a, b) { const k = KAT[kat]; let p = 1; for (let i = Math.min(a, b); i < Math.max(a, b); i++) p *= k.f[i]; return p; }
+function nytt() {
+  const k = KAT[kat], n = k.e.length;
+  let a, b;
+  do { a = Math.floor(Math.random() * n); b = Math.floor(Math.random() * n); } while (a === b || Math.abs(a - b) > 3 || (kat === 'lengde' && (a === 0 || b === 0) && Math.random() < .6));
+  const P = produkt(a, b);
+  const fine = kat === 'tid' ? [1, 1.5, 2, 2.5, 3, 0.5, 4] : [3.5, 0.25, 12, 1.8, 0.06, 4.75, 2.4, 0.5];
+  const v = fine[Math.floor(Math.random() * fine.length)];
+  fra = a; til = b; verdi = a < b ? v : parseFloat((v * P).toPrecision(12));
+  start();
+}
+function start() { clearTimeout(anim); vist = 0; tegn(); }
+function tegn() {
+  const k = KAT[kat];
+  document.querySelectorAll('#valg button').forEach((b) => b.classList.toggle('på', b.dataset.k === kat));
+  $('trapp').innerHTML = k.e.map((e, i) => `<div class="enhet ${i === fra ? 'fra' : ''} ${i === til ? 'til' : ''}" data-i="${i}">${e}</div>`).join('');
+  $('trapp').querySelectorAll('.enhet').forEach((d) => d.onclick = () => klikk(+d.dataset.i));
+  $('merknad').innerHTML = k.merk ?? '&nbsp;';
+  const harOppg = fra !== null && til !== null && verdi !== null;
+  $('oppgave').innerHTML = harOppg ? `<span class="fra">${tall(verdi)} ${k.e[fra]}</span> = ? <span class="til">${k.e[til]}</span>` : (fra !== null ? `Fra <span class="fra">${k.e[fra]}</span> til … ?` : 'Velg to enheter, eller trykk «Nytt eksempel»');
+  // regning
+  let r = '&nbsp;';
+  if (harOppg && vist > 0) {
+    const ned = fra < til, steg = [];
+    for (let i = Math.min(fra, til); i < Math.max(fra, til); i++) steg.push(k.f[i]);
+    if (!ned) steg.reverse();
+    const vise = steg.slice(0, vist);
+    r = `${tall(verdi)} ${k.e[fra]} ${vise.map((f) => (ned ? '· ' : ': ') + f).join(' ')}`;
+    if (vist >= steg.length) {
+      const P = produkt(fra, til), svar = ned ? verdi * P : verdi / P;
+      const tiPot = /^10+$/.test(String(P)) ? ` &nbsp;<span style="color:var(--dempet);font-weight:500">(flytt komma ${String(P).length - 1} plasser ${ned ? 'mot høyre' : 'mot venstre'})</span>` : '';
+      r += ` = <span class="svar">${tall(svar)} ${k.e[til]}</span>${tiPot}`;
+    }
+  }
+  $('regning').innerHTML = r;
+  requestAnimationFrame(piler);
+}
+function piler() {
+  const k = KAT[kat], svg = $('piler'), omr = $('omr').getBoundingClientRect();
+  const bokser = [...$('trapp').children].map((d) => d.getBoundingClientRect());
+  const fs = parseFloat(getComputedStyle(document.body).fontSize);
+  let h = `<defs>
+    <marker id="pO" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--opp)"/></marker>
+    <marker id="pN" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ned)"/></marker></defs>`;
+  const ned = fra !== null && til !== null && fra < til;
+  const lo = fra === null || til === null ? -1 : Math.min(fra, til), hi = fra === null || til === null ? -1 : Math.max(fra, til);
+  for (let i = 0; i < bokser.length - 1; i++) {
+    const a = bokser[i], b = bokser[i + 1];
+    const x1 = a.left + a.width / 2 - omr.left, x2 = b.left + b.width / 2 - omr.left;
+    const yT = a.top - omr.top, yB = a.bottom - omr.top;
+    const iSti = i >= lo && i < hi;
+    const rekke = ned ? i - lo : hi - 1 - i;   // rekkefølgen pilene vises i
+    const aktivO = iSti && ned && vist > rekke, aktivN = iSti && !ned && vist > rekke;
+    const dO = aktivO ? 1 : (vist > 0 && iSti ? .15 : .55), dN = aktivN ? 1 : (vist > 0 && iSti ? .15 : .55);
+    const bue = Math.min(fs * 1.6, (x2 - x1) * .45);
+    h += `<path d="M ${x1 + 6} ${yT - 6} Q ${(x1 + x2) / 2} ${yT - bue} ${x2 - 6} ${yT - 6}" fill="none" stroke="var(--opp)" stroke-width="${aktivO ? 4 : 2.5}" opacity="${dO}" marker-end="url(#pO)"/>`;
+    h += `<text x="${(x1 + x2) / 2}" y="${yT - bue - 6}" text-anchor="middle" font-size="${fs * (aktivO ? 1.15 : .9)}" font-weight="${aktivO ? 800 : 600}" fill="var(--opp)" opacity="${dO}">·${k.f[i]}</text>`;
+    h += `<path d="M ${x2 - 6} ${yB + 6} Q ${(x1 + x2) / 2} ${yB + bue} ${x1 + 6} ${yB + 6}" fill="none" stroke="var(--ned)" stroke-width="${aktivN ? 4 : 2.5}" opacity="${dN}" marker-end="url(#pN)"/>`;
+    h += `<text x="${(x1 + x2) / 2}" y="${yB + bue + fs * .95}" text-anchor="middle" font-size="${fs * (aktivN ? 1.15 : .9)}" font-weight="${aktivN ? 800 : 600}" fill="var(--ned)" opacity="${dN}">:${k.f[i]}</text>`;
+  }
+  svg.innerHTML = h;
+}
+function klikk(i) {
+  if (fra === null || (fra !== null && til !== null)) { fra = i; til = null; verdi = null; }
+  else if (i !== fra) { til = i; verdi = 1; const fine = [1, 2.5, 0.4, 7]; verdi = fra < til ? fine[Math.floor(Math.random() * 4)] : produkt(fra, til) * fine[Math.floor(Math.random() * 4)]; verdi = parseFloat(verdi.toPrecision(12)); }
+  start();
+}
+function visSteg() {
+  if (fra === null || til === null) return;
+  const n = Math.abs(til - fra);
+  if (vist >= n) { vist = 0; tegn(); }
+  const neste = () => { vist++; tegn(); if (vist < n) anim = setTimeout(neste, 700); };
+  neste();
+}
+$('nytt').onclick = nytt;
+$('vis').onclick = visSteg;
+addEventListener('resize', () => piler());
+addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); visSteg(); } if (e.key === 'n') nytt(); });
+fra = 4; til = 6; verdi = 3.5; tegn();
+</script>
+</body>
+</html>

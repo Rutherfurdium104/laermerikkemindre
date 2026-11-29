@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Visning from '../../components/Visning.astro';
+import Pomodoro from '../../components/Pomodoro.astro';
 import { hentTimer, hentArk, arkUrl, fagMap, gruppeNavn, illustrasjonMap, taggNavn, timeUrl, redigerUrl, url, youtubeEmbed } from '../../lib/data';
 import { penDato, stor } from '../../lib/timeplan';
 
@@ -70,6 +71,14 @@ const ark = t.ark.map((id) => arkMap[id]).filter(Boolean);
       </section>
 
       {harInnhold && <section class="kort plan"><h2>Plan for timen</h2><Content /></section>}
+
+      {t.pomodoro && (
+        <section class="kort">
+          <h2>Arbeidsøkt</h2>
+          <Pomodoro jobb={t.pomodoro.jobb} pause={t.pomodoro.pause} okter={t.pomodoro.okter} sistePause={t.pomodoro.siste_pause}
+            mal={t.mal} tittel={`${gruppeNavn(t.gruppe)} · ${t.tittel}`} />
+        </section>
+      )}
 
       {ark.length > 0 && (
         <section>

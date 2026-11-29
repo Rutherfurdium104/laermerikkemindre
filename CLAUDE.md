@@ -38,10 +38,11 @@ Hver time skal ha:
 - `mal:` – alltid. Skriv dem som «Jeg kan …». Målene vises for elevene i presentasjonsmodus.
 - `illustrasjoner:` – 1–4 grafiske eksempler som er morsomme å se på tavla. Lag nye ved behov, og gjenbruk de som finnes.
 - `ark:` hvis det finnes et passende arbeidsark.
+- `pomodoro:` når elevene skal jobbe selv: `true` (3 × 20 min jobb, 5 min pause) eller `{ jobb: 20, pause: 5, okter: 1, siste_pause: true }`. Gir en «Arbeidsøkt»-boks med timer i fullskjerm (`src/components/Pomodoro.astro`) som viser målene i jobbe-øktene.
 - En brødtekst som elevene kan se (kort plan), og deretter `## Lærernotater` med tidsbruk, hvordan illustrasjonene skal brukes, typiske feil og fasit.
 
 ## Arbeidsark
-Struktur: `## Sjekkliste` (tabell «Jeg kan …» | Usikker | Litt | Sikker | Oppgave), `## Ord og regler`, `## Oppgaver` (`### 1 …`, deloppgaver a), b) på egne linjer), og `## Fasit`. Maks **2 A4-sider**. Sjekk med Playwright `page.pdf()` i print-media. Figurer er innebygd SVG med `class="figur"` og `currentColor`. Regn alltid ut fasiten selv, og kontroller den.
+Prøve-/repetisjonsark kan være bare sjekkliste eller bare definisjoner når læreren ber om det (f.eks. `1p-kap1-3-sjekkliste`). Ellers er strukturen: `## Sjekkliste` (tabell «Jeg kan …» | Usikker | Litt | Sikker | Oppgave), `## Ord og regler`, `## Oppgaver` (`### 1 …`, deloppgaver a), b) på egne linjer), og `## Fasit`. Maks **2 A4-sider**. Sjekk med Playwright `page.pdf()` i print-media. Figurer er innebygd SVG med `class="figur"` og `currentColor`. Regn alltid ut fasiten selv, og kontroller den.
 
 ## Sjekk før commit
 ```bash

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineær funksjon</title>
+<style>
+  :root { --linje: #2f6fd6; --a: #d1345b; --b: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --kant: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14em, 26%); gap: 2vw; padding: 2.5vh 3vw; font-size: clamp(14px, 1.6vw, 24px); overflow: hidden; }
+  #graf { width: 100%; height: 100%; min-height: 0; }
+  .side { display: flex; flex-direction: column; gap: 1.1em; justify-content: center; }
+  .uttrykk { font-size: 2em; font-weight: 800; white-space: nowrap; }
+  .uttrykk .a { color: var(--a); } .uttrykk .b { color: var(--b); }
+  .skjult { visibility: hidden; }
+  label { display: grid; gap: .2em; font-weight: 700; }
+  label span { font-weight: 800; }
+  input[type=range] { width: 100%; }
+  #a { accent-color: var(--a); } #b { accent-color: var(--b); }
+  .knapper { display: flex; flex-wrap: wrap; gap: .4em; }
+  button { font: inherit; font-size: .8em; padding: .35em .8em; border-radius: .5em; border: 2px solid var(--kant); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.på { background: var(--tekst); border-color: var(--tekst); color: #fff; }
+  button.primar { background: var(--linje); border-color: var(--linje); color: #fff; }
+  .forklaring { font-size: .85em; color: var(--dempet); line-height: 1.4; min-height: 3em; }
+  .forklaring strong { color: var(--tekst); }
+</style>
+</head>
+<body>
+  <svg id="graf"></svg>
+  <div class="side">
+    <div class="uttrykk" id="uttrykk"></div>
+    <div id="glidere">
+      <label>a = <span id="av"></span><input type="range" id="a" min="-3" max="3" step="0.5" value="1"></label>
+      <label>b = <span id="bv"></span><input type="range" id="b" min="-5" max="5" step="1" value="2"></label>
+    </div>
+    <div class="knapper">
+      <button id="t-trekant" class="på">Stigningstrekant</button>
+      <button id="t-b" class="på">Vis b</button>
+      <button id="t-uttrykk" class="på">Vis uttrykk</button>
+    </div>
+    <div class="knapper">
+      <button id="prop">Proporsjonal (b = 0)</button>
+      <button id="gjett" class="primar">🎲 Gjett uttrykket</button>
+    </div>
+    <div class="forklaring" id="forklaring"></div>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+let visTrekant = true, visB = true, visUttrykk = true, gjettModus = false;
+const fmt = (x) => String(x).replace('.', ',').replace('-', '−');
+function ledd(a, b) {
+  const aT = a === 1 ? '' : a === -1 ? '−' : fmt(a);
+  let s = a === 0 ? '' : `<span class="a">${aT}</span>x`;
+  if (b !== 0 || a === 0) s += a === 0 ? `<span class="b">${fmt(b)}</span>` : ` ${b < 0 ? '−' : '+'} <span class="b">${fmt(Math.abs(b))}</span>`;
+  return `f(x) = ${s}`;
+}
+function tegn() {
+  const a = +$('a').value, b = +$('b').value;
+  $('av').textContent = gjettModus && !visUttrykk ? '?' : fmt(a);
+  $('bv').textContent = gjettModus && !visUttrykk ? '?' : fmt(b);
+  $('uttrykk').innerHTML = ledd(a, b);
+  $('uttrykk').classList.toggle('skjult', !visUttrykk);
+  for (const [id, v] of [['t-trekant', visTrekant], ['t-b', visB], ['t-uttrykk', visUttrykk], ['gjett', false]]) $(id).classList.toggle('på', v);
+  $('glidere').style.visibility = gjettModus && !visUttrykk ? 'hidden' : 'visible';
+  $('forklaring').innerHTML = gjettModus && !visUttrykk
+    ? 'Hvor krysser linja <strong>y-aksen</strong>? Det er <strong>b</strong>.<br>Gå <strong>1 bort</strong> – hvor mye <strong>opp eller ned</strong>? Det er <strong>a</strong>.'
+    : b === 0 ? '<strong>b = 0:</strong> grafen går gjennom origo. Da er <em>x</em> og <em>y</em> <strong>proporsjonale</strong>, og <em>a</em> = <em>y</em> : <em>x</em>.'
+    : `<strong>a</strong> = endring i y når x øker med 1 (${a > 0 ? 'stiger' : a < 0 ? 'synker' : 'flat'}).<br><strong>b</strong> = der grafen krysser y-aksen.`;
+
+  const svg = $('graf'), r = svg.getBoundingClientRect(), W = r.width, H = r.height;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const s = Math.min(W / 16, H / 16), cx = W / 2, cy = H / 2;
+  const xmax = Math.floor(W / 2 / s) - 0.5, ymax = Math.floor(H / 2 / s) - 0.5;
+  const X = (x) => cx + x * s, Y = (y) => cy - y * s;
+  const fs = Math.max(12, s * 0.45);
+  let h = '';
+  for (let x = -Math.floor(xmax); x <= xmax; x++) h += `<line x1="${X(x)}" y1="${Y(-ymax)}" x2="${X(x)}" y2="${Y(ymax)}" stroke="#eef1f6" stroke-width="1.5"/>`;
+  for (let y = -Math.floor(ymax); y <= ymax; y++) h += `<line x1="${X(-xmax)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}" stroke="#eef1f6" stroke-width="1.5"/>`;
+  h += `<line x1="${X(-xmax)}" y1="${cy}" x2="${X(xmax)}" y2="${cy}" stroke="#1d2330" stroke-width="2.5"/>`;
+  h += `<line x1="${cx}" y1="${Y(-ymax)}" x2="${cx}" y2="${Y(ymax)}" stroke="#1d2330" stroke-width="2.5"/>`;
+  h += `<text x="${X(xmax) - 4}" y="${cy - 8}" text-anchor="end" font-size="${fs * 1.2}" font-style="italic">x</text>`;
+  h += `<text x="${cx + 8}" y="${Y(ymax) + fs}" font-size="${fs * 1.2}" font-style="italic">y</text>`;
+  for (let x = -Math.floor(xmax); x <= xmax; x++) if (x) h += `<text x="${X(x)}" y="${cy + fs * 1.3}" text-anchor="middle" font-size="${fs}" fill="#6a7182">${fmt(x)}</text>`;
+  for (let y = -Math.floor(ymax); y <= ymax; y++) if (y) h += `<text x="${cx - 8}" y="${Y(y) + fs * .35}" text-anchor="end" font-size="${fs}" fill="#6a7182">${fmt(y)}</text>`;
+  // linja (klippet til området)
+  h += `<clipPath id="k"><rect x="${X(-xmax)}" y="${Y(ymax)}" width="${2 * xmax * s}" height="${2 * ymax * s}"/></clipPath>`;
+  h += `<line clip-path="url(#k)" x1="${X(-xmax)}" y1="${Y(a * -xmax + b)}" x2="${X(xmax)}" y2="${Y(a * xmax + b)}" stroke="var(--linje)" stroke-width="${s * 0.13}" stroke-linecap="round"/>`;
+  if (visTrekant && a !== 0) {
+    const inni = (y) => Math.abs(y) <= ymax - 1;
+    const x0 = [1, 0, 2, -1, -2, 3, -3].find((x) => inni(a * x + b) && inni(a * (x + 1) + b)) ?? 1;
+    const y0 = a * x0 + b;
+    h += `<path clip-path="url(#k)" d="M ${X(x0)} ${Y(y0)} H ${X(x0 + 1)} V ${Y(y0 + a)}" fill="none" stroke="var(--a)" stroke-width="${s * 0.09}"/>`;
+    h += `<text x="${X(x0 + .5)}" y="${Y(y0) + (a > 0 ? fs * 1.3 : -fs * .5)}" text-anchor="middle" font-size="${fs * 1.2}" font-weight="800" fill="var(--a)">1</text>`;
+    h += `<text x="${X(x0 + 1) + 8}" y="${Y(y0 + a / 2) + fs * .4}" font-size="${fs * 1.2}" font-weight="800" fill="var(--a)">${gjettModus && !visUttrykk ? '?' : 'a = ' + fmt(a)}</text>`;
+  }
+  if (visB) {
+    h += `<circle cx="${cx}" cy="${Y(b)}" r="${s * .2}" fill="var(--b)"/>`;
+    h += `<text x="${cx - s * .35}" y="${Y(b) - s * .3}" text-anchor="end" font-size="${fs * 1.2}" font-weight="800" fill="var(--b)">${gjettModus && !visUttrykk ? 'b = ?' : 'b = ' + fmt(b)}</text>`;
+  }
+  svg.innerHTML = h;
+}
+$('a').oninput = $('b').oninput = () => { gjettModus = false; tegn(); };
+$('t-trekant').onclick = () => { visTrekant = !visTrekant; tegn(); };
+$('t-b').onclick = () => { visB = !visB; tegn(); };
+$('t-uttrykk').onclick = () => { visUttrykk = !visUttrykk; tegn(); };
+$('prop').onclick = () => { $('b').value = 0; gjettModus = false; visUttrykk = true; tegn(); };
+$('gjett').onclick = () => {
+  const as = [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3], bs = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+  $('a').value = as[Math.floor(Math.random() * as.length)]; $('b').value = bs[Math.floor(Math.random() * bs.length)];
+  gjettModus = true; visUttrykk = false; tegn();
+};
+addEventListener('resize', tegn);
+tegn();
+</script>
+</body>
+</html>

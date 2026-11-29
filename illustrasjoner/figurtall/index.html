@@ -32,7 +32,7 @@
 </head>
 <body>
   <div class="topp">
-    <h1 id="tittel">Kvadrattall</h1>
+    <h1 id="tittel">Partall</h1>
     <div class="valg" id="valg"></div>
   </div>
   <div id="figurer"></div>
@@ -57,6 +57,18 @@
 const A = 'var(--a)', B = 'var(--b)', C = 'var(--c)';
 const n2 = '<i>n</i>';
 const TYPER = {
+  partall: {
+    navn: 'Partall',
+    punkter: (n) => { const p = []; for (let r = 0; r < 2; r++) for (let c = 0; c < n; c++) p.push([c, r, A]); return p; },
+    antall: (n) => 2 * n,
+    uttrykk: () => `2 · ${n2} = 2${n2}`,
+  },
+  oddetall: {
+    navn: 'Oddetall', ekstra: 'Vis delene',
+    punkter: (n, x) => { const p = []; for (let c = 0; c < n; c++) p.push([c, n - 1, A]); for (let r = 0; r < n - 1; r++) p.push([n - 1, r, x ? B : A]); return p; },
+    antall: (n) => 2 * n - 1,
+    uttrykk: (x) => x ? `<span class="del-a">${n2}</span> + <span class="del-b">(${n2} − 1)</span> = 2${n2} − 1` : `2${n2} − 1`,
+  },
   kvadrat: {
     navn: 'Kvadrattall',
     punkter: (n) => { const p = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) p.push([c, r, A]); return p; },
@@ -87,7 +99,7 @@ const TYPER = {
     uttrykk: () => `<span class="del-a">${n2}²</span> + <span class="del-b">${n2}</span> + <span class="del-c">1</span>`,
   },
 };
-let type = 'kvadrat', k = 4, ekstra = false, visAntall = false, visTabell = false, visUttrykk = false, gjett = false;
+let type = 'partall', k = 4, ekstra = false, visAntall = false, visTabell = false, visUttrykk = false, gjett = false;
 const $ = (id) => document.getElementById(id);
 
 for (const [id, t] of Object.entries(TYPER)) {

@@ -1,5 +1,5 @@
-tittel: Figurtall – kvadrat, rektangel, trekant og sammensatt
-beskrivelse: Vis figur 1, 2, 3 … og la elevene finne mønsteret før du viser antall, tabell og uttrykk. «Vis to trekanter» forklarer n(n + 1) / 2.
-fag: [matte9]
-trinn: ["8", "9", "10"]
+tittel: Figurtall – partall, oddetall, kvadrat, rektangel, trekant og sammensatt
+beskrivelse: Vis figur 1, 2, 3 … og la elevene finne mønsteret før du viser antall, tabell og uttrykk. «Vis delene» og «Vis to trekanter» forklarer uttrykkene.
+fag: [matte9, 1p]
+trinn: ["8", "9", "10", vg1]
 tagger: [figurtall, tallmonstre, algebra]

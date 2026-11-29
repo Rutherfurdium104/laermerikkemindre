@@ -24,6 +24,14 @@ const timer = defineCollection({
     illustrasjoner: tekster,
     ark: tekster,
     tagger: tekster,
+    // Pomodoro på skjerm: true (3 × 20 min jobb, 5 min pause) eller { jobb, pause, okter, siste_pause }
+    pomodoro: z
+      .union([
+        z.boolean(),
+        z.object({ jobb: z.number().default(20), pause: z.number().default(5), okter: z.number().int().default(3), siste_pause: z.boolean().default(false) }),
+      ])
+      .nullish()
+      .transform((v) => (v === true ? { jobb: 20, pause: 5, okter: 3, siste_pause: false } : v || null)),
   }),
 });
 

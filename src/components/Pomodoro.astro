@@ -1,0 +1,154 @@
+---
+// Pomodoro-timer i fullskjerm: jobb / pause i faste økter, med lyd ved bytte.
+// Bruk: <Pomodoro jobb={20} pause={5} okter={3} mal={[...]} tittel="..." />
+interface Props { jobb?: number; pause?: number; okter?: number; sistePause?: boolean; mal?: string[]; tittel?: string; knappetekst?: string }
+const { jobb = 20, pause = 5, okter = 3, sistePause = false, mal = [], tittel = '', knappetekst } = Astro.props;
+const oppsett = { jobb, pause, okter, sistePause, mal, tittel };
+const total = okter * jobb + (okter - 1 + (sistePause ? 1 : 0)) * pause;
+---
+<div class="pomodoro-start" data-pomodoro={JSON.stringify(oppsett)}>
+  <button class="knapp primar pomo-knapp" type="button">⏱ {knappetekst ?? 'Start pomodoro'}</button>
+  <span class="dempet liten">{okter} × {jobb} min jobb{okter > 1 || sistePause ? `, ${pause} min pause` : ''} · {total} min totalt</span>
+</div>
+
+<script>
+  type Oppsett = { jobb: number; pause: number; okter: number; sistePause: boolean; mal: string[]; tittel: string };
+  type Fase = { type: 'jobb' | 'pause'; min: number; okt: number };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  let lyd: AudioContext | null = null;
+  function pling(antall: number, hoy: boolean) {
+    try {
+      lyd ??= new AudioContext();
+      for (let i = 0; i < antall; i++) {
+        const o = lyd.createOscillator(), g = lyd.createGain();
+        o.frequency.value = hoy ? 880 : 587;
+        const t = lyd.currentTime + i * 0.35;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g).connect(lyd.destination);
+        o.start(t); o.stop(t + 0.32);
+      }
+    } catch {}
+  }
+
+  function apne(o: Oppsett) {
+    const faser: Fase[] = [];
+    for (let k = 1; k <= o.okter; k++) {
+      faser.push({ type: 'jobb', min: o.jobb, okt: k });
+      if (k < o.okter || o.sistePause) faser.push({ type: 'pause', min: o.pause, okt: k });
+    }
+    let i = 0, slutt = 0, igjen = faser[0].min * 60_000, gaar = false, ferdig = false;
+
+    const el = document.createElement('div');
+    el.className = 'pomo';
+    el.innerHTML = `
+      <div class="pomo-topp"><span class="pomo-tittel">${esc(o.tittel)}</span><span class="pomo-okt"></span></div>
+      <div class="pomo-midt">
+        <div class="pomo-fase"></div>
+        <div class="pomo-tid"></div>
+        <div class="pomo-linje"><div></div></div>
+        <div class="pomo-info"></div>
+      </div>
+      <div class="pomo-kontroll">
+        <button data-k="start">▶ Start</button>
+        <button data-k="pluss">+1 min</button>
+        <button data-k="hopp">⏭ Neste</button>
+        <button data-k="nullstill">↺ Fra start</button>
+        <button data-k="lukk">✕ Lukk</button>
+      </div>`;
+    document.body.append(el);
+    document.documentElement.classList.add('pomo-aapen');
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    const $ = (s: string) => el.querySelector(s) as HTMLElement;
+
+    const malHtml = o.mal.length
+      ? `<div class="pomo-mal-tittel">Mål for timen</div><ul>${o.mal.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`
+      : '';
+    const pauseHtml = `<p class="pomo-pausetekst">Reis deg, strekk på deg og drikk vann.<br>Vi starter igjen når klokka ringer.</p>`;
+
+    function tegn() {
+      const f = faser[i];
+      const ms = ferdig ? 0 : gaar ? Math.max(0, slutt - Date.now()) : igjen;
+      const s = Math.ceil(ms / 1000);
+      el.dataset.fase = ferdig ? 'ferdig' : f.type;
+      $('.pomo-fase').textContent = ferdig ? 'Ferdig!' : f.type === 'jobb' ? 'Jobb' : 'Pause';
+      $('.pomo-tid').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      $('.pomo-okt').textContent = ferdig ? '' : `Økt ${f.okt} av ${o.okter}`;
+      ($('.pomo-linje > div') as HTMLElement).style.width = `${ferdig ? 100 : 100 - (ms / (f.min * 60_000)) * 100}%`;
+      ($('[data-k="start"]') as HTMLButtonElement).textContent = gaar ? '⏸ Pause' : '▶ Start';
+      document.title = ferdig ? 'Ferdig' : `${$('.pomo-tid').textContent} ${f.type === 'jobb' ? 'Jobb' : 'Pause'}`;
+    }
+    function settInfo() {
+      $('.pomo-info').innerHTML = ferdig ? '<p class="pomo-pausetekst">Bra jobba!</p>' : faser[i].type === 'jobb' ? malHtml : pauseHtml;
+    }
+    function gaaTil(n: number, autostart: boolean) {
+      if (n >= faser.length) { ferdig = true; gaar = false; pling(4, true); settInfo(); tegn(); return; }
+      i = n; ferdig = false;
+      igjen = faser[i].min * 60_000;
+      gaar = autostart; if (gaar) slutt = Date.now() + igjen;
+      settInfo(); tegn();
+    }
+    const tikk = setInterval(() => {
+      if (gaar && Date.now() >= slutt) { pling(faser[i].type === 'jobb' ? 3 : 2, faser[i].type === 'jobb'); gaaTil(i + 1, true); }
+      else tegn();
+    }, 250);
+    function lukk() {
+      clearInterval(tikk); el.remove(); document.removeEventListener('keydown', tast);
+      document.documentElement.classList.remove('pomo-aapen');
+      document.title = tittelFor;
+    }
+    function startStopp() {
+      if (ferdig) return gaaTil(0, true);
+      if (gaar) { igjen = Math.max(0, slutt - Date.now()); gaar = false; }
+      else { slutt = Date.now() + igjen; gaar = true; lyd ??= new AudioContext(); }
+      tegn();
+    }
+    const tittelFor = document.title;
+    function tast(e: KeyboardEvent) {
+      if (e.key === ' ') { e.preventDefault(); startStopp(); }
+      if (e.key === 'Escape' && !document.fullscreenElement) lukk();
+    }
+    document.addEventListener('keydown', tast);
+    el.addEventListener('click', (e) => {
+      const k = (e.target as HTMLElement).closest('button')?.dataset.k;
+      if (k === 'start') startStopp();
+      if (k === 'pluss') { if (gaar) slutt += 60_000; else igjen += 60_000; tegn(); }
+      if (k === 'hopp') gaaTil(i + 1, gaar);
+      if (k === 'nullstill') gaaTil(0, false);
+      if (k === 'lukk') lukk();
+    });
+    gaaTil(0, false);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pomodoro]').forEach((boks) => {
+    boks.querySelector('button')!.addEventListener('click', () => apne(JSON.parse(boks.dataset.pomodoro!)));
+  });
+</script>
+
+<style is:global>
+  .pomodoro-start { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
+  html.presenter .pomo-knapp { font-size: 1em; }
+  .pomo {
+    position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3vh 4vw; color: #fff; background: #1f4fa3; font-family: inherit; transition: background .6s;
+  }
+  .pomo[data-fase="pause"] { background: #17734f; }
+  .pomo[data-fase="ferdig"] { background: #3a3f4b; }
+  .pomo-topp { display: flex; justify-content: space-between; font-size: clamp(16px, 2vw, 30px); font-weight: 700; opacity: .9; }
+  .pomo-midt { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
+  .pomo-fase { font-size: clamp(28px, 5vw, 80px); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+  .pomo-tid { font-size: clamp(90px, 22vw, 360px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .pomo-linje { width: min(70vw, 1100px); height: 14px; background: rgb(255 255 255 / .25); border-radius: 99px; overflow: hidden; }
+  .pomo-linje > div { height: 100%; background: #fff; border-radius: 99px; transition: width .25s linear; }
+  .pomo-info { min-height: 8vh; text-align: left; font-size: clamp(16px, 1.9vw, 30px); max-width: 80vw; }
+  .pomo-info ul { margin: .3em 0 0; padding-left: 1.2em; }
+  .pomo-mal-tittel { font-size: .75em; text-transform: uppercase; letter-spacing: .1em; opacity: .8; }
+  .pomo-pausetekst { text-align: center; margin: 0; font-size: 1.2em; }
+  .pomo-kontroll { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; opacity: .55; transition: opacity .2s; }
+  .pomo-kontroll:hover { opacity: 1; }
+  .pomo-kontroll button { font: inherit; font-size: clamp(14px, 1.3vw, 20px); color: #fff; background: rgb(255 255 255 / .15); border: 2px solid rgb(255 255 255 / .4); border-radius: 10px; padding: .4em 1em; cursor: pointer; }
+  .pomo-kontroll button:hover { background: rgb(255 255 255 / .3); }
+  html.pomo-aapen .avslutt-presenter { display: none !important; }
+</style>

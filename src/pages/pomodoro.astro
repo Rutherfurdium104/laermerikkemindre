@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Pomodoro from '../components/Pomodoro.astro';
+---
+<Layout tittel="Pomodoro-timer" aktiv="pomodoro">
+  <h1>Pomodoro-timer</h1>
+  <p class="dempet">Fokusert jobbing med faste pauser. Timeren vises i fullskjerm og ringer når en økt eller pause er over. Mellomrom = start/pause.</p>
+  <div class="kort oppsett">
+    <label>Jobb <input type="number" id="jobb" value="20" min="1" max="90" /> min</label>
+    <label>Pause <input type="number" id="pause" value="5" min="1" max="30" /> min</label>
+    <label>Antall økter <input type="number" id="okter" value="3" min="1" max="8" /></label>
+    <label>Overskrift <input type="text" id="tittel" placeholder="f.eks. 1P – repetisjon" /></label>
+  </div>
+  <Pomodoro />
+</Layout>
+<script>
+  const boks = document.querySelector<HTMLElement>('[data-pomodoro]')!;
+  const v = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+  const oppdater = () => {
+    const okter = Math.max(1, Number(v('okter')) || 1), jobb = Number(v('jobb')) || 20, pause = Number(v('pause')) || 5;
+    boks.dataset.pomodoro = JSON.stringify({ jobb, pause, okter, sistePause: false, mal: [], tittel: v('tittel') });
+    boks.querySelector('span')!.textContent = `${okter} × ${jobb} min jobb, ${pause} min pause · ${okter * jobb + (okter - 1) * pause} min totalt`;
+  };
+  document.querySelectorAll('.oppsett input').forEach((el) => el.addEventListener('input', oppdater));
+  oppdater();
+</script>
+<style>
+  .oppsett { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; margin-bottom: 1rem; }
+  .oppsett input { font: inherit; width: 5em; padding: .3rem .5rem; border-radius: 8px; border: 1px solid var(--linje); background: var(--bg); color: var(--tekst); margin: 0 .3rem; }
+  .oppsett input[type="text"] { width: 14em; }
+</style>

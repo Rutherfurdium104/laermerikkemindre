@@ -21,6 +21,7 @@ Siden: https://rutherfurdium104.github.io/laermerikkemindre/
 | **Vise timen i klasserommet** | Trykk **▶ Presenter** på timesiden. Du får fullskjerm med mål, plan, arbeidsark og grafikk. Meny, timeliste, rediger-knapper og lærernotater er skjult. Esc avslutter. |
 | **Se alt som kommer** | **Oversikt fremover** i menyen, eller trykk på en dag i ukeplanen. Velg startdato, antall uker og fag, og kryss av for «Bare det som ikke er klart». |
 | **Ha kontroll de neste dagene** | Forsiden viser alt som ikke er klart i dag og de to neste skoledagene. |
+| **Pomodoro i timen** | Skriv `pomodoro: { jobb: 20, pause: 5, okter: 3 }` i timefilen. Da får timen en «⏱ Start pomodoro»-knapp med fullskjerm-timer, mål og lyd ved bytte. Mellomrom = start/pause. Timeren finnes også under **Pomodoro-timer** i menyen. |
 | **Arbeidsark** | **Arbeidsark** i menyen. Skriv ut eller lagre som PDF, vis fasit, eller vis arket på skjerm. |
 
 ### Status på timene

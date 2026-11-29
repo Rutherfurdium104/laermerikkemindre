@@ -95,6 +95,7 @@ export type Time = {
   id: string; dato: string; gruppe: string; fag: string; start?: string; slutt?: string; rom?: string;
   tittel: string; status: 'utkast' | 'klar'; mal: string[]; start_neste?: string | null; onenote?: string | null; presentasjon?: string | null;
   video: string[]; lenker: { tekst: string; url: string }[]; illustrasjoner: string[]; ark: string[]; tagger: string[];
+  pomodoro: { jobb: number; pause: number; okter: number; siste_pause: boolean } | null;
   advarsler: string[]; entry: CollectionEntry<'timer'>;
 };
 
@@ -131,7 +132,7 @@ export async function hentTimer(): Promise<Time[]> {
       slutt: plass?.slutt, rom: plass?.rom,
       tittel: e.data.tittel ?? '', status: e.data.status, mal: e.data.mal, start_neste: e.data.start_neste,
       onenote: e.data.onenote || null, presentasjon: e.data.presentasjon || null,
-      video: e.data.video, lenker: e.data.lenker ?? [], illustrasjoner: e.data.illustrasjoner, ark: e.data.ark, tagger: e.data.tagger,
+      video: e.data.video, lenker: e.data.lenker ?? [], illustrasjoner: e.data.illustrasjoner, ark: e.data.ark, tagger: e.data.tagger, pomodoro: e.data.pomodoro,
       advarsler, entry: e,
     });
   }

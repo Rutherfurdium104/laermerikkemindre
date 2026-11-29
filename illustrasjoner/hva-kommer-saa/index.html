@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hva kommer så?</title>
+<style>
+  :root { --a: #2f6fd6; --b: #e07a2f; --c: #1f9d6b; --d: #d1345b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 3vh 3vw; gap: 2vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.7em; }
+  .teller { color: var(--dempet); font-weight: 700; }
+  .scene { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3vh; min-height: 0; }
+  .rekke { display: flex; align-items: flex-end; justify-content: center; gap: .5em; flex-wrap: nowrap; }
+  .ledd { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .boks { min-width: 2.2em; height: 2.2em; padding: 0 .3em; display: flex; align-items: center; justify-content: center; font-size: 2.3em; font-weight: 800; border-radius: .3em; background: #f3f5f9; }
+  .boks.svar { background: #fff; border: .08em dashed var(--dempet); color: var(--dempet); }
+  .boks.svar.vist { border-style: solid; border-color: var(--c); color: var(--c); background: #e2f4ec; }
+  .okning { height: 1.6em; display: flex; align-items: flex-end; justify-content: center; color: var(--b); font-weight: 800; font-size: 1.1em; min-width: 2.5em; margin: 0 -.9em; z-index: 1; }
+  .okning span { border-top: .15em solid var(--b); border-radius: 50% 50% 0 0; padding: 0 .5em; }
+  .okning.skjult { visibility: hidden; }
+  .regel { font-size: 1.6em; font-weight: 800; color: var(--c); min-height: 1.3em; text-align: center; }
+  .regel.skjult { visibility: hidden; }
+  .sporsmal { font-size: 1.2em; color: var(--dempet); }
+  .kontroll { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6em; }
+  .knapper { display: flex; gap: .5em; flex-wrap: wrap; }
+  button { font: inherit; font-size: .85em; padding: .4em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.på { background: var(--c); border-color: var(--c); color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  .form { font-size: 1em; line-height: 1; }
+</style>
+</head>
+<body>
+  <div class="topp"><h1>Hva kommer så?</h1><span class="teller" id="teller"></span></div>
+  <div class="scene">
+    <div class="sporsmal" id="sporsmal"></div>
+    <div class="rekke" id="rekke"></div>
+    <div class="regel skjult" id="regel"></div>
+  </div>
+  <div class="kontroll">
+    <div class="knapper"><button id="forrige">◀ Forrige</button><button id="neste">Neste mønster ▶</button></div>
+    <div class="knapper"><button id="b-svar">Vis svar</button><button id="b-okning">Vis økning</button><button id="b-regel">Vis regel</button></div>
+  </div>
+<script>
+const F = (t, f) => `<span class="form" style="color:var(--${f})">${t}</span>`;
+const T = F('▲', 'a'), S = F('●', 'b'), K = F('■', 'c'), R = F('●', 'd'), B = F('●', 'a');
+const MONSTRE = [
+  { ledd: [T, S, K, T, S, K, T, S], svar: K, regel: 'Tre figurer gjentar seg: ▲ ● ■', spm: 'Hvilken figur kommer nå?' },
+  { ledd: [R, B, B, R, B, B, R, B], svar: B, regel: 'Én rød, to blå – om igjen', spm: 'Hvilken farge kommer nå?' },
+  { ledd: [2, 4, 6, 8], svar: 10, regel: 'Øker med 2 hver gang (partallene)', tall: true },
+  { ledd: [5, 10, 15, 20], svar: 25, regel: 'Øker med 5 hver gang (5-gangen)', tall: true },
+  { ledd: [30, 27, 24, 21], svar: 18, regel: 'Minker med 3 hver gang', tall: true },
+  { ledd: [1, 2, 4, 8], svar: 16, regel: 'Dobles hver gang', tall: true },
+  { ledd: [1, 4, 9, 16], svar: 25, regel: 'Kvadrattall: 1·1, 2·2, 3·3, 4·4, 5·5', tall: true },
+  { ledd: [1, 3, 6, 10], svar: 15, regel: 'Øker med 2, 3, 4, 5 … (trekanttall)', tall: true },
+  { ledd: [1, 1, 2, 3, 5, 8], svar: 13, regel: 'Legg sammen de to forrige tallene', tall: true },
+];
+let i = 0, visSvar = false, visOkning = false, visRegel = false;
+const $ = (id) => document.getElementById(id);
+const fortegn = (d) => (d > 0 ? '+' + d : '−' + Math.abs(d));
+function tegn() {
+  const m = MONSTRE[i];
+  $('teller').textContent = `Mønster ${i + 1} av ${MONSTRE.length}`;
+  $('sporsmal').textContent = m.spm ?? 'Hvilket tall kommer nå?';
+  const alle = [...m.ledd, m.svar];
+  let h = '';
+  alle.forEach((v, k) => {
+    if (k > 0 && m.tall) {
+      const d = alle[k] - alle[k - 1];
+      const skjul = !visOkning || (k === alle.length - 1 && !visSvar);
+      h += `<div class="okning ${skjul ? 'skjult' : ''}"><span>${fortegn(d)}</span></div>`;
+    }
+    const svar = k === alle.length - 1;
+    h += `<div class="ledd"><div class="boks ${svar ? 'svar' : ''} ${svar && visSvar ? 'vist' : ''}">${svar && !visSvar ? '?' : v}</div></div>`;
+  });
+  $('rekke').innerHTML = h;
+  $('regel').textContent = m.regel;
+  $('regel').classList.toggle('skjult', !visRegel);
+  $('b-okning').hidden = !m.tall;
+  for (const [id, v] of [['b-svar', visSvar], ['b-okning', visOkning], ['b-regel', visRegel]]) $(id).classList.toggle('på', v);
+  $('forrige').disabled = i === 0; $('neste').disabled = i === MONSTRE.length - 1;
+}
+const bytt = (d) => { i = Math.max(0, Math.min(MONSTRE.length - 1, i + d)); visSvar = visOkning = visRegel = false; tegn(); };
+$('forrige').onclick = () => bytt(-1);
+$('neste').onclick = () => bytt(1);
+$('b-svar').onclick = () => { visSvar = !visSvar; tegn(); };
+$('b-okning').onclick = () => { visOkning = !visOkning; tegn(); };
+$('b-regel').onclick = () => { visRegel = !visRegel; tegn(); };
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') bytt(1); if (e.key === 'ArrowLeft') bytt(-1); if (e.key === ' ') { e.preventDefault(); visSvar = !visSvar; tegn(); } });
+tegn();
+</script>
+</body>
+</html>

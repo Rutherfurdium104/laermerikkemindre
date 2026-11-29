@@ -14,19 +14,19 @@ Kryss av for hvor sikker du er nå, og bruk oppgavene til å øve.
 
 | Jeg kan … | Usikker | Litt | Sikker | Oppgave |
 |---|:-:|:-:|:-:|:-:|
-| gange ut to parenteser og trekke sammen utrykket | ☐ | ☐ | ☐ | 1, 2 |
+| gange ut to parenteser og trekke sammen uttrykket | ☐ | ☐ | ☐ | 1, 2 |
 | finne og beskrive mønsteret i figurtall | ☐ | ☐ | ☐ | 3, 4 |
 | lage uttrykk for kvadrattall, rektangeltall og trekanttall | ☐ | ☐ | ☐ | 3 |
 | lage uttrykk for antall brikker i figur *n* når figuren består av flere deler | ☐ | ☐ | ☐ | 4 |
 | beskrive tallmønstre med ord, tegning og algebraisk uttrykk | ☐ | ☐ | ☐ | 5 |
 | begrunne hvilke tall et mønster gjelder for | ☐ | ☐ | ☐ | 5, 6 |
-| jeg kan forskjell på oddetall og partall  | ☐ | ☐ | ☐ | ☐ | 11.41 (boka) |
+| se forskjell på partall og oddetall, og skrive dem som 2*n* og 2*n* − 1 | ☐ | ☐ | ☐ | 11.41 (boka) |
 
 ## Ord og regler
 
 | Ord | Betydning | Eksempel |
 |---|---|---|
-| **Ledd** | Deler som legges sammen eller trekkes fra, + eller - skiller et ledd fra et annet| 3*x* + 2 har to ledd |
+| **Ledd** | Deler som legges sammen eller trekkes fra. Tegnene + og − skiller leddene | 3*x* + 2 har to ledd |
 | **Trekke sammen** | Legge sammen ledd av samme type | 2*x* + 3*x* = 5*x* |
 | **Gange to parenteser** | Hvert ledd i den første parentesen ganges med hvert ledd i den andre | (*x* + 3)(*x* + 2) = *x*² + 2*x* + 3*x* + 6 = *x*² + 5*x* + 6 |
 | **Figurtall** | Tall vi kan vise som et mønster av brikker | |
@@ -94,7 +94,7 @@ c) Vis at summen av to trekanttall som kommer etter hverandre alltid er et kvadr
 
 **3** Kvadrattall: 1, 4, 9, 16, 25, 100, *n*². Rektangeltall: 2, 6, 12, 20, 30, 110, *n*(*n* + 1). Trekanttall: 1, 3, 6, 10, 15, 55, *n*(*n* + 1) : 2.
 
-**4** a) 31 &emsp; b) Et kvadrat med *n* · *n* brikker, en rad med *n* brikker og én brikke på toppen &emsp; c) *n*² + *n* + 1 &emsp; d) 111 &emsp; e) Figur 12 (144 + 12 + 1 = 157)
+**4** a) 31 &emsp; b) Et kvadrat med *n* · *n* brikker, en rad med *n* brikker og én brikke på toppen &emsp; c) *n*² + *n* + 1 &emsp; d) 111
 
 **5** a) Starter på 5 og øker med 4 hver gang. &emsp; b) 25 og 81 &emsp; c) 4*n* + 1 &emsp; d) 101: ja, tall nr. 25 (4 · 25 + 1). 150: nei, for 150 − 1 = 149 kan ikke deles på 4.
 

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kjemi – fra grunnstoff til kjemisk reaksjon</title>
+<style>
+  :root { --p: #d1345b; --n: #7d8494; --e: #2f6fd6; --ytre: #e07a2f; --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; --flate: #f3f5f9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.5vh; font-size: clamp(14px, 1.75vw, 30px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+  h1 { margin: 0; font-size: 1.75em; line-height: 1.15; }
+  .teller { color: var(--dempet); font-weight: 700; white-space: nowrap; }
+  main { flex: 1; min-height: 0; position: relative; }
+  section { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; gap: 2.2vh; }
+  section.aktiv { display: flex; }
+  .steg { opacity: 0; transition: opacity .5s; }
+  .steg.vis { opacity: 1; }
+  .flytt { transition: transform 1.3s ease-in-out; }
+  .to { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: center; min-height: 0; }
+  .to.smal { grid-template-columns: 1.15fr .85fr; }
+  svg { width: 100%; height: 100%; max-height: 62vh; display: block; }
+  p { margin: 0; line-height: 1.35; }
+  .stor { font-size: 1.55em; font-weight: 750; line-height: 1.25; }
+  .midt { text-align: center; }
+  .def { background: #e9f1fd; border-left: .3em solid var(--e); padding: .55em .9em; border-radius: .3em; font-size: 1.15em; }
+  .def.gronn { background: #e2f4ec; border-color: var(--gronn); }
+  .def.oransje { background: #fdf0e6; border-color: var(--ytre); }
+  .sporsmal { color: var(--dempet); font-style: italic; font-size: 1.15em; }
+  .liste { display: flex; flex-direction: column; gap: 1.4vh; }
+  .liste p { font-size: 1.1em; }
+  .kort { display: grid; gap: 1.2vw; }
+  .kort > div { background: var(--flate); border-radius: .5em; padding: .7em .9em; }
+  .kort h3 { margin: 0 0 .25em; font-size: 1.2em; }
+  .k3 { grid-template-columns: repeat(3, 1fr); }
+  .k6 { grid-template-columns: repeat(3, 1fr); }
+  .ikon { font-size: 1.7em; line-height: 1; margin-bottom: .2em; }
+  .rute { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; }
+  .flis { width: 4.6em; height: 4.6em; border: .12em solid var(--tekst); border-radius: .3em; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; background: #fff; }
+  .flis .nr { font-size: .75em; font-weight: 700; align-self: flex-start; margin-left: .45em; }
+  .flis .sym { font-size: 1.9em; font-weight: 800; }
+  .flis .navn { font-size: .62em; }
+  .ps { display: grid; grid-template-columns: repeat(8, 1fr); gap: .3vw; width: 100%; }
+  .ps .c { aspect-ratio: 1; border: 2px solid var(--linje); border-radius: .25em; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .7em; line-height: 1.05; }
+  .ps .c b { font-size: 1.55em; }
+  .ps .c.uthev { border-color: var(--ytre); background: #fdf0e6; }
+  .ps .c.edel { background: #eef0f6; }
+  .ps .tom { visibility: hidden; }
+  .jn { display: inline-block; min-width: 2.8em; text-align: center; font-weight: 800; border-radius: .3em; padding: 0 .3em; margin-left: .4em; }
+  .ja { background: #e2f4ec; color: var(--gronn); }
+  .nei { background: #fbe4ea; color: var(--p); }
+  .rad { display: flex; justify-content: space-between; align-items: center; }
+  .a4 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: .4em; border: .12em solid var(--tekst); padding: .4em; aspect-ratio: 1.414; max-height: 58vh; margin: 0 auto; }
+  .a4 > div { border: 2px dashed var(--linje); padding: .4em .6em; font-size: .78em; }
+  .a4 b { display: block; font-size: 1.1em; margin-bottom: .2em; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; gap: .6em; }
+  button { font: inherit; font-size: .8em; padding: .35em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  .hint { color: var(--dempet); font-size: .7em; }
+  sub, sup { line-height: 0; }
+</style>
+</head>
+<body>
+<div class="topp"><h1 id="tittel"></h1><span class="teller" id="teller"></span></div>
+<main id="lysbilder"></main>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <span class="hint">→ / mellomrom = neste steg</span>
+  <button id="neste" class="hoved">Neste ▶</button>
+</div>
+
+<script>
+// ---------- Data om de 20 første grunnstoffene ----------
+const G = [null,
+  ['H','Hydrogen',0],['He','Helium',2],['Li','Litium',4],['Be','Beryllium',5],['B','Bor',6],
+  ['C','Karbon',6],['N','Nitrogen',7],['O','Oksygen',8],['F','Fluor',10],['Ne','Neon',10],
+  ['Na','Natrium',12],['Mg','Magnesium',12],['Al','Aluminium',14],['Si','Silisium',14],['P','Fosfor',16],
+  ['S','Svovel',16],['Cl','Klor',18],['Ar','Argon',22],['K','Kalium',20],['Ca','Kalsium',20]];
+function skall(Z) { const maks = [2, 8, 8, 2], ut = []; let rest = Z; for (const m of maks) { if (rest <= 0) break; ut.push(Math.min(m, rest)); rest -= m; } return ut; }
+function plass(Z) { // [rad, kolonne] i et kompakt periodesystem med 8 kolonner
+  if (Z === 1) return [1, 1]; if (Z === 2) return [1, 8];
+  const rad = Z <= 10 ? 2 : Z <= 18 ? 3 : 4, forste = { 2: 3, 3: 11, 4: 19 }[rad];
+  return [rad, Z - forste + 1];
+}
+const st = (k) => k == null ? '' : ` class="steg" data-steg="${k}"`;
+
+// ---------- Tegn et atom med elektronskallmodellen ----------
+// o: x, y, r0 (1. skall), dr (avstand mellom skall), kr (kjerne), kjerne (steg), skall (steg for 1. skall, så +1 per skall), uthev (steg der ytterelektronene blir oransje), tekst (vis p/n)
+function atom(Z, o = {}) {
+  const x = o.x ?? 250, y = o.y ?? 250, kr = o.kr ?? 30, r0 = o.r0 ?? 62, dr = o.dr ?? 42, er = o.er ?? 8;
+  const s = skall(Z), sist = s.length - 1;
+  let ut = '<g>';
+  s.forEach((ant, k) => {
+    const r = r0 + k * dr;
+    ut += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c3c8d3" stroke-width="2.5"${o.skallSteg != null ? st(o.skallSteg) : ''}/>`;
+    let e = '';
+    for (let i = 0; i < ant; i++) {
+      const v = -Math.PI / 2 + (2 * Math.PI * i) / (k === 0 ? 2 : Math.max(ant, 1));
+      const ex = x + r * Math.cos(v), ey = y + r * Math.sin(v);
+      e += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${er}" fill="var(--e)"/>`;
+      if (k === sist && o.uthev != null) e += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${er + 1}" fill="var(--ytre)"${st(o.uthev)}/>`;
+    }
+    ut += `<g${o.skall != null ? st(o.skall + k) : ''}>${e}</g>`;
+  });
+  const p = Z, n = G[Z][2];
+  ut += `<g${st(o.kjerne)}><circle cx="${x}" cy="${y}" r="${kr}" fill="#fde3e9" stroke="var(--p)" stroke-width="2.5"/>`;
+  if (o.tekst !== false) {
+    const fs = kr * .62;
+    ut += `<text x="${x}" y="${y - fs * .15}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="var(--p)">${p}p⁺</text>`;
+    ut += `<text x="${x}" y="${y + fs * .95}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--n)">${n}n</text>`;
+  } else ut += `<text x="${x}" y="${y + kr * .35}" text-anchor="middle" font-size="${kr}" font-weight="800" fill="var(--p)">${G[Z][0]}</text>`;
+  ut += '</g></g>';
+  return ut;
+}
+function flis(Z, k) { return `<div class="flis"${st(k)}><span class="nr">${Z}</span><span class="sym">${G[Z][0]}</span><span class="navn">${G[Z][1]}</span></div>`; }
+function periodesystem(uthev = []) {
+  const celler = {};
+  for (let Z = 1; Z <= 20; Z++) { const [r, c] = plass(Z); celler[r + ',' + c] = Z; }
+  let ut = '<div class="ps">';
+  for (let r = 1; r <= 4; r++) for (let c = 1; c <= 8; c++) {
+    const Z = celler[r + ',' + c];
+    if (!Z) { ut += '<div class="c tom"></div>'; continue; }
+    const kl = ['c']; if (uthev.includes(Z)) kl.push('uthev'); if ([2, 10, 18].includes(Z)) kl.push('edel');
+    ut += `<div class="${kl.join(' ')}"><span>${Z}</span><b>${G[Z][0]}</b><span>${G[Z][1]}</span></div>`;
+  }
+  return ut + '</div>';
+}
+
+// ---------- Vannmolekylet (H₂O) ----------
+function vann() {
+  // O i (500,230). H-ene står i 104,5° vinkel. Delte elektroner ligger der skallene krysser hverandre.
+  const O = [500, 230], R = 100, rH = 60, d = 135, v = 37.75 * Math.PI / 180;
+  const u = [Math.cos(v), Math.sin(v)], pv = [-u[1], u[0]];
+  const a = (d * d + R * R - rH * rH) / (2 * d), h = Math.sqrt(R * R - a * a);
+  let ut = `<svg viewBox="130 50 740 440" style="max-height:58vh" font-family="system-ui,sans-serif">`;
+  // O-atomet
+  ut += `<circle cx="500" cy="230" r="45" fill="none" stroke="#c3c8d3" stroke-width="2.5"/><circle cx="500" cy="230" r="100" fill="none" stroke="#c3c8d3" stroke-width="2.5"/>`;
+  ut += `<circle cx="545" cy="230" r="8" fill="var(--e)"/><circle cx="455" cy="230" r="8" fill="var(--e)"/>`;
+  for (const g of [-70, -50, -110, -130]) { const w = g * Math.PI / 180; ut += `<circle cx="${(500 + R * Math.cos(w)).toFixed(1)}" cy="${(230 + R * Math.sin(w)).toFixed(1)}" r="9" fill="var(--ytre)"/>`; }
+  ut += `<circle cx="500" cy="230" r="30" fill="#fde3e9" stroke="var(--p)" stroke-width="2.5"/><text x="500" y="226" text-anchor="middle" font-size="18" font-weight="800" fill="var(--p)">8p⁺</text><text x="500" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="var(--n)">8n</text>`;
+  for (const side of [1, -1]) {
+    // Regn ut høyre side, og speil om x = 500 for venstre side
+    const sx = (x) => side === 1 ? x : 1000 - x;
+    const p1 = [sx(O[0] + a * u[0] + h * pv[0]), O[1] + a * u[1] + h * pv[1]]; // H sitt elektron ender her
+    const p2 = [sx(O[0] + a * u[0] - h * pv[0]), O[1] + a * u[1] - h * pv[1]]; // O sitt elektron ender her
+    const Hc = [sx(O[0] + d * u[0]), O[1] + d * u[1]];
+    // O sitt elektron før binding: på skallet litt over linja mot H
+    const w0 = (side === 1 ? 25 : 155) * Math.PI / 180, o0 = [500 + R * Math.cos(w0), 230 + R * Math.sin(w0)];
+    ut += `<circle cx="${p2[0].toFixed(1)}" cy="${p2[1].toFixed(1)}" r="9" fill="var(--ytre)" class="flytt" data-flytt="2" data-fra="${(o0[0] - p2[0]).toFixed(1)},${(o0[1] - p2[1]).toFixed(1)}"/>`;
+    // H-atomet (flyttes inn)
+    const fra = [side * 190, 75];
+    const he0 = [Hc[0] - side * rH * u[0] * 1, Hc[1] - rH * u[1]]; // H sitt elektron mot O før binding
+    ut += `<g class="flytt" data-flytt="1" data-fra="${fra[0]},${fra[1]}">`;
+    ut += `<circle cx="${Hc[0].toFixed(1)}" cy="${Hc[1].toFixed(1)}" r="${rH}" fill="none" stroke="#c3c8d3" stroke-width="2.5"/>`;
+    ut += `<circle cx="${p1[0].toFixed(1)}" cy="${p1[1].toFixed(1)}" r="9" fill="#9b6bd6" class="flytt" data-flytt="2" data-fra="${(he0[0] - p1[0]).toFixed(1)},${(he0[1] - p1[1]).toFixed(1)}"/>`;
+    ut += `<circle cx="${Hc[0].toFixed(1)}" cy="${Hc[1].toFixed(1)}" r="20" fill="#fde3e9" stroke="var(--p)" stroke-width="2.5"/><text x="${Hc[0].toFixed(1)}" y="${(Hc[1] + 6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--p)">1p⁺</text>`;
+    ut += `<text x="${(Hc[0] + side * 85).toFixed(1)}" y="${(Hc[1] + 50).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="800">H</text></g>`;
+    // markering av delt par
+    const m = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2], vink = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
+    ut += `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="62" ry="24" transform="rotate(${vink.toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)})" fill="none" stroke="var(--gronn)" stroke-width="3.5" stroke-dasharray="8 6"${st(3)}/>`;
+  }
+  ut += `<text x="500" y="80" text-anchor="middle" font-size="30" font-weight="800">O</text>`;
+  ut += `<text x="500" y="470" text-anchor="middle" font-size="26" font-weight="700" fill="var(--gronn)"${st(3)}>Delte elektronpar holder atomene sammen</text>`;
+  return ut + '</svg>';
+}
+
+// ---------- Kulemodell: 2 H₂ + O₂ → 2 H₂O ----------
+function kuler() {
+  const Hk = (x, y) => `<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#555" stroke-width="2.5"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-size="20" font-weight="700">H</text>`;
+  const Ok = (x, y) => `<circle cx="${x}" cy="${y}" r="32" fill="#e8546f" stroke="#a3243e" stroke-width="2.5"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">O</text>`;
+  let s = `<svg viewBox="0 0 1000 190" font-family="system-ui,sans-serif">`;
+  s += Hk(60, 95) + Hk(100, 95) + Hk(200, 95) + Hk(240, 95);
+  s += `<text x="150" y="105" text-anchor="middle" font-size="34">+</text><text x="300" y="105" text-anchor="middle" font-size="34">+</text>`;
+  s += Ok(365, 95) + Ok(425, 95);
+  s += `<text x="530" y="108" text-anchor="middle" font-size="46">→</text>`;
+  s += Ok(680, 85) + Hk(652, 125) + Hk(708, 125);
+  s += `<text x="785" y="105" text-anchor="middle" font-size="34">+</text>`;
+  s += Ok(880, 85) + Hk(852, 125) + Hk(908, 125);
+  s += `<text x="150" y="175" text-anchor="middle" font-size="20" fill="#6a7182">hydrogen (H₂)</text><text x="395" y="175" text-anchor="middle" font-size="20" fill="#6a7182">oksygen (O₂)</text><text x="780" y="180" text-anchor="middle" font-size="20" fill="#6a7182">vann (H₂O)</text>`;
+  return s + '</svg>';
+}
+
+// ---------- Lysbildene ----------
+const L = [
+{ t: 'Kjemi: Hva er alt laget av?', h: `
+  <p class="stor midt">Hva har et juletre, en snøball og du til felles?</p>
+  <p class="stor midt steg" data-steg="1" style="color:var(--gronn)">Alt er laget av atomer!</p>
+  <svg viewBox="0 0 500 300" style="max-height:38vh" class="steg" data-steg="1">${atom(6, { x: 250, y: 150, r0: 55, dr: 42, kr: 28 })}</svg>` },
+
+{ t: 'Grunnstoff', h: `
+  <div class="rute">${flis(8)}${flis(6)}${flis(1)}<div class="flis"><span class="nr">79</span><span class="sym">Au</span><span class="navn">Gull</span></div>${flis(10)}</div>
+  <p class="def steg" data-steg="1"><b>Et grunnstoff</b> er et stoff som bare består av <b>én type atomer</b>.</p>
+  <p class="steg" data-steg="2">Det finnes <b>118</b> grunnstoffer. Alt rundt oss er bygd av dem – litt som LEGO-klosser.</p>
+  <p class="sporsmal steg" data-steg="3">Er vann et grunnstoff?</p>
+  <p class="steg" data-steg="4"><b>Nei!</b> Vann (H₂O) består av to typer atomer: hydrogen og oksygen. Det er en <b>kjemisk forbindelse</b>.</p>` },
+
+{ t: 'Atomer', h: `<div class="to">
+  <div class="liste">
+    <p class="def">Et <b>atom</b> er den minste delen av et grunnstoff.</p>
+    <p class="steg" data-steg="1">Atomer er bittesmå: Bredden av ett hårstrå er flere hundre tusen atomer på rad.</p>
+    <p class="steg" data-steg="2">Et atom har en <b>kjerne</b> i midten og <b>elektroner</b> rundt.</p>
+  </div>
+  <svg viewBox="0 0 500 500" class="steg" data-steg="2">${atom(6, { x: 250, y: 250, r0: 80, dr: 60, kr: 34 })}
+    <text x="250" y="40" text-anchor="middle" font-size="26" fill="var(--e)" font-weight="700">elektroner</text>
+    <text x="250" y="488" text-anchor="middle" font-size="26" fill="var(--p)" font-weight="700">kjernen er i midten</text></svg></div>` },
+
+{ t: 'Atomkjernen', h: `<div class="to">
+  <svg viewBox="0 0 500 500"><circle cx="250" cy="250" r="220" fill="#f3f5f9" stroke="#c3c8d3" stroke-width="3" stroke-dasharray="10 8"/>
+    <circle cx="250" cy="250" r="4" fill="var(--p)"/><text x="250" y="232" text-anchor="middle" font-size="24" fill="var(--p)" font-weight="700" class="steg" data-steg="1">kjernen</text>
+    <text x="250" y="120" text-anchor="middle" font-size="24" fill="var(--dempet)" class="steg" data-steg="2">nesten bare tomrom</text></svg>
+  <div class="liste">
+    <p class="def steg" data-steg="1"><b>Atomkjernen</b> er i midten av atomet. Der er nesten all massen.</p>
+    <p class="steg" data-steg="2">Hvis atomet var like stort som en fotballbane, ville kjernen vært som en ert på midtpunktet.</p>
+    <p class="steg" data-steg="3">I kjernen finner vi <b style="color:var(--p)">protoner</b> og <b style="color:var(--n)">nøytroner</b>.</p>
+  </div></div>` },
+
+{ t: 'Protoner, nøytroner og elektroner', h: `
+  <div class="kort k3">
+    <div class="steg" data-steg="1"><div class="ikon" style="color:var(--p)">●</div><h3 style="color:var(--p)">Proton</h3><p>Ladning: <b>pluss (+)</b></p><p>Bor i kjernen</p></div>
+    <div class="steg" data-steg="2"><div class="ikon" style="color:var(--n)">●</div><h3 style="color:var(--n)">Nøytron</h3><p>Ladning: <b>ingen</b> (nøytral)</p><p>Bor i kjernen</p></div>
+    <div class="steg" data-steg="3"><div class="ikon" style="color:var(--e)">•</div><h3 style="color:var(--e)">Elektron</h3><p>Ladning: <b>minus (−)</b></p><p>Beveger seg i skall rundt kjernen</p><p>Nesten 2000 ganger lettere enn et proton</p></div>
+  </div>
+  <p class="sporsmal midt steg" data-steg="4">Huskeregel: <b>P</b>roton = <b>P</b>luss · <b>N</b>øytron = <b>N</b>øytral</p>` },
+
+{ t: 'Elektrisk ladning', h: `<div class="to">
+  <svg viewBox="0 0 500 360" font-family="system-ui,sans-serif">
+    <g><circle cx="110" cy="80" r="38" fill="#fde3e9" stroke="var(--p)" stroke-width="3"/><text x="110" y="95" text-anchor="middle" font-size="44" font-weight="800" fill="var(--p)">+</text>
+    <circle cx="390" cy="80" r="38" fill="#e9f1fd" stroke="var(--e)" stroke-width="3"/><text x="390" y="95" text-anchor="middle" font-size="44" font-weight="800" fill="var(--e)">−</text>
+    <text x="250" y="92" text-anchor="middle" font-size="38">→ ←</text><text x="250" y="150" text-anchor="middle" font-size="24" fill="var(--gronn)" font-weight="700">tiltrekker hverandre</text></g>
+    <g class="steg" data-steg="1"><circle cx="110" cy="250" r="38" fill="#fde3e9" stroke="var(--p)" stroke-width="3"/><text x="110" y="265" text-anchor="middle" font-size="44" font-weight="800" fill="var(--p)">+</text>
+    <circle cx="390" cy="250" r="38" fill="#fde3e9" stroke="var(--p)" stroke-width="3"/><text x="390" y="265" text-anchor="middle" font-size="44" font-weight="800" fill="var(--p)">+</text>
+    <text x="250" y="262" text-anchor="middle" font-size="38">← →</text><text x="250" y="320" text-anchor="middle" font-size="24" fill="var(--p)" font-weight="700">like ladninger frastøter</text></g>
+  </svg>
+  <div class="liste">
+    <p class="steg" data-steg="2">Elektronene (−) holdes på plass fordi de <b>tiltrekkes</b> av protonene (+) i kjernen.</p>
+    <p class="def gronn steg" data-steg="3">Et atom har like mange protoner som elektroner. Derfor er atomet <b>nøytralt</b>: +6 og −6 = 0.</p>
+    <p class="steg" data-steg="4"><b>Prøv:</b> Gni en ballong mot håret. Elektroner flytter fra håret til ballongen – og håret reiser seg mot ballongen!</p>
+  </div></div>` },
+
+{ t: 'Periodesystemet', h: `<div class="to smal">
+  <div>${periodesystem([8])}<p class="hint" style="margin-top:.6em">De 20 første grunnstoffene (det fulle systemet har 118)</p></div>
+  <div class="liste">
+    <div style="display:flex;gap:1em;align-items:center">${flis(8)}<p class="steg" data-steg="1"><b>Atomnummer 8</b> = 8 protoner<br>= 8 elektroner</p></div>
+    <p class="steg" data-steg="2"><b>Rad</b> (periode) = antall elektronskall</p>
+    <p class="steg" data-steg="3"><b>Kolonne</b> (gruppe) = antall ytterelektroner <span class="hint">(unntak: helium har 2)</span></p>
+    <p class="steg" data-steg="4">Grunnstoffer i samme kolonne oppfører seg likt.</p>
+  </div></div>` },
+
+{ t: 'Elektronskall', h: `<div class="to">
+  <svg viewBox="0 0 500 500" font-family="system-ui,sans-serif">
+    <circle cx="250" cy="250" r="70" fill="none" stroke="#c3c8d3" stroke-width="3"/>
+    <circle cx="250" cy="250" r="140" fill="none" stroke="#c3c8d3" stroke-width="3"/>
+    <circle cx="250" cy="250" r="210" fill="none" stroke="#c3c8d3" stroke-width="3"/>
+    <circle cx="250" cy="250" r="44" fill="#fde3e9" stroke="var(--p)" stroke-width="3"/><text x="250" y="257" text-anchor="middle" font-size="19" font-weight="800" fill="var(--p)">kjerne</text>
+    <g class="steg" data-steg="1"><rect x="190" y="166" width="120" height="30" rx="6" fill="#fff"/><text x="250" y="190" text-anchor="middle" font-size="24" font-weight="800" fill="var(--e)">maks 2</text></g>
+    <g class="steg" data-steg="2"><rect x="190" y="96" width="120" height="30" rx="6" fill="#fff"/><text x="250" y="120" text-anchor="middle" font-size="24" font-weight="800" fill="var(--e)">maks 8</text></g>
+    <g class="steg" data-steg="3"><rect x="190" y="26" width="120" height="30" rx="6" fill="#fff"/><text x="250" y="50" text-anchor="middle" font-size="24" font-weight="800" fill="var(--e)">maks 8*</text></g>
+  </svg>
+  <div class="liste">
+    <p class="def">Elektronene beveger seg i <b>elektronskall</b> rundt kjernen.</p>
+    <p class="steg" data-steg="1">1. skall har plass til <b>2</b> elektroner.</p>
+    <p class="steg" data-steg="2">2. skall har plass til <b>8</b>.</p>
+    <p class="steg" data-steg="3">3. skall: <b>8</b> for de grunnstoffene vi jobber med.</p>
+    <p class="steg" data-steg="4">De innerste skallene fylles <b>først</b>.</p>
+    <p class="hint steg" data-steg="3">* Senere i periodesystemet kan 3. skall få plass til flere.</p>
+  </div></div>` },
+
+{ t: 'Elektronskallmodellen – slik tegner du et atom', h: `<div class="to">
+  <div class="liste">
+    <p><b>Eksempel: karbon (C)</b></p>
+    <p class="steg" data-steg="1">1. Finn grunnstoffet i periodesystemet: atomnummer <b>6</b>.</p>
+    <p class="steg" data-steg="2">2. Tegn kjernen: <b style="color:var(--p)">6 protoner</b> og <b style="color:var(--n)">6 nøytroner</b>.</p>
+    <p class="steg" data-steg="3">3. Fyll 1. skall: <b style="color:var(--e)">2 elektroner</b>.</p>
+    <p class="steg" data-steg="4">4. Resten i 2. skall: <b style="color:var(--e)">4 elektroner</b>.</p>
+    <p class="steg" data-steg="5">5. Sjekk: 6 pluss og 6 minus → nøytralt ✔</p>
+  </div>
+  <svg viewBox="0 0 500 500">${atom(6, { x: 250, y: 250, r0: 95, dr: 85, kr: 45, er: 12, kjerne: 2, skall: 3, skallSteg: 3 })}</svg></div>` },
+
+{ t: 'Ytterelektroner', h: `
+  <p class="def oransje"><b>Ytterelektroner</b> er elektronene i det <b>ytterste skallet</b>. Det er de som bestemmer hvordan atomet reagerer med andre atomer.</p>
+  <svg viewBox="0 0 1000 300" style="max-height:44vh" font-family="system-ui,sans-serif">
+    ${[3, 6, 9, 10].map((Z, i) => atom(Z, { x: 125 + i * 250, y: 135, r0: 42, dr: 38, kr: 22, er: 7, uthev: 1 }) +
+      `<text x="${125 + i * 250}" y="270" text-anchor="middle" font-size="24" font-weight="700">${G[Z][1]}</text>` +
+      `<text x="${125 + i * 250}" y="300" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ytre)" class="steg" data-steg="2">${skall(Z).at(-1)} ytterelektron${skall(Z).at(-1) > 1 ? 'er' : ''}</text>`).join('')}
+  </svg>
+  <p class="sporsmal midt steg" data-steg="3">Hvilket av dem tror du er mest «fornøyd»?</p>` },
+
+{ t: 'Åtteregelen', h: `<div class="to smal">
+  <div class="liste">
+    <p class="def oransje">Atomer er mest stabile når de har <b>8 elektroner i det ytterste skallet</b>.</p>
+    <p class="steg" data-steg="1"><b>Edelgassene</b> (helium, neon, argon) har allerede fullt ytterskall. De reagerer nesten aldri.</p>
+    <p class="steg" data-steg="2">Andre atomer <b>gir bort</b>, <b>tar imot</b> eller <b>deler</b> elektroner for å få 8.</p>
+    <p class="steg" data-steg="3"><b>Unntak:</b> Hydrogen og helium har bare ett skall. Der er <b>2</b> fullt.</p>
+  </div>
+  <svg viewBox="0 0 500 500" class="steg" data-steg="1">${atom(10, { x: 250, y: 235, r0: 85, dr: 85, kr: 42, er: 12, uthev: 1 })}<text x="250" y="490" text-anchor="middle" font-size="30" font-weight="800">Neon: 8 ytterelektroner ✔</text></svg>
+  </div>` },
+
+{ t: 'Nå tegner dere: Oksygen', h: `<div class="to">
+  <div class="liste">
+    <div style="display:flex;gap:1em;align-items:center">${flis(8)}<p><b>8 protoner, 8 nøytroner.</b><br>Hvor mange elektroner? Hvordan fordeler de seg i skallene?</p></div>
+    <p class="steg" data-steg="1">8 elektroner: <b>2</b> i 1. skall og <b>6</b> i 2. skall.</p>
+    <p class="def oransje steg" data-steg="2">6 ytterelektroner → oksygen <b>mangler 2</b> for å oppfylle åtteregelen.</p>
+    <p class="sporsmal steg" data-steg="3">Hvor kan oksygen få de to elektronene fra?</p>
+  </div>
+  <svg viewBox="0 0 500 500" class="steg" data-steg="1">${atom(8, { x: 250, y: 250, r0: 95, dr: 95, kr: 45, er: 12, uthev: 2 })}</svg></div>` },
+
+{ t: 'Vann: H₂O', h: `
+  <div>${vann()}</div>
+  <div class="rad" style="gap:2em">
+    <p class="steg" data-steg="1">To hydrogenatomer kommer inn, hvert med <b>1</b> elektron.</p>
+    <p class="steg" data-steg="2">De <b>deler</b> elektroner med oksygen.</p>
+    <p class="steg" data-steg="4" style="white-space:nowrap"><b>O har nå 8 ✔ &nbsp; Hver H har 2 ✔</b></p>
+  </div>` },
+
+{ t: 'Film: Kan man gå på vannet?', h: `
+  <p class="stor midt">Se nøye på filmen.</p>
+  <p class="sporsmal midt steg" data-steg="1">Hva skjer? Hvorfor tror du det går?</p>
+  <p class="sporsmal midt steg" data-steg="2">Er dette en kjemisk reaksjon? Blir det dannet et nytt stoff?</p>` },
+
+{ t: 'Kjemisk reaksjon', h: `
+  <p class="def gronn">I en <b>kjemisk reaksjon</b> blir stoffer til <b>nye stoffer</b>.</p>
+  <div class="steg" data-steg="1">${kuler()}</div>
+  <p class="steg" data-steg="2">Atomene forsvinner ikke – de bytter bare partnere. Tell atomene på hver side!</p>
+  <p class="steg" data-steg="3"><b>Ikke kjemisk reaksjon:</b> Is som smelter er fortsatt vann. Det er en <b>fysisk endring</b>.</p>` },
+
+{ t: 'Kjennetegn på kjemiske reaksjoner', h: `
+  <div class="kort k6">
+    <div class="steg" data-steg="1"><div class="ikon">🎨</div><h3>Fargeendring</h3></div>
+    <div class="steg" data-steg="2"><div class="ikon">🫧</div><h3>Gass / bobler</h3></div>
+    <div class="steg" data-steg="3"><div class="ikon">💡</div><h3>Lys</h3></div>
+    <div class="steg" data-steg="4"><div class="ikon">🌡️</div><h3>Blir varmt eller kaldt</h3></div>
+    <div class="steg" data-steg="5"><div class="ikon">👃</div><h3>Ny lukt</h3></div>
+    <div class="steg" data-steg="6"><div class="ikon">🧂</div><h3>Bunnfall</h3><p>(fast stoff dannes i en væske)</p></div>
+  </div>
+  <p class="def gronn steg" data-steg="7">Det viktigste kjennetegnet: <b>Et nytt stoff blir dannet.</b></p>` },
+
+{ t: 'Forsøk: Flammen under glasset', h: `<div class="to smal">
+  <div class="liste">
+    <p class="sporsmal">Hva tror du skjer når vi setter et glass over stearinlyset?</p>
+    <p class="steg" data-steg="1">Flammen slukker når oksygenet i glasset er brukt opp.</p>
+    <p class="def gronn steg" data-steg="2">stearin + oksygen → karbondioksid + vann<br><span class="hint" style="font-size:.8em">+ lys og varme</span></p>
+    <p class="steg" data-steg="3">Se etter <b>dugg</b> på innsiden av glasset. Det er vann som er dannet!</p>
+    <p class="steg" data-steg="4">Kjennetegn vi ser: <b>lys</b>, <b>varme</b> og <b>nye stoffer</b>.</p>
+  </div>
+  <svg viewBox="0 0 300 400">
+    <rect x="125" y="230" width="50" height="140" rx="6" fill="#fff6dc" stroke="#c9a94a" stroke-width="3"/>
+    <line x1="150" y1="230" x2="150" y2="212" stroke="#333" stroke-width="3"/>
+    <path d="M150 150 C 168 180, 165 205, 150 212 C 135 205, 132 180, 150 150 Z" fill="#ffb020"/><path d="M150 175 C 158 192, 156 205, 150 208 C 144 205, 142 192, 150 175 Z" fill="#ffe680"/>
+    <path d="M70 380 L70 110 Q70 80 100 80 L200 80 Q230 80 230 110 L230 380" fill="rgba(180,210,240,.25)" stroke="#7aa6d6" stroke-width="4" class="steg" data-steg="0"/>
+    <g class="steg" data-steg="3" fill="#7aa6d6">${[[90, 130], [105, 160], [210, 140], [195, 175], [88, 200], [212, 210], [120, 105], [180, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>
+  </svg></div>` },
+
+{ t: 'Kjemisk reaksjon eller ikke?', h: `
+  <div class="kort k6" style="grid-template-columns:repeat(2,1fr)">
+    <div class="rad"><span>🧊 Is som smelter</span><span class="jn nei steg" data-steg="1">Nei</span></div>
+    <div class="rad"><span>🕯️ Stearinlys som brenner</span><span class="jn ja steg" data-steg="2">Ja</span></div>
+    <div class="rad"><span>🔩 Jern som ruster</span><span class="jn ja steg" data-steg="3">Ja</span></div>
+    <div class="rad"><span>🍵 Sukker som løses i te</span><span class="jn nei steg" data-steg="4">Nei</span></div>
+    <div class="rad"><span>🫧 Natron + eddik som bruser</span><span class="jn ja steg" data-steg="5">Ja</span></div>
+    <div class="rad"><span>🥛 Melk som blir sur</span><span class="jn ja steg" data-steg="6">Ja</span></div>
+  </div>
+  <p class="sporsmal midt">Gjett først: Blir det dannet et nytt stoff?</p>` },
+
+{ t: 'Tegneoppdrag på A4: Oksygenets reise', h: `<div class="to smal">
+  <div class="a4">
+    <div><b>1 Grunnstoffet</b>Finn O i periodesystemet. Skriv atomnummer, rad og kolonne.</div>
+    <div><b>2 Atomet</b>Tegn oksygen med elektronskallmodellen. Ring rundt ytterelektronene.</div>
+    <div><b>3 Forbindelsen</b>Tegn H₂O. Vis de delte elektronparene. Sjekk åtteregelen.</div>
+    <div><b>4 Reaksjonen</b>Tegn stearinlyset under glasset. Skriv reaksjonen og kjennetegnene.</div>
+  </div>
+  <div class="liste">
+    <p>Brett arket i fire ruter.</p>
+    <p>Én rute = ett steg i oksygenets reise: fra <b>grunnstoff</b> → <b>atom</b> → <b>forbindelse</b> → <b>kjemisk reaksjon</b>.</p>
+    <p class="hint">Bruk farger: rødt = protoner, grått = nøytroner, blått = elektroner, oransje = ytterelektroner.</p>
+  </div></div>` },
+
+{ t: 'Til juletreet ❤️', h: `
+  <p class="stor midt">Tegn et atom på hjertet ditt!</p>
+  <div class="liste" style="max-width:40em;margin:0 auto">
+    <p>1. Velg et grunnstoff (nummer 1–20) som ingen andre har valgt.</p>
+    <p>2. Skriv symbol og navn på den ene siden.</p>
+    <p>3. Tegn atomet med elektronskallmodellen på den andre siden.</p>
+  </div>
+  <p class="sporsmal midt steg" data-steg="1">Når vi henger opp: Rad 1 øverst på treet, rad 4 nederst. Da blir treet vårt eget periodesystem!</p>` },
+
+{ t: 'Kan du …?', h: `
+  <div class="liste" style="max-width:42em;margin:0 auto">
+    <p class="stor">… forklare hva et <span style="color:var(--e)">grunnstoff</span> er?</p>
+    <p class="stor steg" data-steg="1">… tegne oksygen med <span style="color:var(--ytre)">elektronskallmodellen</span>?</p>
+    <p class="stor steg" data-steg="2">… forklare hva en <span style="color:var(--gronn)">kjemisk reaksjon</span> er?</p>
+    <p class="stor steg" data-steg="3">… nevne tre <span style="color:var(--gronn)">kjennetegn</span> på kjemiske reaksjoner?</p>
+  </div>` },
+];
+
+// ---------- Navigasjon ----------
+const main = document.getElementById('lysbilder');
+main.innerHTML = L.map((l) => `<section>${l.h}</section>`).join('');
+const seksjoner = [...main.children];
+let s = 0, t = 0;
+try { const lagret = JSON.parse(sessionStorage.getItem('kjemi-lysbilde') || 'null'); if (lagret) { s = Math.min(lagret[0], L.length - 1); t = lagret[1]; } } catch (e) {}
+const maksSteg = (sek) => Math.max(0, ...[...sek.querySelectorAll('[data-steg],[data-flytt]')].map((e) => +(e.dataset.steg ?? e.dataset.flytt)));
+function vis() {
+  seksjoner.forEach((sek, i) => sek.classList.toggle('aktiv', i === s));
+  const sek = seksjoner[s];
+  sek.querySelectorAll('[data-steg]').forEach((e) => e.classList.toggle('vis', +e.dataset.steg <= t));
+  sek.querySelectorAll('[data-flytt]').forEach((e) => {
+    const [dx, dy] = e.dataset.fra.split(',').map(Number);
+    e.style.transform = +e.dataset.flytt <= t ? 'translate(0px,0px)' : `translate(${dx}px,${dy}px)`;
+  });
+  document.getElementById('tittel').textContent = L[s].t;
+  document.getElementById('teller').textContent = `${s + 1} / ${L.length}`;
+  try { sessionStorage.setItem('kjemi-lysbilde', JSON.stringify([s, t])); } catch (e) {}
+}
+function neste() { if (t < maksSteg(seksjoner[s])) t++; else if (s < L.length - 1) { s++; t = 0; } vis(); }
+function forrige() { if (t > 0) t--; else if (s > 0) { s--; t = maksSteg(seksjoner[s]); } vis(); }
+document.getElementById('neste').onclick = neste;
+document.getElementById('forrige').onclick = forrige;
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); neste(); }
+  if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); forrige(); }
+  if (e.key === 'Home') { s = 0; t = 0; vis(); }
+});
+vis();
+</script>
+</body>
+</html>

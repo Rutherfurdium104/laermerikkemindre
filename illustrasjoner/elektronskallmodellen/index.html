@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektronskallmodellen</title>
+<style>
+  :root { --p: #d1345b; --n: #7d8494; --e: #2f6fd6; --ytre: #e07a2f; --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.5vh; font-size: clamp(13px, 1.6vw, 28px); overflow: hidden; }
+  h1 { margin: 0; font-size: 1.7em; }
+  .hoved { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: center; }
+  .ps { display: grid; grid-template-columns: repeat(8, 1fr); gap: .35vw; }
+  .ps button { aspect-ratio: 1; padding: 0; border: 2px solid var(--linje); border-radius: .3em; background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; font-size: .62em; line-height: 1.1; color: var(--tekst); }
+  .ps button b { font-size: 1.7em; }
+  .ps button.edel { background: #eef0f6; }
+  .ps button.valgt { border-color: var(--ytre); background: #fdf0e6; border-width: 3px; }
+  .ps .tom { visibility: hidden; }
+  .info { margin-top: 2vh; display: grid; grid-template-columns: auto 1fr; gap: .25em 1em; font-size: 1.05em; }
+  .info span:nth-child(odd) { color: var(--dempet); }
+  .info b.p { color: var(--p); } .info b.n { color: var(--n); } .info b.e { color: var(--e); } .info b.y { color: var(--ytre); }
+  .melding { margin-top: 1.5vh; font-weight: 700; min-height: 2.6em; }
+  svg { width: 100%; height: 100%; max-height: 74vh; }
+  .kontroll { display: flex; gap: .5em; flex-wrap: wrap; justify-content: flex-end; }
+  .kontroll button { font: inherit; font-size: .8em; padding: .35em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; }
+  .kontroll button.hovedknapp { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  .kontroll button:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+<h1>Elektronskallmodellen</h1>
+<div class="hoved">
+  <div>
+    <div class="ps" id="ps"></div>
+    <div class="info" id="info"></div>
+    <div class="melding" id="melding"></div>
+  </div>
+  <svg id="atom" viewBox="0 0 500 500" font-family="system-ui,sans-serif"></svg>
+</div>
+<div class="kontroll">
+  <button id="b-skall" class="hovedknapp">Fyll neste skall ▶</button>
+  <button id="b-ytre">Vis ytterelektroner</button>
+  <button id="b-alt">Vis alt</button>
+  <button id="b-skjul">Skjul</button>
+</div>
+<script>
+const G = [null,
+  ['H','Hydrogen',0],['He','Helium',2],['Li','Litium',4],['Be','Beryllium',5],['B','Bor',6],
+  ['C','Karbon',6],['N','Nitrogen',7],['O','Oksygen',8],['F','Fluor',10],['Ne','Neon',10],
+  ['Na','Natrium',12],['Mg','Magnesium',12],['Al','Aluminium',14],['Si','Silisium',14],['P','Fosfor',16],
+  ['S','Svovel',16],['Cl','Klor',18],['Ar','Argon',22],['K','Kalium',20],['Ca','Kalsium',20]];
+const skall = (Z) => { const ut = []; let r = Z; for (const m of [2, 8, 8, 2]) { if (r <= 0) break; ut.push(Math.min(m, r)); r -= m; } return ut; };
+const plass = (Z) => Z === 1 ? [1, 1] : Z === 2 ? [1, 8] : Z <= 10 ? [2, Z - 2] : Z <= 18 ? [3, Z - 10] : [4, Z - 18];
+
+let Z = 8, vist = 0, ytre = false;
+const ps = document.getElementById('ps');
+const celler = {}; for (let z = 1; z <= 20; z++) celler[plass(z).join(',')] = z;
+for (let r = 1; r <= 4; r++) for (let c = 1; c <= 8; c++) {
+  const z = celler[r + ',' + c], b = document.createElement('button');
+  if (!z) { b.className = 'tom'; ps.appendChild(b); continue; }
+  b.innerHTML = `<span>${z}</span><b>${G[z][0]}</b><span>${G[z][1]}</span>`;
+  if ([2, 10, 18].includes(z)) b.classList.add('edel');
+  b.onclick = () => { Z = z; vist = 0; ytre = false; tegn(); };
+  b.dataset.z = z; ps.appendChild(b);
+}
+
+function tegn() {
+  const s = skall(Z), n = G[Z][2];
+  ps.querySelectorAll('button[data-z]').forEach((b) => b.classList.toggle('valgt', +b.dataset.z === Z));
+  const r0 = s.length >= 4 ? 70 : 85, dr = s.length >= 4 ? 52 : s.length === 3 ? 68 : 85, kr = 46;
+  let svg = '';
+  s.forEach((ant, k) => {
+    const r = r0 + k * dr;
+    svg += `<circle cx="250" cy="250" r="${r}" fill="none" stroke="#c3c8d3" stroke-width="2.5"/>`;
+    if (k >= vist) return;
+    const erYtre = ytre && k === s.length - 1;
+    for (let i = 0; i < ant; i++) {
+      const v = -Math.PI / 2 + (2 * Math.PI * i) / (k === 0 ? 2 : ant);
+      svg += `<circle cx="${(250 + r * Math.cos(v)).toFixed(1)}" cy="${(250 + r * Math.sin(v)).toFixed(1)}" r="11" fill="${erYtre ? 'var(--ytre)' : 'var(--e)'}"/>`;
+    }
+  });
+  svg += `<circle cx="250" cy="250" r="${kr}" fill="#fde3e9" stroke="var(--p)" stroke-width="3"/>`;
+  svg += `<text x="250" y="246" text-anchor="middle" font-size="26" font-weight="800" fill="var(--p)">${Z}p⁺</text>`;
+  svg += `<text x="250" y="274" text-anchor="middle" font-size="24" font-weight="700" fill="var(--n)">${n}n</text>`;
+  document.getElementById('atom').innerHTML = svg;
+
+  const alle = vist >= s.length, y = s.at(-1), fullt = s.length === 1 ? 2 : 8;
+  document.getElementById('info').innerHTML = `
+    <span>Grunnstoff</span><b>${G[Z][1]} (${G[Z][0]})</b>
+    <span>Atomnummer</span><b>${Z}</b>
+    <span>Protoner</span><b class="p">${Z}</b>
+    <span>Nøytroner</span><b class="n">${n}</b>
+    <span>Elektroner</span><b class="e">${alle ? Z : '?'}</b>
+    <span>I skallene</span><b class="e">${s.slice(0, vist).join(', ') || '?'}${vist && !alle ? ', …' : ''}</b>
+    <span>Ytterelektroner</span><b class="y">${ytre ? y : '?'}</b>`;
+  let m = '';
+  if (ytre) m = y === fullt ? `Fullt ytterskall – ${G[Z][1].toLowerCase()} er en edelgass og reagerer nesten ikke.`
+    : y <= 3 && s.length > 1 ? `${y} ytterelektron${y > 1 ? 'er' : ''}: lettest å gi ${y > 1 ? 'dem' : 'det'} bort.`
+    : `${y} ytterelektron${y > 1 ? "er" : ""}: mangler ${fullt - y} for å få fullt ytterskall.`;
+  document.getElementById('melding').textContent = m;
+  document.getElementById('b-skall').disabled = alle;
+  document.getElementById('b-ytre').disabled = !alle || ytre;
+}
+document.getElementById('b-skall').onclick = () => { vist++; tegn(); };
+document.getElementById('b-ytre').onclick = () => { ytre = true; tegn(); };
+document.getElementById('b-alt').onclick = () => { vist = 9; ytre = true; tegn(); };
+document.getElementById('b-skjul').onclick = () => { vist = 0; ytre = false; tegn(); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (vist < skall(Z).length) vist++; else ytre = true; tegn(); }
+  if (e.key === 'ArrowLeft') { if (ytre) ytre = false; else if (vist > 0) vist--; tegn(); }
+});
+tegn();
+</script>
+</body>
+</html>

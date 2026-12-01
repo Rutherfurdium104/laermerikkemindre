@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrogen og oksygen blir til vann</title>
+<style>
+  :root { --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; --o: #e8546f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1vh; font-size: clamp(14px, 1.75vw, 30px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: baseline; }
+  h1 { margin: 0; font-size: 1.7em; }
+  .teller { color: var(--dempet); font-weight: 700; }
+  .scene { flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; display: block; }
+  .atom, .etikett, .gnist, .smell { transition: transform 1.4s cubic-bezier(.45,.05,.3,1), opacity .6s; }
+  .tekst { text-align: center; font-size: 1.25em; font-weight: 650; min-height: 2.6em; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; gap: .6em; }
+  button { font: inherit; font-size: .8em; padding: .35em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; }
+  button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+<div class="topp"><h1>Hydrogen + oksygen → vann</h1><span class="teller" id="teller"></span></div>
+<div class="scene">
+<svg viewBox="0 0 1000 520" font-family="system-ui,sans-serif" id="svg">
+  <defs>
+    <radialGradient id="gH" cx="35%" cy="35%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dde5"/></radialGradient>
+    <radialGradient id="gO" cx="35%" cy="35%"><stop offset="0" stop-color="#ff8fa3"/><stop offset="1" stop-color="#d1345b"/></radialGradient>
+    <radialGradient id="gS" cx="50%" cy="50%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffc13b" stop-opacity=".8"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g class="smell" id="smell" style="opacity:0"><circle cx="500" cy="250" r="260" fill="url(#gS)"/></g>
+  <g id="atomer"></g>
+  <g class="gnist" id="gnist" style="opacity:0"><text x="500" y="272" text-anchor="middle" font-size="70">⚡</text></g>
+  <g id="etiketter"></g>
+</svg>
+</div>
+<div class="tekst" id="tekst"></div>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <button id="neste" class="hoved">Neste steg ▶</button>
+</div>
+<script>
+// Seks atomer: fire H og to O. Hvert steg gir en ny plassering til hvert atom.
+const ATOMER = [
+  { id: 'H1', t: 'H' }, { id: 'H2', t: 'H' }, { id: 'H3', t: 'H' }, { id: 'H4', t: 'H' }, { id: 'O1', t: 'O' }, { id: 'O2', t: 'O' },
+];
+// vann: O i midten, H-ene 62 enheter unna i 104,5° vinkel (±49, +38)
+const STEG = [
+  { pos: { H1: [140, 150], H2: [195, 150], H3: [140, 370], H4: [195, 370], O1: [770, 260], O2: [850, 260] },
+    tekst: 'Vi har to hydrogenmolekyler (H₂) og ett oksygenmolekyl (O₂). Hva skjer når de møtes og får en gnist?',
+    etiketter: [[168, 225, 'H₂'], [168, 445, 'H₂'], [810, 350, 'O₂']] },
+  { pos: { H1: [370, 190], H2: [425, 190], H3: [370, 330], H4: [425, 330], O1: [575, 260], O2: [655, 260] },
+    tekst: 'Molekylene møtes. En gnist gir den energien som trengs for å starte reaksjonen.', gnist: true },
+  { pos: { H1: [320, 120], H2: [470, 95], H3: [320, 400], H4: [470, 425], O1: [560, 200], O2: [690, 330] },
+    tekst: 'PANG! Bindingene brytes. Det blir frigjort mye energi: lys, varme og et smell.', smell: true },
+  { pos: { O1: [330, 230], H1: [281, 268], H2: [379, 268], O2: [670, 230], H3: [621, 268], H4: [719, 268] },
+    tekst: 'Atomene bytter partnere. Hvert oksygenatom binder seg til to hydrogenatomer: H₂O!',
+    etiketter: [[330, 350, 'H₂O'], [670, 350, 'H₂O']] },
+  { pos: { O1: [330, 230], H1: [281, 268], H2: [379, 268], O2: [670, 230], H3: [621, 268], H4: [719, 268] },
+    tekst: '2 H₂ + O₂ → 2 H₂O. Før: 4 H og 2 O. Etter: 4 H og 2 O. Ingen atomer forsvinner! ✔',
+    etiketter: [[330, 350, 'H₂O'], [670, 350, 'H₂O'], [500, 470, '4 H + 2 O   →   4 H + 2 O', 'var(--gronn)']] },
+];
+const ns = 'http://www.w3.org/2000/svg', gA = document.getElementById('atomer'), el = {};
+// tegn O først så H-ene ligger oppå
+for (const a of [...ATOMER].sort((x, y) => (x.t === 'O' ? -1 : 1) - (y.t === 'O' ? -1 : 1))) {
+  const g = document.createElementNS(ns, 'g'); g.setAttribute('class', 'atom');
+  const r = a.t === 'O' ? 48 : 32;
+  g.innerHTML = `<circle r="${r}" fill="url(#g${a.t})" stroke="${a.t === 'O' ? '#a3243e' : '#8a8f9c'}" stroke-width="3"/><text y="${a.t === 'O' ? 13 : 10}" text-anchor="middle" font-size="${a.t === 'O' ? 38 : 28}" font-weight="800" fill="${a.t === 'O' ? '#fff' : '#333'}">${a.t}</text>`;
+  gA.appendChild(g); el[a.id] = g;
+}
+let s = 0;
+function vis() {
+  const st = STEG[s];
+  for (const id in el) { const [x, y] = st.pos[id]; el[id].style.transform = `translate(${x}px, ${y}px)`; }
+  document.getElementById('gnist').style.opacity = st.gnist ? 1 : 0;
+  document.getElementById('smell').style.opacity = st.smell ? 1 : 0;
+  document.getElementById('etiketter').innerHTML = (st.etiketter || []).map(([x, y, t, f]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="34" font-weight="800" fill="${f || '#1d2330'}">${t}</text>`).join('');
+  document.getElementById('tekst').textContent = st.tekst;
+  document.getElementById('teller').textContent = `Steg ${s + 1} / ${STEG.length}`;
+  document.getElementById('forrige').disabled = s === 0;
+  document.getElementById('neste').disabled = s === STEG.length - 1;
+}
+const neste = () => { if (s < STEG.length - 1) { s++; vis(); } };
+const forrige = () => { if (s > 0) { s--; vis(); } };
+document.getElementById('neste').onclick = neste;
+document.getElementById('forrige').onclick = forrige;
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); neste(); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); forrige(); }
+});
+for (const g of Object.values(el)) g.style.transition = 'none';
+vis();
+requestAnimationFrame(() => requestAnimationFrame(() => { for (const g of Object.values(el)) g.style.transition = ''; }));
+</script>
+</body>
+</html>

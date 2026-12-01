@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flammen under glasset</title>
+<style>
+  :root { --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .status { position: absolute; left: 2vw; top: 2vh; right: 31vw; z-index: 1; background: rgba(255,255,255,.9); padding: .3em .5em; border-radius: .3em; font-size: clamp(18px, 2.3vw, 38px); font-weight: 800; }
+  .under { display: block; font-size: .55em; font-weight: 600; color: var(--dempet); margin-top: .2em; }
+  .panel { position: absolute; right: 2vw; top: 2.5vh; width: 27vw; display: flex; flex-direction: column; gap: 1.6vh; font-size: clamp(12px, 1.35vw, 24px); }
+  .rad { display: grid; grid-template-columns: 2.6em 1fr auto; align-items: center; gap: .5em; }
+  .rad b { font-size: 1.25em; min-width: 2.2em; text-align: right; }
+  .rad svg { width: 2.6em; height: 1.6em; }
+  .rad .navn small { color: var(--dempet); }
+  .maaler { position: relative; height: 1.4em; background: #eef0f6; border-radius: .3em; overflow: visible; }
+  .maaler .fyll { position: absolute; left: 0; top: 0; bottom: 0; background: #e8546f; border-radius: .3em; transition: width .3s; }
+  .maaler .grense { position: absolute; top: -.3em; bottom: -.3em; width: 3px; background: var(--tekst); }
+  .maaler .grensetekst { position: absolute; top: 1.7em; transform: translateX(-50%); font-size: .75em; color: var(--dempet); white-space: nowrap; }
+  .likning { background: #e2f4ec; border-left: .3em solid var(--gronn); padding: .5em .7em; border-radius: .3em; font-weight: 650; transition: background .3s; }
+  .likning.blink { background: #b9ebd3; }
+  .knapper { display: flex; flex-direction: column; gap: .5em; }
+  button { font: inherit; font-size: 1em; padding: .45em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; text-align: left; }
+  button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  .hint { color: var(--dempet); font-size: .8em; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="status" id="status"></div>
+<div class="panel">
+  <div class="knapper">
+    <button id="b-tenn" class="hoved">🔥 Tenn lyset</button>
+    <button id="b-glass">🫙 Sett på glasset</button>
+    <button id="b-ny">↺ Start på nytt</button>
+  </div>
+  <div><strong id="omrade">Rundt lyset:</strong></div>
+  <div class="rad"><svg viewBox="0 0 40 24"><circle cx="15" cy="12" r="7" fill="#e8546f"/><circle cx="25" cy="12" r="7" fill="#e8546f"/></svg><span class="navn">Oksygen <small>O₂</small></span><b id="n-O2">0</b></div>
+  <div class="rad"><svg viewBox="0 0 40 24"><circle cx="15" cy="12" r="7" fill="#9db4d6"/><circle cx="25" cy="12" r="7" fill="#9db4d6"/></svg><span class="navn">Nitrogen <small>N₂</small></span><b id="n-N2">0</b></div>
+  <div class="rad"><svg viewBox="0 0 40 24"><circle cx="9" cy="12" r="6" fill="#e8546f"/><circle cx="31" cy="12" r="6" fill="#e8546f"/><circle cx="20" cy="12" r="6.5" fill="#333"/></svg><span class="navn">Karbondioksid <small>CO₂</small></span><b id="n-CO2">0</b></div>
+  <div class="rad"><svg viewBox="0 0 40 24"><circle cx="20" cy="10" r="7" fill="#e8546f"/><circle cx="13" cy="17" r="4.5" fill="#fff" stroke="#888"/><circle cx="27" cy="17" r="4.5" fill="#fff" stroke="#888"/></svg><span class="navn">Vann <small>H₂O</small></span><b id="n-H2O">0</b></div>
+  <div>
+    <div style="margin-bottom:.3em">Oksygen i lufta: <b id="prosent">21 %</b></div>
+    <div class="maaler"><div class="fyll" id="fyll"></div><div class="grense" id="grense"></div><div class="grensetekst" id="grensetekst">flammen slukker</div></div>
+  </div>
+  <div class="likning" id="likning" style="margin-top:1.4em">stearin + oksygen →<br>karbondioksid + vann<br><span class="hint">+ lys og varme</span></div>
+</div>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const O2_LUFT = 0.21, GRENSE = 0.16; // et stearinlys slukker når oksygenandelen er rundt 15–16 %
+const I_GLASSET = 420;               // antall molekyler i glasset
+let W, H, dpr, bord, cx, gl, lys, molekyler = [], tent = false, glass = false, slukket = false, glassY = 0, oppsamlet = 0, ventetid = 0, royk = [], tid = 0, reaksjoner = 0, blink = 0;
+
+function geometri() {
+  dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  bord = H * 0.9; cx = W * 0.34;
+  const gw = Math.min(W * 0.42, 560), topp = H * 0.2;
+  gl = { x0: cx - gw / 2, x1: cx + gw / 2, y0: topp, y1: bord };
+  const lh = H * 0.2, lw = Math.max(34, W * 0.03);
+  lys = { x0: cx - lw / 2, x1: cx + lw / 2, y0: bord - lh, y1: bord, veke: bord - lh - 12 };
+}
+const skala = () => Math.max(0.75, Math.min(1.4, W / 1280));
+const scene = () => ({ x0: 0, x1: W * 0.69, y0: 0, y1: bord });
+const flamme = () => ({ x: cx, y: lys.veke - 28 * skala(), r: 55 * skala() });
+const iGlass = (m) => m.x > gl.x0 && m.x < gl.x1 && m.y > gl.y0 && m.y < gl.y1;
+const tilfeldig = (a, b) => a + Math.random() * (b - a);
+function nytt(type, x, y, fart = 90) {
+  const v = tilfeldig(0, 2 * Math.PI), f = tilfeldig(.5, 1.3) * fart;
+  return { type, x, y, vx: Math.cos(v) * f, vy: Math.sin(v) * f, a: tilfeldig(0, 6.3), va: tilfeldig(-3, 3), fast: false };
+}
+function friLuft() { return Math.random() < O2_LUFT ? 'O2' : 'N2'; }
+function iLyset(x, y) { return x > lys.x0 - 6 && x < lys.x1 + 6 && y > lys.y0 - 6; }
+
+function startPaNytt() {
+  geometri();
+  molekyler = []; tent = false; glass = false; slukket = false; oppsamlet = 0; royk = []; reaksjoner = 0; glassY = 0;
+  const s = scene(), arealGlass = (gl.x1 - gl.x0) * (gl.y1 - gl.y0), tetthet = I_GLASSET / arealGlass;
+  const antall = Math.round(tetthet * (s.x1 - s.x0) * (s.y1 - s.y0));
+  // nøyaktig 21 % oksygen
+  const typer = Array.from({ length: antall }, (_, i) => i < Math.round(antall * O2_LUFT) ? 'O2' : 'N2').sort(() => Math.random() - .5);
+  for (const t of typer) {
+    let x, y; do { x = tilfeldig(s.x0, s.x1); y = tilfeldig(s.y0, s.y1); } while (iLyset(x, y));
+    molekyler.push(nytt(t, x, y));
+  }
+  oppdaterKnapper();
+}
+
+function oppdater(dt) {
+  tid += dt;
+  const s = scene(), fl = flamme(), boks = glass ? gl : s;
+  ventetid -= dt;
+  for (let i = molekyler.length - 1; i >= 0; i--) {
+    const m = molekyler[i];
+    if (m.fast) continue;
+    // litt tilfeldig dytting (molekylene kolliderer hele tiden)
+    m.vx += tilfeldig(-1, 1) * 160 * dt; m.vy += tilfeldig(-1, 1) * 160 * dt;
+    const f = Math.hypot(m.vx, m.vy), maks = m.varm ? 200 : 130;
+    if (f > maks) { m.vx *= maks / f; m.vy *= maks / f; }
+    if (m.varm) { m.vy -= 60 * dt; m.varm -= dt; if (m.varm <= 0) m.varm = 0; }
+    m.x += m.vx * dt; m.y += m.vy * dt; m.a += m.va * dt;
+    // lyset er i veien
+    if (iLyset(m.x, m.y)) { m.y = lys.y0 - 7; m.vy = -Math.abs(m.vy); }
+    // kanter
+    if (glass) {
+      let traff = false;
+      if (m.x < boks.x0 + 6) { m.x = boks.x0 + 6; m.vx = Math.abs(m.vx); traff = true; }
+      if (m.x > boks.x1 - 6) { m.x = boks.x1 - 6; m.vx = -Math.abs(m.vx); traff = true; }
+      if (m.y < boks.y0 + 6) { m.y = boks.y0 + 6; m.vy = Math.abs(m.vy); traff = true; }
+      if (m.y > boks.y1 - 6) { m.y = boks.y1 - 6; m.vy = -Math.abs(m.vy); }
+      // dugg: vanndamp kondenserer på det kalde glasset
+      if (traff && m.type === 'H2O' && Math.random() < 0.5) { m.fast = true; m.vx = m.vy = 0; }
+    } else {
+      if (m.x < s.x0 || m.x > s.x1 || m.y < s.y0 || m.y > s.y1) {
+        // molekylet forsvinner ut i rommet, og frisk luft kommer inn et annet sted
+        const kant = Math.floor(Math.random() * 3);
+        const ny = nytt(friLuft(), kant === 0 ? s.x0 + 2 : kant === 1 ? s.x1 - 2 : tilfeldig(s.x0, s.x1), kant === 2 ? s.y1 - 4 : tilfeldig(s.y0, s.y1));
+        if (iLyset(ny.x, ny.y)) ny.y = lys.y0 - 10;
+        molekyler[i] = ny; continue;
+      }
+      if (m.y > s.y1 - 6) { m.y = s.y1 - 6; m.vy = -Math.abs(m.vy); }
+    }
+    // reaksjon i flammen
+    if (tent && !slukket && m.type === 'O2' && ventetid <= 0 && Math.hypot(m.x - fl.x, m.y - fl.y) < fl.r) {
+      molekyler.splice(i, 1); oppsamlet++; ventetid = 0.7;
+      if (oppsamlet >= 3) { // 3 O₂ + stearin → 2 CO₂ + 2 H₂O
+        oppsamlet -= 3; reaksjoner++; blink = 0.4;
+        for (const t of ['CO2', 'CO2', 'H2O', 'H2O']) {
+          const n = nytt(t, fl.x + tilfeldig(-14, 14), fl.y - fl.r * .8, 60); n.vy = -tilfeldig(120, 190); n.varm = 1.6; molekyler.push(n);
+        }
+      }
+    }
+  }
+  // slukker flammen?
+  if (glass && tent && !slukket && andelO2() < GRENSE) { slukket = true; oppdaterKnapper(); }
+  if (slukket && Math.random() < 0.5) royk.push({ x: cx + tilfeldig(-3, 3), y: lys.veke, liv: 3 });
+  for (const r of royk) { r.y -= 40 * dt; r.x += Math.sin(tid * 3 + r.y * .05) * 15 * dt; r.liv -= dt; }
+  royk = royk.filter((r) => r.liv > 0);
+  if (slukket && tid - (window.slukkTid ??= tid) > 6) royk = [];
+  if (glass && glassY < 1) glassY = Math.min(1, glassY + dt * 1.4);
+  blink = Math.max(0, blink - dt);
+}
+function telling() {
+  const n = { O2: 0, N2: 0, CO2: 0, H2O: 0 }; let gass = 0;
+  for (const m of molekyler) if (iGlass(m) || m.fast) { n[m.type]++; if (!m.fast) gass++; }
+  return { n, gass };
+}
+function andelO2() { const { n, gass } = telling(); return gass ? n.O2 / gass : 0; }
+
+// ---------- tegning ----------
+function atom(x, y, r, farge, kant) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = farge; ctx.fill(); if (kant) { ctx.strokeStyle = kant; ctx.lineWidth = 1; ctx.stroke(); } }
+function tegnMolekyl(m) {
+  const k = skala(), co = Math.cos(m.a), si = Math.sin(m.a);
+  const O = 4.6 * k, d = 3.9 * k;
+  if (m.fast) { // dråpe
+    ctx.beginPath(); ctx.arc(m.x, m.y, 6 * k, 0, 7); ctx.fillStyle = 'rgba(60,130,220,.8)'; ctx.fill(); return;
+  }
+  if (m.type === 'O2' || m.type === 'N2') {
+    const f = m.type === 'O2' ? '#e8546f' : '#9db4d6';
+    atom(m.x - co * d, m.y - si * d, O, f); atom(m.x + co * d, m.y + si * d, O, f);
+  } else if (m.type === 'CO2') {
+    atom(m.x - co * 8 * k, m.y - si * 8 * k, O, '#e8546f'); atom(m.x + co * 8 * k, m.y + si * 8 * k, O, '#e8546f'); atom(m.x, m.y, 4.9 * k, '#333');
+  } else {
+    const v1 = m.a + 0.91, v2 = m.a + Math.PI - 0.91;
+    atom(m.x, m.y, O, '#e8546f');
+    atom(m.x + Math.cos(v1) * 6 * k, m.y + Math.sin(v1) * 6 * k, 3.2 * k, '#fff', '#888');
+    atom(m.x + Math.cos(v2) * 6 * k, m.y + Math.sin(v2) * 6 * k, 3.2 * k, '#fff', '#888');
+  }
+}
+function tegnFlamme() {
+  const fl = flamme(), k = skala();
+  let st = 1;
+  if (glass) st = Math.max(0.3, Math.min(1, (andelO2() - GRENSE) / (O2_LUFT - GRENSE) * 0.8 + 0.3));
+  const fl1 = 1 + Math.sin(tid * 17) * 0.05 + Math.sin(tid * 7.3) * 0.05;
+  const h = 70 * k * st * fl1, b = 20 * k * Math.sqrt(st), x = fl.x, y = lys.veke + 4;
+  const glod = ctx.createRadialGradient(x, y - h * .45, 0, x, y - h * .45, h * 1.6);
+  glod.addColorStop(0, 'rgba(255,200,80,.35)'); glod.addColorStop(1, 'rgba(255,200,80,0)');
+  ctx.fillStyle = glod; ctx.beginPath(); ctx.arc(x, y - h * .45, h * 1.6, 0, 7); ctx.fill();
+  const form = (hh, bb, farge) => { ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.bezierCurveTo(x + bb * 1.2, y - hh * .45, x + bb, y, x, y); ctx.bezierCurveTo(x - bb, y, x - bb * 1.2, y - hh * .45, x, y - hh); ctx.fillStyle = farge; ctx.fill(); };
+  form(h, b, '#ffa31a'); form(h * .7, b * .65, '#ffd84d'); form(h * .3, b * .45, '#5a8dee');
+}
+function tegn() {
+  ctx.clearRect(0, 0, W, H);
+  const k = skala();
+  // bord
+  ctx.fillStyle = '#c9a77a'; ctx.fillRect(0, bord, W * 0.69, H - bord);
+  // molekyler
+  for (const m of molekyler) tegnMolekyl(m);
+  // lys
+  ctx.fillStyle = '#fff6dc'; ctx.strokeStyle = '#c9a94a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(lys.x0, lys.y0, lys.x1 - lys.x0, lys.y1 - lys.y0, 6); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, lys.y0); ctx.lineTo(cx, lys.veke + 2); ctx.stroke();
+  if (tent && !slukket) tegnFlamme();
+  for (const r of royk) { ctx.fillStyle = `rgba(120,120,120,${r.liv / 6})`; ctx.beginPath(); ctx.arc(r.x, r.y, (6 - r.liv) * 3 * k, 0, 7); ctx.fill(); }
+  // glass
+  if (glass) {
+    const dy = (1 - (1 - (1 - glassY) ** 3)) * -H * 0.25;
+    ctx.save(); ctx.translate(0, dy);
+    ctx.fillStyle = 'rgba(170,205,240,.12)'; ctx.strokeStyle = 'rgba(90,140,200,.9)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(gl.x0, gl.y1); ctx.lineTo(gl.x0, gl.y0 + 20); ctx.quadraticCurveTo(gl.x0, gl.y0, gl.x0 + 20, gl.y0);
+    ctx.lineTo(gl.x1 - 20, gl.y0); ctx.quadraticCurveTo(gl.x1, gl.y0, gl.x1, gl.y0 + 20); ctx.lineTo(gl.x1, gl.y1); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// ---------- panel ----------
+function oppdaterPanel() {
+  const { n, gass } = telling();
+  for (const t in n) document.getElementById('n-' + t).textContent = n[t];
+  const p = gass ? n.O2 / gass : 0;
+  document.getElementById('prosent').textContent = (p * 100).toFixed(1).replace('.', ',') + ' %';
+  const skalaMaks = 0.25;
+  document.getElementById('fyll').style.width = Math.min(100, p / skalaMaks * 100) + '%';
+  document.getElementById('grense').style.left = (GRENSE / skalaMaks * 100) + '%';
+  document.getElementById('grensetekst').style.left = (GRENSE / skalaMaks * 100) + '%';
+  document.getElementById('likning').classList.toggle('blink', blink > 0);
+  document.getElementById('omrade').textContent = glass ? 'I glasset:' : 'Rundt lyset:';
+  let st, under = '';
+  if (!tent) { st = 'Lufta rundt stearinlyset'; under = 'Lufta er en blanding av gasser: mest nitrogen (N₂) og ca. 21 % oksygen (O₂).'; }
+  else if (!glass) { st = 'Lyset brenner'; under = 'Flammen bruker oksygen. Karbondioksid og vann forsvinner ut i rommet, og ny luft kommer inn.'; }
+  else if (!slukket) { st = 'Glasset er på. Hva tror du skjer?'; under = 'Nå kommer det ikke ny luft inn. Følg med på oksygenet og på glassveggen.'; }
+  else { st = 'Flammen slukket!'; under = 'Det er fortsatt litt oksygen igjen, men for lite til at flammen kan brenne. Ser du duggen på glasset? Det er vann!'; }
+  document.getElementById('status').innerHTML = `${st}<span class="under">${under}</span>`;
+}
+function oppdaterKnapper() {
+  document.getElementById('b-tenn').disabled = tent;
+  document.getElementById('b-glass').disabled = !tent || glass;
+}
+document.getElementById('b-tenn').onclick = () => { tent = true; oppdaterKnapper(); };
+document.getElementById('b-glass').onclick = () => {
+  glass = true; glassY = 0; window.slukkTid = undefined;
+  // bare lufta i glasset er med videre. Den er vanlig romluft: 21 % oksygen.
+  molekyler = molekyler.filter((m) => iGlass(m));
+  const luft = molekyler.filter((m) => m.type === 'O2' || m.type === 'N2').sort(() => Math.random() - .5);
+  const nO2 = Math.round(O2_LUFT * molekyler.length);
+  luft.forEach((m, i) => { m.type = i < nO2 ? 'O2' : 'N2'; });
+  oppdaterKnapper();
+};
+document.getElementById('b-ny').onclick = () => { window.slukkTid = undefined; startPaNytt(); };
+addEventListener('resize', startPaNytt);
+
+let forrige = performance.now(), panelTid = 0;
+function loop(na) {
+  const dt = Math.min(0.05, (na - forrige) / 1000); forrige = na;
+  oppdater(dt); tegn();
+  panelTid -= dt; if (panelTid <= 0) { oppdaterPanel(); panelTid = 0.15; }
+  requestAnimationFrame(loop);
+}
+startPaNytt(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repetisjon – statistikk og sannsynlighet</title>
+<style>
+  :root {
+    --tekst: #1d2330; --dempet: #5b6375; --linje: #dcdfe6; --flate: #f5f6f9;
+    --eks: #2f6fd6; --tenk: #c2571a; --gjor: #1f8a5b; --pause: #7a52c7; --svar: #8a1f4a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { font-size: clamp(13px, min(2.05vw, 3.6vh), 44px); overflow: hidden; }
+
+  .lysbilde { display: none; position: absolute; inset: 0; padding: 2.2vh 3.2vw 7vh; grid-template-rows: auto 1fr; gap: 1.6vh; }
+  .lysbilde.aktiv { display: grid; }
+  .topp { display: flex; align-items: center; gap: .7em; flex-wrap: wrap; }
+  .merke { font-size: .72em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--k, var(--eks)); padding: .25em .7em; border-radius: .4em; }
+  .okt { font-size: .72em; color: var(--dempet); font-weight: 600; }
+  h1 { margin: 0; font-size: 1.55em; line-height: 1.15; flex: 1 1 100%; }
+  h2 { margin: 0 0 .3em; font-size: 1.1em; }
+  p { margin: .25em 0; line-height: 1.35; }
+  ul, ol { margin: .2em 0; padding-left: 1.3em; line-height: 1.4; }
+  li + li { margin-top: .15em; }
+  .innhold { min-height: 0; display: grid; gap: 1.2vh 3vw; align-content: start; }
+  .to { grid-template-columns: 1fr 1fr; }
+  .to-en { grid-template-columns: 1.15fr 1fr; }
+  .boks { background: var(--flate); border-radius: .6em; padding: .6em .9em; }
+  .data { font-size: 1.15em; font-weight: 700; letter-spacing: .02em; }
+  .liten { font-size: .8em; color: var(--dempet); }
+  .stor { font-size: 1.3em; }
+
+  [data-type="eksempel"] { --k: var(--eks); }
+  [data-type="tenk"] { --k: var(--tenk); }
+  [data-type="gjor"] { --k: var(--gjor); }
+  [data-type="pause"], [data-type="okt"], [data-type="start"], [data-type="slutt"] { --k: var(--pause); }
+
+  /* Steg: skjult til de vises */
+  .steg:not(.vist) { visibility: hidden; }
+  .steg.fremhev:not(.vist) { visibility: visible; }
+  .steg.fremhev.vist { background: #ffe08a; outline: .12em solid #d9a400; }
+  .svar { color: var(--svar); font-weight: 700; }
+  .steg.vist { animation: inn .35s ease-out; }
+  @keyframes inn { from { opacity: 0; transform: translateY(.3em); } }
+
+  /* Brøk */
+  .b { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .9em; line-height: 1.05; margin: 0 .1em; }
+  .b > i { font-style: normal; padding: 0 .15em; }
+  .b > i:first-child { border-bottom: .08em solid currentColor; }
+
+  table { border-collapse: collapse; }
+  th, td { padding: .2em .6em; border-bottom: 2px solid var(--linje); text-align: center; }
+  th { background: var(--flate); }
+  table.terning td, table.terning th { width: 2.1em; padding: .12em 0; border: 2px solid var(--linje); }
+
+  /* Tenk og snakk */
+  .tss { display: flex; gap: .5em; flex-wrap: wrap; font-size: .8em; }
+  .tss span { border: 2px solid var(--tenk); color: var(--tenk); border-radius: 2em; padding: .15em .8em; font-weight: 700; }
+
+  /* Store forsider */
+  .midt { place-content: center; text-align: center; }
+  .midt h1 { font-size: 2.4em; }
+  .tidslinje { display: grid; grid-template-columns: repeat(6, auto); gap: .4em; justify-content: center; margin-top: 1em; font-size: .85em; }
+  .tidslinje div { padding: .5em .8em; border-radius: .5em; background: var(--flate); border-top: .3em solid var(--k); }
+  .tidslinje b { display: block; }
+
+  /* Timer */
+  .klokke { margin-left: auto; font: inherit; font-weight: 800; font-variant-numeric: tabular-nums; font-size: .95em; padding: .2em .7em; border-radius: .5em; border: 2px solid var(--k); color: var(--k); background: #fff; cursor: pointer; }
+  .klokke.gaar { background: var(--k); color: #fff; }
+  .klokke.null { animation: blink 1s steps(2) 3; background: #c62f3f; border-color: #c62f3f; color: #fff; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .storklokke { font-size: 4.5em; padding: .1em .6em; margin: .2em auto 0; }
+
+  /* Bunnlinje */
+  .bunn { position: absolute; left: 0; right: 0; bottom: 0; height: 5.5vh; display: flex; align-items: center; gap: .6em; padding: 0 3.2vw; font-size: .62em; color: var(--dempet); border-top: 1px solid var(--linje); background: #fff; z-index: 5; }
+  .bunn button { font: inherit; padding: .2em .8em; border-radius: .4em; border: 1px solid var(--linje); background: #fff; cursor: pointer; }
+  .bunn button.primar { background: var(--tekst); color: #fff; border-color: var(--tekst); }
+  .prikker { display: flex; gap: .25em; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .prikker i { width: .7em; height: .7em; border-radius: 50%; background: var(--linje); cursor: pointer; }
+  .prikker i.her { background: var(--tekst); transform: scale(1.3); }
+  .prikker i[data-t="eksempel"] { background: color-mix(in srgb, var(--eks) 45%, #fff); }
+  .prikker i[data-t="tenk"] { background: color-mix(in srgb, var(--tenk) 45%, #fff); }
+  .prikker i[data-t="gjor"] { background: color-mix(in srgb, var(--gjor) 45%, #fff); }
+  .prikker i.her[data-t] { background: var(--tekst); }
+
+  svg.figur { display: block; width: 100%; height: 19vh; }
+  svg.figur text { font-family: inherit; }
+</style>
+</head>
+<body>
+
+<!-- ========================= START ========================= -->
+<section class="lysbilde midt" data-type="start">
+  <div class="innhold" style="justify-items:center">
+    <div class="topp" style="justify-content:center"><span class="merke">Repetisjon før halvdagsprøven</span></div>
+    <h1>Statistikk og sannsynlighet</h1>
+    <p class="stor">Tre økter · 90 minutter · én pause</p>
+    <div class="tidslinje">
+      <div style="--k:var(--eks)"><b>Økt 1</b>Statistikk</div>
+      <div style="--k:var(--pause)"><b>Pause</b>5 min</div>
+      <div style="--k:var(--tenk)"><b>Økt 2</b>Sannsynlighet</div>
+      <div style="--k:var(--tenk)"><b>Økt 3</b>Sammensatte forsøk</div>
+      <div style="--k:var(--gjor)"><b>Exit</b>3 spørsmål</div>
+    </div>
+    <div class="tidslinje" style="grid-template-columns:repeat(3,auto)">
+      <div style="--k:var(--eks)"><b>Eksempel</b>Vi går gjennom sammen</div>
+      <div style="--k:var(--tenk)"><b>Tenk og snakk</b>Tenk alene, så snakk med sidemannen</div>
+      <div style="--k:var(--gjor)"><b>Gjør selv</b>Regn i boka, og sjekk svaret etterpå</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= ØKT 1: STATISTIKK ========================= -->
+<section class="lysbilde midt" data-type="okt" data-okt="Økt 1">
+  <div class="innhold" style="justify-items:center">
+    <span class="merke">Økt 1</span>
+    <h1>Statistikk</h1>
+    <p class="stor">Frekvens · diagrammer · gjennomsnitt og median · boksdiagram</p>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="tenk" data-okt="Økt 1 · Statistikk" data-tid="3">
+  <div class="topp"><span class="merke">Tenk og snakk</span><span class="okt"></span><h1>Hvilket diagram ville dere brukt?</h1></div>
+  <div class="innhold">
+    <div class="tss"><span>1 · Tenk alene</span><span>2 · Snakk med sidemannen</span><span>3 · Del i klassen</span></div>
+    <ol class="stor">
+      <li>Temperaturen hver måned gjennom ett år <span class="steg svar">→ linjediagram (utvikling over tid)</span></li>
+      <li>Andelen i klassen som har hund, katt eller ingen dyr <span class="steg svar">→ sektordiagram (deler av en helhet)</span></li>
+      <li>Antall solgte billetter til fem ulike filmer <span class="steg svar">→ søylediagram (sammenligne antall)</span></li>
+    </ol>
+    <p class="steg boks">Søyle = <b>sammenligne</b> · Sektor = <b>andeler</b> av en helhet · Linje = <b>utvikling</b> over tid</p>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 1 · Statistikk">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>Frekvens og relativ frekvens</h1></div>
+  <div class="innhold to-en">
+    <div>
+      <p>20 elever svarte på hvor mange søsken de har.</p>
+      <table style="margin-top:.4em;font-size:1.1em">
+        <tr><th>Søsken</th><th>Frekvens</th><th>Relativ frekvens</th></tr>
+        <tr><td>0</td><td>3</td><td><span class="steg" data-steg="1"><span class="b"><i>3</i><i>20</i></span> = 15 %</span></td></tr>
+        <tr><td>1</td><td>8</td><td><span class="steg" data-steg="2">40 %</span></td></tr>
+        <tr><td>2</td><td>5</td><td><span class="steg" data-steg="2">25 %</span></td></tr>
+        <tr><td>3</td><td>3</td><td><span class="steg" data-steg="2">15 %</span></td></tr>
+        <tr><td>4</td><td>1</td><td><span class="steg" data-steg="2">5 %</span></td></tr>
+        <tr><th>Sum</th><th>20</th><th><span class="steg" data-steg="3">100 %</span></th></tr>
+      </table>
+    </div>
+    <div style="display:grid;gap:.8em;align-content:start">
+      <div class="boks"><b>Frekvens</b> = hvor mange ganger en verdi forekommer</div>
+      <div class="boks"><b>Relativ frekvens</b> = <span class="b"><i>frekvens</i><i>antall observasjoner</i></span></div>
+      <p class="steg boks" data-steg="3">Alle de relative frekvensene til sammen blir alltid <b>1 = 100 %</b>. Da kan du sjekke svaret!</p>
+      <p class="steg" data-steg="4"><b>Spør klassen:</b> Hvor mange prosent har minst 2 søsken? <span class="svar">25 + 15 + 5 = 45 %</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 1 · Statistikk">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>Gjennomsnitt, median og variasjonsbredde</h1></div>
+  <div class="innhold to">
+    <div>
+      <p>Antall mål i 9 hockeykamper:</p>
+      <p class="data boks">3, 1, 4, 2, 2, 6, 1, 3, 5</p>
+      <p class="steg" data-steg="1"><b>Sorter først:</b> <span class="data">1, 1, 2, 2, <u>3</u>, 3, 4, 5, 6</span></p>
+      <p class="steg" data-steg="2"><b>Gjennomsnitt</b> = <span class="b"><i>27</i><i>9</i></span> = <span class="svar">3 mål</span></p>
+      <p class="steg" data-steg="3"><b>Median</b> = tall nr. 5 av 9 = <span class="svar">3 mål</span></p>
+      <p class="steg" data-steg="4"><b>Variasjonsbredde</b> = 6 − 1 = <span class="svar">5 mål</span></p>
+    </div>
+    <div>
+      <div class="boks steg" data-steg="5">
+        <h2>Partall antall verdier?</h2>
+        <p>En kamp til med <b>7</b> mål:</p>
+        <p class="data">1, 1, 2, 2, <u>3, 3</u>, 4, 5, 6, 7</p>
+        <p>Median = <span class="b"><i>3 + 3</i><i>2</i></span> = <span class="svar">3</span> &nbsp; (gjennomsnittet av de to midterste)</p>
+        <p>Gjennomsnitt = <span class="b"><i>34</i><i>10</i></span> = <span class="svar">3,4</span></p>
+      </div>
+      <p class="steg liten" data-steg="6">Typetall = den verdien som forekommer flest ganger (her: 1, 2 og 3 to ganger hver)</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="tenk" data-okt="Økt 1 · Statistikk" data-tid="4">
+  <div class="topp"><span class="merke">Tenk og snakk</span><span class="okt"></span><h1>Hvor mye lommepenger får en «vanlig» elev?</h1></div>
+  <div class="innhold to-en">
+    <div>
+      <div class="tss"><span>1 · Tenk alene</span><span>2 · Snakk med sidemannen</span><span>3 · Del i klassen</span></div>
+      <p style="margin-top:.6em">Lommepenger i måneden for sju ungdommer (kr):</p>
+      <p class="data boks">200, 250, 250, 300, 300, 350, 2000</p>
+      <p style="margin-top:.6em"><b>Hvilket tall beskriver en «vanlig» ungdom best, gjennomsnittet eller medianen? Hvorfor?</b></p>
+    </div>
+    <div>
+      <p class="steg" data-steg="1">Gjennomsnitt = <span class="b"><i>3650</i><i>7</i></span> ≈ <span class="svar">521 kr</span></p>
+      <p class="steg" data-steg="1">Median = <span class="svar">300 kr</span></p>
+      <p class="steg boks" data-steg="2">Seks av sju får <b>mindre</b> enn gjennomsnittet! Én ekstremverdi (2000 kr) drar gjennomsnittet opp.</p>
+      <p class="steg boks" data-steg="3" style="border-left:.3em solid var(--tenk)"><b>Medianen er bedre</b> når noen få verdier er mye større eller mindre enn resten.</p>
+      <p class="steg liten" data-steg="4">Vis gjerne illustrasjonen «Median mot gjennomsnitt» nå.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 1 · Statistikk">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>Kvartiler og boksdiagram</h1></div>
+  <div class="innhold">
+    <p>Minutter brukt på lekser i går, 11 elever (sortert):</p>
+    <p class="data boks"><span class="steg fremhev" data-steg="2">10, 15, 20, 20, 25</span>, <span class="steg fremhev" data-steg="1">30</span>, <span class="steg fremhev" data-steg="2">35, 40, 45, 60, 90</span></p>
+    <div style="display:grid;grid-template-columns:repeat(3,auto);gap:.4em 2em;justify-content:start">
+      <p class="steg" data-steg="1"><b>Median</b> = <span class="svar">30</span></p>
+      <p class="steg" data-steg="2"><b>Nedre kvartil</b> = median i nedre halvdel = <span class="svar">20</span></p>
+      <p class="steg" data-steg="2"><b>Øvre kvartil</b> = median i øvre halvdel = <span class="svar">45</span></p>
+    </div>
+    <svg class="figur steg" data-steg="3" viewBox="0 0 900 150" role="img" aria-label="Boksdiagram: minste 10, nedre kvartil 20, median 30, øvre kvartil 45, største 90">
+      <g stroke="#1d2330" stroke-width="4" fill="none">
+        <line x1="130" y1="50" x2="210" y2="50"/><line x1="410" y1="50" x2="770" y2="50"/>
+        <line x1="130" y1="30" x2="130" y2="70"/><line x1="770" y1="30" x2="770" y2="70"/>
+        <rect x="210" y="15" width="200" height="70" fill="#2f6fd633"/>
+      </g>
+      <line x1="290" y1="15" x2="290" y2="85" stroke="#c62f3f" stroke-width="6"/>
+      <g fill="#1d2330" font-size="22" text-anchor="middle">
+        <line x1="50" y1="110" x2="850" y2="110" stroke="#1d2330" stroke-width="2"/>
+        <text x="50" y="140">0</text><text x="130" y="140">10</text><text x="210" y="140">20</text><text x="290" y="140">30</text><text x="370" y="140">40</text>
+        <text x="450" y="140">50</text><text x="530" y="140">60</text><text x="610" y="140">70</text><text x="690" y="140">80</text><text x="770" y="140">90</text><text x="850" y="140">100</text>
+      </g>
+    </svg>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1em">
+      <p class="steg boks" data-steg="4"><b>Variasjonsbredde</b> = 90 − 10 = <span class="svar">80 min</span><br><span class="liten">Bruker største og minste verdi, og påvirkes av ekstremverdier.</span></p>
+      <p class="steg boks" data-steg="4"><b>Kvartilbredde</b> = 45 − 20 = <span class="svar">25 min</span><br><span class="liten">Spredningen til de midterste 50 %. Eleven med 90 min påvirker den ikke.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="gjor" data-okt="Økt 1 · Statistikk" data-tid="10">
+  <div class="topp"><span class="merke">Gjør selv</span><span class="okt"></span><h1>Statistikk</h1></div>
+  <div class="innhold to">
+    <div>
+      <h2>1 Mål i fotballkamper</h2>
+      <p class="data">3, 1, 0, 2, 5, 1, 2, 2</p>
+      <p>a) Lag en frekvenstabell med relativ frekvens i prosent.</p>
+      <p>b) Finn gjennomsnitt, median, typetall og variasjonsbredde.</p>
+      <h2 style="margin-top:.6em">3 ⭐ Utfordring</h2>
+      <p>Lag fem tall der gjennomsnittet er 10 og medianen er 6.</p>
+    </div>
+    <div>
+      <h2>2 Tid på skoleveien (minutter)</h2>
+      <svg class="figur" viewBox="0 0 900 150" role="img" aria-label="Boksdiagram: minste 5, nedre kvartil 10, median 15, øvre kvartil 25, største 40">
+        <g stroke="#1d2330" stroke-width="4" fill="none">
+          <line x1="140" y1="50" x2="230" y2="50"/><line x1="500" y1="50" x2="770" y2="50"/>
+          <line x1="140" y1="30" x2="140" y2="70"/><line x1="770" y1="30" x2="770" y2="70"/>
+          <rect x="230" y="15" width="270" height="70" fill="#1f8a5b33"/>
+        </g>
+        <line x1="320" y1="15" x2="320" y2="85" stroke="#c62f3f" stroke-width="6"/>
+        <g fill="#1d2330" font-size="22" text-anchor="middle">
+          <line x1="50" y1="110" x2="860" y2="110" stroke="#1d2330" stroke-width="2"/>
+          <text x="50" y="140">0</text><text x="140" y="140">5</text><text x="230" y="140">10</text><text x="320" y="140">15</text><text x="410" y="140">20</text>
+          <text x="500" y="140">25</text><text x="590" y="140">30</text><text x="680" y="140">35</text><text x="770" y="140">40</text><text x="860" y="140">45</text>
+        </g>
+      </svg>
+      <p>a) Hva er medianen?</p>
+      <p>b) Finn variasjonsbredden og kvartilbredden.</p>
+      <p>c) Hvor stor andel bruker mer enn 25 min?</p>
+      <p>d) Hvor stor andel bruker mellom 10 og 25 min?</p>
+      <p class="liten">Ferdig? Arbeidsark kap. 12, oppgave 2 og 5.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="gjor" data-okt="Økt 1 · Statistikk">
+  <div class="topp"><span class="merke">Fasit</span><span class="okt"></span><h1>Statistikk – sjekk svarene</h1></div>
+  <div class="innhold to">
+    <div>
+      <h2>1 Mål i fotballkamper</h2>
+      <div class="steg" data-steg="1">
+        <p>a) Sortert: 0, 1, 1, 2, 2, 2, 3, 5</p>
+        <table>
+          <tr><th>Mål</th><td>0</td><td>1</td><td>2</td><td>3</td><td>5</td></tr>
+          <tr><th>Frekvens</th><td>1</td><td>2</td><td>3</td><td>1</td><td>1</td></tr>
+          <tr><th>Rel. frekv.</th><td>12,5 %</td><td>25 %</td><td>37,5 %</td><td>12,5 %</td><td>12,5 %</td></tr>
+        </table>
+      </div>
+      <p class="steg" data-steg="2">b) Gjennomsnitt <span class="b"><i>16</i><i>8</i></span> = <span class="svar">2</span> · median <span class="b"><i>2 + 2</i><i>2</i></span> = <span class="svar">2</span> · typetall <span class="svar">2</span> · variasjonsbredde 5 − 0 = <span class="svar">5</span></p>
+      <p class="steg" data-steg="4">3) For eksempel <span class="svar">2, 4, 6, 8, 30</span> (summen må være 50, og det midterste tallet 6)</p>
+    </div>
+    <div>
+      <h2>2 Tid på skoleveien</h2>
+      <div class="steg" data-steg="3">
+        <p>a) Median = <span class="svar">15 min</span></p>
+        <p>b) Variasjonsbredde 40 − 5 = <span class="svar">35 min</span>, kvartilbredde 25 − 10 = <span class="svar">15 min</span></p>
+        <p>c) <span class="svar">25 %</span> (over øvre kvartil)</p>
+        <p>d) <span class="svar">50 %</span> (inne i boksen)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= PAUSE ========================= -->
+<section class="lysbilde midt" data-type="pause" data-tid="5">
+  <div class="innhold" style="justify-items:center">
+    <span class="merke">Pause</span>
+    <h1>5 minutter pause</h1>
+    <p class="stor">Reis deg, strekk på deg og drikk vann.</p>
+    <button class="klokke storklokke" data-storklokke>5:00</button>
+  </div>
+</section>
+
+<!-- ========================= ØKT 2: SANNSYNLIGHET ========================= -->
+<section class="lysbilde midt" data-type="okt">
+  <div class="innhold" style="justify-items:center">
+    <span class="merke">Økt 2</span>
+    <h1>Sannsynlighet</h1>
+    <p class="stor">Utfall · hendelse · uniform modell · motsatt hendelse</p>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="tenk" data-okt="Økt 2 · Sannsynlighet" data-tid="3">
+  <div class="topp"><span class="merke">Tenk og snakk</span><span class="okt"></span><h1>Sant eller usant?</h1></div>
+  <div class="innhold">
+    <div class="tss"><span>1 · Tenk alene</span><span>2 · Snakk med sidemannen</span><span>3 · Del i klassen</span></div>
+    <ol class="stor">
+      <li>«Jeg har fått kron fem ganger på rad. Nå er det større sjanse for mynt.»
+        <br><span class="steg svar">Usant. Mynten husker ikke. P(mynt) er fortsatt ½.</span></li>
+      <li>«Enten vinner jeg i Lotto, eller så vinner jeg ikke. Da er sannsynligheten 50 %.»
+        <br><span class="steg svar">Usant. To utfall betyr ikke at de er like sannsynlige (ikke uniform modell).</span></li>
+      <li>«En sannsynlighet kan være 1,2.»
+        <br><span class="steg svar">Usant. En sannsynlighet er alltid mellom 0 (umulig) og 1 (sikkert).</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 2 · Sannsynlighet">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>Ord og regler – vi kaster én terning</h1></div>
+  <div class="innhold to-en">
+    <div style="display:grid;gap:.35em;align-content:start;font-size:.92em">
+      <p class="boks"><b>Utfall:</b> ett mulig resultat. <b>Utfallsrommet</b> = {1, 2, 3, 4, 5, 6}</p>
+      <p class="boks"><b>Hendelse:</b> de utfallene vi er interessert i, f.eks. «partall» = {2, 4, 6}</p>
+      <p class="boks"><b>Uniform modell:</b> alle utfall er like sannsynlige</p>
+      <p class="boks stor">P(A) = <span class="b"><i>antall gunstige utfall</i><i>antall mulige utfall</i></span></p>
+      <p class="boks"><b>Motsatt hendelse:</b> P(ikke A) = 1 − P(A)</p>
+    </div>
+    <div class="stor">
+      <p class="steg">P(partall) = <span class="b"><i>3</i><i>6</i></span> = <span class="svar"><span class="b"><i>1</i><i>2</i></span></span></p>
+      <p class="steg">P(minst 5) = <span class="b"><i>2</i><i>6</i></span> = <span class="svar"><span class="b"><i>1</i><i>3</i></span></span></p>
+      <p class="steg">P(ikke 6) = 1 − <span class="b"><i>1</i><i>6</i></span> = <span class="svar"><span class="b"><i>5</i><i>6</i></span></span></p>
+      <p class="steg liten">Svaret kan skrives som brøk, desimaltall eller prosent: <span class="b"><i>1</i><i>2</i></span> = 0,5 = 50 %</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 2 · Sannsynlighet">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>Kuler i en pose</h1></div>
+  <div class="innhold to">
+    <div>
+      <p class="stor">I en pose er det</p>
+      <p class="stor"><b style="color:#d1345b">2 røde</b>, <b style="color:#2f6fd6">5 blå</b> og <b style="color:#b08800">3 gule</b> kuler.</p>
+      <p>Du trekker én kule uten å se.</p>
+      <p class="steg" data-steg="4" style="margin-top:.8em"><b>Er «rød, blå, gul» en uniform modell?</b><br><span class="svar">Nei. Fargene er ikke like sannsynlige. Men hver av de 10 kulene er like sannsynlig.</span></p>
+    </div>
+    <div class="stor">
+      <p class="steg" data-steg="1">Mulige utfall: <span class="svar">10 kuler</span></p>
+      <p class="steg" data-steg="2">P(blå) = <span class="b"><i>5</i><i>10</i></span> = <span class="svar"><span class="b"><i>1</i><i>2</i></span> = 50 %</span></p>
+      <p class="steg" data-steg="3">P(ikke rød) = 1 − <span class="b"><i>2</i><i>10</i></span> = <span class="svar"><span class="b"><i>8</i><i>10</i></span> = 80 %</span></p>
+      <p class="steg liten" data-steg="5">Vis gjerne illustrasjonen «Kuler i en pose»: trekk 10, så 1000 ganger.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="gjor" data-okt="Økt 2 · Sannsynlighet" data-tid="10">
+  <div class="topp"><span class="merke">Gjør selv</span><span class="okt"></span><h1>Sannsynlighet</h1></div>
+  <div class="innhold to">
+    <div>
+      <h2>1 Lykkehjul</h2>
+      <p>Et lykkehjul har 8 like store felt med tallene 1–8. Finn</p>
+      <p>a) P(3) &emsp; b) P(partall)</p>
+      <p>c) P(større enn 5) &emsp; d) P(ikke 8)</p>
+      <h2 style="margin-top:.6em">3 ⭐ Utfordring</h2>
+      <p>En pose har 20 kuler. P(rød) = 0,35.</p>
+      <p>Hvor mange kuler er røde? Hvor mange er ikke røde?</p>
+    </div>
+    <div>
+      <h2>2 Bokstavlapper</h2>
+      <p>Hver bokstav i ordet <b style="letter-spacing:.12em">MATEMATIKK</b> står på hver sin lapp. Du trekker én lapp.</p>
+      <p>a) Hvor mange mulige utfall er det?</p>
+      <p>b) P(M) &emsp; c) P(vokal)</p>
+      <p>d) P(ikke K)</p>
+      <p>e) Er det like sannsynlig å trekke alle bokstavene? Forklar.</p>
+      <p class="liten">Ferdig? Arbeidsark kap. 13, oppgave 1 og 2.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="gjor" data-okt="Økt 2 · Sannsynlighet">
+  <div class="topp"><span class="merke">Fasit</span><span class="okt"></span><h1>Sannsynlighet – sjekk svarene</h1></div>
+  <div class="innhold to stor">
+    <div>
+      <h2>1 Lykkehjul</h2>
+      <div class="steg">
+        <p>a) <span class="svar"><span class="b"><i>1</i><i>8</i></span></span> &emsp; b) <span class="b"><i>4</i><i>8</i></span> = <span class="svar"><span class="b"><i>1</i><i>2</i></span></span></p>
+        <p>c) {6, 7, 8}: <span class="svar"><span class="b"><i>3</i><i>8</i></span></span> &emsp; d) 1 − <span class="b"><i>1</i><i>8</i></span> = <span class="svar"><span class="b"><i>7</i><i>8</i></span></span></p>
+      </div>
+      <h2 style="margin-top:.5em">3 ⭐</h2>
+      <p class="steg" data-steg="3">0,35 · 20 = <span class="svar">7 røde</span>, og 20 − 7 = <span class="svar">13 ikke røde</span></p>
+    </div>
+    <div>
+      <h2>2 MATEMATIKK</h2>
+      <div class="steg" data-steg="2">
+        <p>a) <span class="svar">10 lapper</span> &emsp; b) <span class="b"><i>2</i><i>10</i></span> = <span class="svar"><span class="b"><i>1</i><i>5</i></span></span></p>
+        <p>c) A, E, A, I: <span class="b"><i>4</i><i>10</i></span> = <span class="svar"><span class="b"><i>2</i><i>5</i></span></span> &emsp; d) <span class="b"><i>8</i><i>10</i></span> = <span class="svar"><span class="b"><i>4</i><i>5</i></span></span></p>
+        <p>e) <span class="svar">Nei.</span> M, A, T og K står to ganger, men E og I bare én gang.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= ØKT 3: SAMMENSATTE FORSØK ========================= -->
+<section class="lysbilde midt" data-type="okt">
+  <div class="innhold" style="justify-items:center">
+    <span class="merke">Økt 3</span>
+    <h1>Sammensatte forsøk</h1>
+    <p class="stor">Tabell · valgtre · multiplikasjon · rettferdige spill</p>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="tenk" data-okt="Økt 3 · Sammensatte forsøk" data-tid="3">
+  <div class="topp"><span class="merke">Tenk og snakk</span><span class="okt"></span><h1>Er spillet rettferdig?</h1></div>
+  <div class="innhold to">
+    <div>
+      <div class="tss"><span>1 · Tenk alene</span><span>2 · Snakk med sidemannen</span><span>3 · Del i klassen</span></div>
+      <p class="stor" style="margin-top:.6em">Vi kaster <b>to mynter</b>.</p>
+      <p class="stor">Du vinner hvis myntene er <b>like</b>.<br>Jeg vinner hvis de er <b>ulike</b>.</p>
+      <p class="steg" data-steg="1" style="margin-top:.6em">Mange tenker: «tre utfall: to kron, to mynt, én av hver». Da ville du vunnet <span class="b"><i>2</i><i>3</i></span>. Stemmer det?</p>
+    </div>
+    <div class="stor">
+      <p class="steg" data-steg="2">Utfall: <b>KK, KM, MK, MM</b></p>
+      <p class="steg" data-steg="3">Like: KK, MM → <span class="b"><i>2</i><i>4</i></span> = <span class="b"><i>1</i><i>2</i></span></p>
+      <p class="steg" data-steg="3">Ulike: KM, MK → <span class="b"><i>2</i><i>4</i></span> = <span class="b"><i>1</i><i>2</i></span></p>
+      <p class="steg boks svar" data-steg="4">Rettferdig! «Én av hver» kan skje på to måter.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 3 · Sammensatte forsøk">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>To terninger – summen</h1></div>
+  <div class="innhold to-en">
+    <div><table class="terning stor" data-terningtabell></table></div>
+    <div class="stor">
+      <p>Hvor mange mulige utfall? <span class="steg svar" data-steg="1">6 · 6 = 36</span></p>
+      <p class="steg" data-steg="2">P(sum 7) = <span class="b"><i>6</i><i>36</i></span> = <span class="svar"><span class="b"><i>1</i><i>6</i></span></span></p>
+      <p class="steg" data-steg="3">P(sum minst 10) = <span class="b"><i>3 + 2 + 1</i><i>36</i></span> = <span class="svar"><span class="b"><i>1</i><i>6</i></span></span></p>
+      <p class="steg" data-steg="4">P(sum 2) = <span class="svar"><span class="b"><i>1</i><i>36</i></span></span> &nbsp; Bare 1 + 1!</p>
+      <p class="steg liten" data-steg="5">Vis gjerne illustrasjonen «To terninger»: kast 10, 100 og 10 000 ganger.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="eksempel" data-okt="Økt 3 · Sammensatte forsøk">
+  <div class="topp"><span class="merke">Eksempel</span><span class="okt"></span><h1>Valgtre og multiplikasjon</h1></div>
+  <div class="innhold to">
+    <div>
+      <p>Vi kaster en mynt <b>tre</b> ganger.</p>
+      <svg class="figur steg" data-steg="1" viewBox="0 0 520 330" role="img" aria-label="Valgtre for tre myntkast med åtte utfall" style="height:44vh">
+        <g stroke="#1d2330" stroke-width="2.5">
+          <line x1="20" y1="165" x2="150" y2="85"/><line x1="20" y1="165" x2="150" y2="245"/>
+          <line x1="170" y1="85" x2="300" y2="45"/><line x1="170" y1="85" x2="300" y2="125"/>
+          <line x1="170" y1="245" x2="300" y2="205"/><line x1="170" y1="245" x2="300" y2="285"/>
+          <line x1="320" y1="45" x2="410" y2="25"/><line x1="320" y1="45" x2="410" y2="65"/>
+          <line x1="320" y1="125" x2="410" y2="105"/><line x1="320" y1="125" x2="410" y2="145"/>
+          <line x1="320" y1="205" x2="410" y2="185"/><line x1="320" y1="205" x2="410" y2="225"/>
+          <line x1="320" y1="285" x2="410" y2="265"/><line x1="320" y1="285" x2="410" y2="305"/>
+        </g>
+        <g font-size="24" font-weight="700" text-anchor="middle" fill="#1d2330">
+          <text x="160" y="93">K</text><text x="160" y="253">M</text>
+          <text x="310" y="53">K</text><text x="310" y="133">M</text><text x="310" y="213">K</text><text x="310" y="293">M</text>
+        </g>
+        <g font-size="22" fill="#1d2330">
+          <text x="420" y="32">KKK</text><text x="420" y="72">KKM</text><text x="420" y="112">KMK</text><text x="420" y="152">KMM</text>
+          <text x="420" y="192">MKK</text><text x="420" y="232">MKM</text><text x="420" y="272">MMK</text><text x="420" y="312">MMM</text>
+        </g>
+      </svg>
+    </div>
+    <div style="font-size:1.12em">
+      <p class="steg" data-steg="2">Antall utfall: 2 · 2 · 2 = <span class="svar">8</span></p>
+      <p class="steg" data-steg="3">P(tre kron) = <span class="b"><i>1</i><i>2</i></span> · <span class="b"><i>1</i><i>2</i></span> · <span class="b"><i>1</i><i>2</i></span> = <span class="svar"><span class="b"><i>1</i><i>8</i></span></span></p>
+      <p class="steg" data-steg="4">P(minst én mynt) = 1 − <span class="b"><i>1</i><i>8</i></span> = <span class="svar"><span class="b"><i>7</i><i>8</i></span></span></p>
+      <p class="steg boks" data-steg="5"><b>Multiplikasjon:</b> P(A og B) = P(A) · P(B)<br><span class="liten">når forsøkene ikke påvirker hverandre</span></p>
+      <p class="steg" data-steg="6">Mynt og terning:<br>P(kron og 6) = <span class="b"><i>1</i><i>2</i></span> · <span class="b"><i>1</i><i>6</i></span> = <span class="svar"><span class="b"><i>1</i><i>12</i></span></span></p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="gjor" data-okt="Økt 3 · Sammensatte forsøk" data-tid="11">
+  <div class="topp"><span class="merke">Gjør selv</span><span class="okt"></span><h1>Sammensatte forsøk</h1></div>
+  <div class="innhold to">
+    <div>
+      <h2>1 To terninger</h2>
+      <p>Bruk tabellen for summen. Finn</p>
+      <p>a) P(sum 8) &emsp; b) P(sum mindre enn 5)</p>
+      <p>c) P(minst én sekser)</p>
+      <h2 style="margin-top:.6em">2 Tre myntkast</h2>
+      <p>a) Tegn valgtreet.</p>
+      <p>b) P(nøyaktig to kron) &emsp; c) P(minst én kron)</p>
+    </div>
+    <div>
+      <h2>3 Mynt og terning</h2>
+      <p>Du kaster en mynt og en terning. Finn P(mynt og partall).</p>
+      <h2 style="margin-top:.6em">4 ⭐ Gangespillet</h2>
+      <p>Kast to terninger og gang tallene.</p>
+      <p>Du vinner hvis produktet er et <b>partall</b>, jeg vinner hvis det er et <b>oddetall</b>.</p>
+      <p>Er spillet rettferdig? Begrunn.</p>
+      <p class="liten" style="margin-top:.6em">Ferdig? Arbeidsark kap. 13, oppgave 3–6.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lysbilde" data-type="gjor" data-okt="Økt 3 · Sammensatte forsøk">
+  <div class="topp"><span class="merke">Fasit</span><span class="okt"></span><h1>Sammensatte forsøk – sjekk svarene</h1></div>
+  <div class="innhold to">
+    <div>
+      <h2>1 To terninger</h2>
+      <div class="steg">
+        <p>a) (2,6), (3,5), (4,4), (5,3), (6,2): <span class="svar"><span class="b"><i>5</i><i>36</i></span></span></p>
+        <p>b) Summene 2, 3, 4: 1 + 2 + 3 = 6 → <span class="b"><i>6</i><i>36</i></span> = <span class="svar"><span class="b"><i>1</i><i>6</i></span></span></p>
+        <p>c) 1 − P(ingen seksere) = 1 − <span class="b"><i>25</i><i>36</i></span> = <span class="svar"><span class="b"><i>11</i><i>36</i></span></span></p>
+      </div>
+      <h2 style="margin-top:.4em">2 Tre myntkast</h2>
+      <p class="steg">b) KKM, KMK, MKK: <span class="svar"><span class="b"><i>3</i><i>8</i></span></span> &emsp; c) 1 − <span class="b"><i>1</i><i>8</i></span> = <span class="svar"><span class="b"><i>7</i><i>8</i></span></span></p>
+    </div>
+    <div>
+      <h2>3 Mynt og terning</h2>
+      <p class="steg"><span class="b"><i>1</i><i>2</i></span> · <span class="b"><i>3</i><i>6</i></span> = <span class="svar"><span class="b"><i>1</i><i>4</i></span></span></p>
+      <h2 style="margin-top:.4em">4 ⭐ Gangespillet</h2>
+      <div class="steg">
+        <p>Produktet er bare oddetall når <b>begge</b> terningene viser oddetall:</p>
+        <p>P(oddetall) = <span class="b"><i>3</i><i>6</i></span> · <span class="b"><i>3</i><i>6</i></span> = <span class="b"><i>9</i><i>36</i></span> = <span class="svar"><span class="b"><i>1</i><i>4</i></span></span></p>
+        <p>P(partall) = <span class="svar"><span class="b"><i>3</i><i>4</i></span></span> → <span class="svar">ikke rettferdig</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= EXIT ========================= -->
+<section class="lysbilde" data-type="tenk" data-okt="Avslutning" data-tid="5">
+  <div class="topp"><span class="merke">Exit</span><span class="okt"></span><h1>Tre spørsmål før du går</h1></div>
+  <div class="innhold stor">
+    <p>Skriv svarene på en lapp eller i boka.</p>
+    <ol>
+      <li>Finn gjennomsnittet og medianen til tallene <b>2, 4, 4, 10</b>.
+        <br><span class="steg svar">Gjennomsnitt 20 : 4 = 5 · median (4 + 4) : 2 = 4</span></li>
+      <li>Du kaster én terning. Hva er P(ikke 6)?
+        <br><span class="steg svar">1 − 1/6 = 5/6</span></li>
+      <li>Du kaster to mynter. Hva er P(to kron)?
+        <br><span class="steg svar">1/2 · 1/2 = 1/4</span></li>
+    </ol>
+    <p class="steg boks">Hva må <b>du</b> øve mer på før halvdagsprøven? Bruk sjekklistene på arbeidsarkene for kap. 12 og 13.</p>
+  </div>
+</section>
+
+<nav class="bunn">
+  <button data-k="forrige" title="Forrige lysbilde (←)">◀</button>
+  <button class="primar" data-k="neste" title="Neste steg (mellomrom / →)">Neste steg ▶</button>
+  <span id="teller"></span>
+  <div class="prikker" id="prikker"></div>
+  <span>Mellomrom/→: neste steg · ←: tilbake · F: fullskjerm</span>
+</nav>
+
+<script>
+(() => {
+  // Lag tabellen for to terninger (summene som er 7, fremheves i steg 2)
+  document.querySelectorAll('[data-terningtabell]').forEach((t) => {
+    let h = '<tr><th>+</th>' + [1, 2, 3, 4, 5, 6].map((i) => `<th>${i}</th>`).join('') + '</tr>';
+    for (let r = 1; r <= 6; r++) {
+      h += `<tr><th>${r}</th>`;
+      for (let k = 1; k <= 6; k++) {
+        const s = r + k;
+        const kl = s === 7 ? ' class="steg fremhev" data-steg="2"' : s >= 10 ? ' class="steg fremhev" data-steg="3"' : '';
+        h += `<td${kl}>${s}</td>`;
+      }
+      h += '</tr>';
+    }
+    t.innerHTML = h;
+  });
+
+  const bilder = [...document.querySelectorAll('.lysbilde')];
+  // Økt-etikett øverst
+  bilder.forEach((b) => { const o = b.querySelector('.okt'); if (o && b.dataset.okt) o.textContent = b.dataset.okt; });
+
+  // Steggrupper per lysbilde: data-steg="n" grupperer, ellers ett steg hver i rekkefølge
+  const steg = bilder.map((b) => {
+    const el = [...b.querySelectorAll('.steg')];
+    let maks = 0;
+    const gr = new Map();
+    el.forEach((e) => {
+      const n = e.dataset.steg ? +e.dataset.steg : maks + 1;
+      maks = Math.max(maks, n);
+      if (!gr.has(n)) gr.set(n, []);
+      gr.get(n).push(e);
+    });
+    return [...gr.keys()].sort((a, b) => a - b).map((k) => gr.get(k));
+  });
+
+  // Klokke per lysbilde
+  let lyd = null;
+  function pling() {
+    try {
+      lyd ??= new AudioContext();
+      for (let i = 0; i < 3; i++) {
+        const o = lyd.createOscillator(), g = lyd.createGain(), t = lyd.currentTime + i * .35;
+        o.frequency.value = 880; g.gain.setValueAtTime(.0001, t);
+        g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+        o.connect(g).connect(lyd.destination); o.start(t); o.stop(t + .32);
+      }
+    } catch {}
+  }
+  const fmt = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  bilder.forEach((b) => {
+    if (!b.dataset.tid) return;
+    let knapp = b.querySelector('[data-storklokke]');
+    if (!knapp) { knapp = document.createElement('button'); knapp.className = 'klokke'; b.querySelector('.topp').insertBefore(knapp, b.querySelector('h1')); }
+    const total = +b.dataset.tid * 60000;
+    let igjen = total, slutt = 0, id = null;
+    const tegn = () => {
+      const ms = id ? Math.max(0, slutt - Date.now()) : igjen;
+      knapp.textContent = (knapp.dataset.storklokke === undefined ? '⏱ ' : '') + fmt(ms);
+      if (id && ms <= 0) { clearInterval(id); id = null; igjen = 0; knapp.classList.remove('gaar'); knapp.classList.add('null'); pling(); }
+    };
+    knapp.title = 'Klikk for å starte/pause. Dobbeltklikk for å starte på nytt.';
+    knapp.onclick = (e) => {
+      e.stopPropagation();
+      if (id) { clearInterval(id); id = null; igjen = Math.max(0, slutt - Date.now()); knapp.classList.remove('gaar'); }
+      else { if (igjen <= 0) igjen = total; knapp.classList.remove('null'); slutt = Date.now() + igjen; id = setInterval(tegn, 250); knapp.classList.add('gaar'); }
+      tegn();
+    };
+    knapp.ondblclick = (e) => { e.stopPropagation(); clearInterval(id); id = null; igjen = total; knapp.classList.remove('gaar', 'null'); tegn(); };
+    tegn();
+  });
+
+  // Navigasjon
+  const prikker = document.getElementById('prikker');
+  prikker.innerHTML = bilder.map((b, i) => `<i data-i="${i}" data-t="${['eksempel', 'tenk', 'gjor'].includes(b.dataset.type) ? b.dataset.type : ''}" title="${i + 1}"></i>`).join('');
+  let her = 0, vist = 0;
+  const startFra = parseInt(location.hash.slice(1), 10);
+  if (startFra >= 1 && startFra <= bilder.length) her = startFra - 1;
+
+  function vis(i, alleSteg = false) {
+    her = Math.max(0, Math.min(bilder.length - 1, i));
+    vist = alleSteg ? steg[her].length : 0;
+    bilder.forEach((b, j) => b.classList.toggle('aktiv', j === her));
+    oppdater();
+    history.replaceState(null, '', '#' + (her + 1));
+  }
+  function oppdater() {
+    steg[her].forEach((gr, k) => gr.forEach((e) => e.classList.toggle('vist', k < vist)));
+    document.getElementById('teller').textContent = `${her + 1} / ${bilder.length}`;
+    prikker.querySelectorAll('i').forEach((p, j) => p.classList.toggle('her', j === her));
+    const igjen = steg[her].length - vist;
+    document.querySelector('[data-k="neste"]').textContent = igjen > 0 ? `Vis neste (${igjen}) ▶` : 'Neste lysbilde ▶';
+  }
+  function neste() { if (vist < steg[her].length) { vist++; oppdater(); } else if (her < bilder.length - 1) vis(her + 1); }
+  function forrige() { if (vist > 0) { vist--; oppdater(); } else if (her > 0) vis(her - 1, true); }
+
+  document.querySelector('[data-k="neste"]').onclick = neste;
+  document.querySelector('[data-k="forrige"]').onclick = () => vis(her - 1);
+  prikker.onclick = (e) => { if (e.target.dataset.i) vis(+e.target.dataset.i); };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); neste(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') { e.preventDefault(); forrige(); }
+    else if (e.key === 'Home') vis(0);
+    else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+  });
+  vis(her);
+})();
+</script>
+</body>
+</html>

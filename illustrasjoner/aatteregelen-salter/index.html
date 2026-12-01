@@ -27,10 +27,10 @@
 </style>
 </head>
 <body>
-<div class="topp"><h1>Åtteregelen: metaller og salter</h1><div class="valg" id="valg"></div></div>
+<div class="topp"><h1>Åtteregelen: gi, ta eller dele</h1><div class="valg" id="valg"></div></div>
 <div class="scene"><svg viewBox="0 15 1000 455" font-family="system-ui,sans-serif" id="svg"></svg></div>
 <div class="tekst" id="tekst"></div>
-<div class="regel">Metaller gir bort ytterelektroner → <b style="color:var(--p)">positive ioner</b>. Ikke-metaller tar imot → <b style="color:var(--e)">negative ioner</b>. Pluss og minus tiltrekker hverandre → <b>salt</b>.</div>
+<div class="regel">Metall + ikke-metall: metallet <b>gir</b>, ikke-metallet <b>tar</b> → <b style="color:var(--p)">+</b> og <b style="color:var(--e)">−</b> ioner → <b>salt</b>. &nbsp; Ikke-metall + ikke-metall: de <b>deler</b> elektroner → <b>molekyl</b>.</div>
 <div class="kontroll">
   <button id="forrige">◀ Tilbake</button>
   <span class="teller" id="teller"></span>
@@ -44,6 +44,7 @@ const PAR = [
   { id: 'KCl', m: 19, n: 17, antall: 1, formel: 'KCl', gitter: true, hverdag: 'KCl (kaliumklorid) brukes i «lettsalt». Kalium har 4 skall, men bare 1 ytterelektron – akkurat som natrium.' },
   { id: 'MgO', m: 12, n: 8, antall: 1, formel: 'MgO', gitter: true, hverdag: 'Magnesium brenner med kritthvitt lys og blir til et hvitt pulver: magnesiumoksid. Lys og varme = kjennetegn på kjemisk reaksjon!' },
   { id: 'MgCl₂', m: 12, n: 17, antall: 2, formel: 'MgCl₂', gitter: false, hverdag: 'Mg²⁺ trenger to Cl⁻ for at ladningene skal bli null: (+2) + (−1) + (−1) = 0. Derfor står det 2 i MgCl₂. Det finnes i sjøvann.' },
+  { id: 'H₂O', deling: true, formel: 'H₂O (deler)' },
 ];
 const skall = (Z) => { const ut = []; let r = Z; for (const k of [2, 8, 8, 2]) { if (r <= 0) break; ut.push(Math.min(k, r)); r -= k; } return ut; };
 const R0 = 46, DR = 35, ns = 'http://www.w3.org/2000/svg';
@@ -55,6 +56,7 @@ const lag = (tag, attr, forelder = svg) => { const e = document.createElementNS(
 let par, steg, modell;
 function bygg(p) {
   par = p; steg = 0; svg.innerHTML = '';
+  if (p.deling) return byggDeling();
   const sm = skall(p.m), sn = skall(p.n), gm = sm.at(-1), vn = sn.at(-1);
   // atomer: indeks 0 = metall, 1.. = ikke-metaller
   const atomer = [{ Z: p.m, metall: true }];
@@ -133,6 +135,7 @@ function tegnGitter() {
 }
 const STEG = 6;
 function vis() {
+  if (par.deling) return visDeling();
   const { atomer, el, sm, sn, gm, vn, gl } = modell;
   const M = G[par.m], N = G[par.n], navnM = M[1][0].toUpperCase() + M[1].slice(1), navnN = N[1][0].toUpperCase() + N[1].slice(1);
   const samlet = steg >= 4, ioner = steg >= 3, overfort = steg >= 2, uthev = steg >= 1, gitter = steg >= 5 && par.gitter;
@@ -174,6 +177,99 @@ function vis() {
   document.getElementById('forrige').disabled = steg === 0;
   document.getElementById('neste').disabled = steg === STEG - 1;
 }
+// ---------- H₂O: ikke-metaller DELER elektroner ----------
+function byggDeling() {
+  const O = [500, 235], R = radius(2), rI = radius(1), rH = radius(1), d = 116, v = 37.75 * Math.PI / 180;
+  const u = [Math.cos(v), Math.sin(v)], pv = [-u[1], u[0]];
+  const a = (d * d + R * R - rH * rH) / (2 * d), h = Math.sqrt(R * R - a * a);
+  const sider = [1, -1].map((side) => {
+    const sx = (x) => side === 1 ? x : 1000 - x;
+    return {
+      side,
+      H: [sx(O[0] + d * u[0]), O[1] + d * u[1]],
+      fra: [side * 230, 40],
+      p1: [sx(O[0] + a * u[0] + h * pv[0]), O[1] + a * u[1] + h * pv[1]], // H sitt elektron ender her
+      p2: [sx(O[0] + a * u[0] - h * pv[0]), O[1] + a * u[1] - h * pv[1]], // O sitt elektron ender her
+    };
+  });
+  // O-atomet
+  const gO = lag('g', {});
+  lag('circle', { cx: O[0], cy: O[1], r: rI, fill: 'none', stroke: '#c3c8d3', 'stroke-width': 2.5 }, gO);
+  lag('circle', { cx: O[0], cy: O[1], r: R, fill: 'none', stroke: '#c3c8d3', 'stroke-width': 2.5 }, gO);
+  const el = [];
+  const pol = (r, g) => [O[0] + r * Math.cos(g * Math.PI / 180), O[1] + r * Math.sin(g * Math.PI / 180)];
+  for (const g of [0, 180]) el.push({ fra: pol(rI, g), til: pol(rI, g), ytre: false });
+  for (const g of [-70, -50, -110, -130]) el.push({ fra: pol(R, g), til: pol(R, g), ytre: true });
+  // H-atomene
+  const ellipser = [];
+  for (const sd of sider) {
+    sd.g = lag('g', { class: 'flytt' });
+    lag('circle', { cx: sd.H[0], cy: sd.H[1], r: rH, fill: 'none', stroke: '#c3c8d3', 'stroke-width': 2.5 }, sd.g);
+    lag('circle', { cx: sd.H[0], cy: sd.H[1], r: 22, fill: '#fde3e9', stroke: 'var(--p)', 'stroke-width': 2.5 }, sd.g);
+    lag('text', { x: sd.H[0], y: sd.H[1] + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: 'var(--p)' }, sd.g).textContent = '1p⁺';
+    lag('text', { x: sd.H[0] + sd.side * 75, y: sd.H[1] + 55, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800 }, sd.g).textContent = 'H';
+    sd.info = lag('text', { x: sd.H[0] + sd.side * 75, y: sd.H[1] + 88, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: 'var(--dempet)', class: 'fade' }, sd.g);
+    // O sitt enslige elektron mot denne H-en, og H sitt elektron
+    const go = pol(R, sd.side === 1 ? 22 : 158);
+    el.push({ fra: go, til: sd.p2, ytre: true });
+    const tilO = [O[0] - sd.H[0], O[1] - sd.H[1]], l = Math.hypot(...tilO);
+    const he = [sd.H[0] + tilO[0] / l * rH, sd.H[1] + tilO[1] / l * rH];
+    el.push({ fra: he, til: sd.p1, ytre: true, hyd: true, side: sd });
+    const m = [(sd.p1[0] + sd.p2[0]) / 2, (sd.p1[1] + sd.p2[1]) / 2], vink = Math.atan2(sd.p2[1] - sd.p1[1], sd.p2[0] - sd.p1[0]) * 180 / Math.PI;
+    ellipser.push(lag('ellipse', { cx: m[0], cy: m[1], rx: 38, ry: 19, transform: `rotate(${vink} ${m[0]} ${m[1]})`, fill: 'none', stroke: 'var(--gronn)', 'stroke-width': 3.5, 'stroke-dasharray': '8 6', class: 'fade' }));
+  }
+  lag('circle', { cx: O[0], cy: O[1], r: 26, fill: '#fde3e9', stroke: 'var(--p)', 'stroke-width': 2.5 }, gO);
+  lag('text', { x: O[0], y: O[1] + 1, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: 'var(--p)' }, gO).textContent = '8p⁺';
+  lag('text', { x: O[0], y: O[1] + 19, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#7d8494' }, gO).textContent = '8n';
+  lag('text', { x: O[0], y: O[1] - R - 18, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800 }, gO).textContent = 'O';
+  const oInfo = lag('text', { x: O[0], y: O[1] - R - 52, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: 'var(--dempet)', class: 'fade' }, gO);
+  for (const e of el) e.c = lag('circle', { r: 10, cx: 0, cy: 0, class: 'flytt', fill: 'var(--e)' });
+  const delt = lag('text', { x: 500, y: 455, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: 'var(--gronn)', class: 'fade' });
+  delt.textContent = 'Et delt elektronpar teller for begge atomene';
+  // forstørr molekylet rundt midten
+  const omslag = document.createElementNS(ns, 'g');
+  omslag.setAttribute('transform', 'translate(500 230) scale(1.12) translate(-500 -230)');
+  while (svg.firstChild) omslag.appendChild(svg.firstChild);
+  svg.appendChild(omslag);
+  delt.setAttribute('y', 62);
+  modell = { sider, el, ellipser, oInfo, delt };
+  document.querySelectorAll('#valg button').forEach((b) => b.classList.toggle('valgt', b.dataset.id === par.id));
+  svg.querySelectorAll('.flytt').forEach((e) => (e.style.transition = 'none'));
+  visDeling();
+  requestAnimationFrame(() => requestAnimationFrame(() => svg.querySelectorAll('.flytt').forEach((e) => (e.style.transition = ''))));
+}
+function visDeling() {
+  const { sider, el, ellipser, oInfo, delt } = modell;
+  const inn = steg >= 2, uthev = steg >= 1, tell = steg >= 3;
+  for (const sd of sider) {
+    sd.g.style.transform = inn ? T(0, 0) : T(sd.fra[0], sd.fra[1]);
+    sd.info.textContent = tell ? '2 ✔' : uthev ? 'mangler 1' : '1 ytterelektron';
+    sd.info.setAttribute('fill', tell ? 'var(--gronn)' : 'var(--dempet)');
+  }
+  for (const e of el) {
+    let [x, y] = inn ? e.til : e.fra;
+    if (e.hyd && !inn) { x += e.side.fra[0]; y += e.side.fra[1]; }
+    e.c.style.transform = T(x, y);
+    e.c.style.fill = e.hyd && uthev ? 'var(--gitt)' : e.ytre && uthev ? 'var(--ytre)' : 'var(--e)';
+  }
+  ellipser.forEach((e) => (e.style.opacity = tell ? 1 : 0));
+  delt.style.opacity = tell ? 1 : 0;
+  oInfo.textContent = tell ? '8 ✔' : uthev ? 'mangler 2' : '6 ytterelektroner';
+  oInfo.setAttribute('fill', tell ? 'var(--gronn)' : 'var(--dempet)');
+  const tekster = [
+    'Oksygen har 6 ytterelektroner, hydrogen har 1. Ingen av dem er metaller, så ingen vil gi bort elektroner. Hva gjør de da?',
+    'Oksygen mangler 2 for å få 8. Hydrogen har bare ett skall, og der er 2 fullt. Hydrogen mangler 1.',
+    'De deler! Oksygen og hvert hydrogenatom deler ett elektronpar.',
+    'Tell: Oksygen har nå 8 i ytterste skall ✔ Hvert hydrogen har 2 ✔ De delte elektronene teller for begge.',
+    'Dette kalles elektronparbinding (kovalent binding). Ingen atomer gir bort elektroner, så det blir ingen ioner. H₂O er et molekyl uten ladning.',
+    'Sammenlign med NaCl: Metall + ikke-metall → gi og ta → ioner → salt. Ikke-metall + ikke-metall → dele → molekyl.',
+  ];
+  document.getElementById('tekst').textContent = tekster[steg];
+  document.getElementById('teller').textContent = `Steg ${steg + 1} / ${STEG}`;
+  document.getElementById('forrige').disabled = steg === 0;
+  document.getElementById('neste').disabled = steg === STEG - 1;
+}
+
 const valg = document.getElementById('valg');
 for (const p of PAR) { const b = document.createElement('button'); b.textContent = p.formel; b.dataset.id = p.id; b.onclick = () => bygg(p); valg.appendChild(b); }
 const neste = () => { if (steg < STEG - 1) { steg++; vis(); } };

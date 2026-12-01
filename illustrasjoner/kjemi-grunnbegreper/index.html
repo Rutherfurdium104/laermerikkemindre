@@ -12,6 +12,7 @@
   .topp { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
   h1 { margin: 0; font-size: 1.75em; line-height: 1.15; }
   .teller { color: var(--dempet); font-weight: 700; white-space: nowrap; }
+  .deler { display: flex; gap: .4em; align-items: center; } .deler button { font-size: .6em; padding: .25em .7em; }
   main { flex: 1; min-height: 0; position: relative; }
   section { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; gap: 2.2vh; }
   section.aktiv { display: flex; }
@@ -62,7 +63,7 @@
 </style>
 </head>
 <body>
-<div class="topp"><h1 id="tittel"></h1><span class="teller" id="teller"></span></div>
+<div class="topp"><h1 id="tittel"></h1><span class="deler"><button data-del="1">Del 1</button><button data-del="2">Del 2</button><span class="teller" id="teller"></span></span></div>
 <main id="lysbilder"></main>
 <div class="kontroll">
   <button id="forrige">◀ Tilbake</button>
@@ -182,7 +183,7 @@ function kuler() {
 }
 
 // ---------- Lysbildene ----------
-const L = [
+const ALLE = [
 { t: 'Kjemi: Hva er alt laget av?', h: `
   <p class="stor midt">Hva har et juletre, en snøball og du til felles?</p>
   <p class="stor midt steg" data-steg="1" style="color:var(--gronn)">Alt er laget av atomer!</p>
@@ -393,12 +394,92 @@ const L = [
   </div>` },
 ];
 
+// ---------- Nye lysbilder: utforskende spørsmål, oppdeling i to timer ----------
+const a4 = (merknad) => `<div class="to smal">
+  <div class="a4">
+    <div><b>1 Grunnstoffet</b>Finn O i periodesystemet. Skriv atomnummer, rad og kolonne.</div>
+    <div><b>2 Atomet</b>Tegn oksygen med elektronskallmodellen. Antall protoner, nøytroner og elektroner.</div>
+    <div><b>3 Forbindelsen</b>Tegn H₂O. Vis de delte elektronparene. Sjekk åtteregelen.</div>
+    <div><b>4 Reaksjonen</b>Tegn stearinlyset under glasset. Skriv reaksjonen og kjennetegnene.</div>
+  </div>
+  <div class="liste">
+    <p>Brett arket i fire ruter. Én rute = ett steg i oksygenets reise: <b>grunnstoff</b> → <b>atom</b> → <b>forbindelse</b> → <b>kjemisk reaksjon</b>.</p>
+    <p class="def">${merknad}</p>
+    <p class="hint">Farger: rødt = protoner, grått = nøytroner, blått = elektroner, oransje = ytterelektroner.</p>
+  </div></div>`;
+const NYE = {
+'Utforsk: Hvorfor faller du ikke gjennom stolen?': `
+  <p class="stor midt">Atomer er nesten bare tomrom …<br>Hvorfor faller du ikke rett gjennom stolen?</p>
+  <p class="sporsmal midt steg" data-steg="1">Snakk sammen to og to i ett minutt. Hva holder deg oppe?</p>
+  <p class="def steg" data-steg="2">Hint: Ytterst i atomene i deg og i stolen er det elektroner. Hvilken ladning har de? Hva skjer når like ladninger kommer nær hverandre?</p>
+  <p class="steg" data-steg="3">Elektronene <b>frastøter</b> hverandre. Det er elektrisk ladning som holder deg oppe!</p>`,
+'Utforsk: Er atomer virkelig sånn?': `
+  <p class="stor midt">Ingen har sett et atom med skall og elektroner som prikker.<br>Hvorfor tegner vi dem slik?</p>
+  <p class="def steg" data-steg="1">Elektronskallmodellen er en <b>modell</b>: en forenkling som hjelper oss å forklare og forutsi. Forskere bruker modeller når de ikke kan se ting direkte.</p>
+  <p class="sporsmal steg" data-steg="2">Hva er bra med modellen? Hva viser den <i>ikke</i>?</p>
+  <p class="sporsmal steg" data-steg="3">Det finnes bare 118 grunnstoffer, men millioner av forskjellige stoffer. Hvordan kan det ha seg?</p>
+  <p class="steg" data-steg="4">Tenk på LEGO: noen få typer klosser – uendelig mange byggverk.</p>`,
+'Tegneoppdrag på A4 – i dag: rute 1 og 2': a4('<b>I dag:</b> rute 1 og 2. Neste time fullfører vi rute 3 og 4.'),
+'Kan du …? (del 1)': `
+  <div class="liste" style="max-width:44em;margin:0 auto">
+    <p class="stor">… forklare hva et <span style="color:var(--e)">grunnstoff</span> er?</p>
+    <p class="stor steg" data-steg="1">… si hva et atom består av, og hvilken <span style="color:var(--p)">ladning</span> delene har?</p>
+    <p class="stor steg" data-steg="2">… finne antall protoner og elektroner i <span style="color:var(--gronn)">periodesystemet</span>?</p>
+    <p class="stor steg" data-steg="3">… tegne et atom med <span style="color:var(--ytre)">elektronskallmodellen</span>?</p>
+  </div>`,
+'Del 2: Hvordan binder atomene seg?': `
+  <p class="stor midt">Sist lærte vi om grunnstoff, atomer og elektronskall.</p>
+  <p class="sporsmal midt steg" data-steg="1">Repetisjon: Hvor mange protoner og elektroner har oksygen? Hvordan fordeler elektronene seg i skallene?</p>
+  <p class="midt steg" data-steg="2"><b>8 protoner og 8 elektroner: 2 i 1. skall og 6 i 2. skall.</b></p>
+  <p class="stor midt steg" data-steg="3" style="color:var(--gronn)">I dag: Hvorfor binder atomer seg til hverandre – og hva skjer i en kjemisk reaksjon?</p>`,
+'To måter å få 8 på': `
+  <div class="kort" style="grid-template-columns:1fr 1fr">
+    <div><div class="ikon">🤝</div><h3>Dele elektroner</h3><p>Ikke-metall + ikke-metall</p><p>Atomene deler elektronpar → <b>molekyl</b></p><p style="margin-top:.4em"><b>Eksempel:</b> H₂O, O₂, CO₂</p></div>
+    <div class="steg" data-steg="1"><div class="ikon">🎁</div><h3>Gi og ta elektroner</h3><p>Metall + ikke-metall</p><p>Metallet gir, ikke-metallet tar → <b style="color:var(--p)">+</b> og <b style="color:var(--e)">−</b> <b>ioner</b> → <b>salt</b></p><p style="margin-top:.4em"><b>Eksempel:</b> NaCl (bordsalt)</p></div>
+  </div>
+  <p class="sporsmal midt steg" data-steg="2">Se fanen «Åtteregelen – gi, ta eller dele» og prøv NaCl, MgO og H₂O.</p>`,
+'Utforsk: Hvorfor kan vi spise bordsalt?': `
+  <div class="rute">${flis(11)}<span class="stor" style="align-self:center">+</span>${flis(17)}<span class="stor" style="align-self:center">→</span><div class="flis" style="width:6em"><span class="sym">NaCl</span><span class="navn">Bordsalt</span></div></div>
+  <p class="liste midt"><span>Natrium er et metall som reagerer voldsomt med vann. Klor er en giftig gass.</span></p>
+  <p class="stor midt steg" data-steg="1">Hvorfor kan vi strø NaCl på maten?</p>
+  <p class="sporsmal midt steg" data-steg="2">Snakk sammen to og to. Hva skjer med egenskapene til et stoff i en kjemisk reaksjon?</p>
+  <p class="def gronn steg" data-steg="3">I en kjemisk reaksjon blir det et <b>nytt stoff med nye egenskaper</b>. Na⁺ og Cl⁻ har fullt ytterskall og oppfører seg helt annerledes enn natrium- og kloratomer.</p>`,
+'Utforsk: Brenner lyset lenger under et større glass?': `<div class="to smal">
+  <div class="liste">
+    <p class="def"><b>Hypotese:</b> Hva tror du? Skriv ned før vi tester – og begrunn!</p>
+    <p class="steg" data-steg="1"><b>Test:</b> Bruk 2–3 glass i ulike størrelser. Ta tiden fra glasset settes på til flammen slukker. Gjør hvert forsøk to ganger.</p>
+    <p class="sporsmal steg" data-steg="2">Hva må være likt hver gang for at testen skal være rettferdig?</p>
+    <p class="sporsmal steg" data-steg="4">Bonus: Stearinlyset blir mindre når det brenner. Hvor blir det av stearinen?</p>
+  </div>
+  <div class="steg" data-steg="3"><table style="width:100%;border-collapse:collapse;font-size:.95em" border="1" cellpadding="8">
+    <tr style="background:#f3f5f9"><th>Glass</th><th>Tid 1 (s)</th><th>Tid 2 (s)</th></tr>
+    <tr><td>Lite</td><td></td><td></td></tr><tr><td>Middels</td><td></td><td></td></tr><tr><td>Stort</td><td></td><td></td></tr></table></div>
+  </div>`,
+'Tegneoppdrag på A4 – fullfør rute 3 og 4': a4('<b>I dag:</b> fullfør rute 3 (H₂O) og rute 4 (flammen under glasset).'),
+'Kan du …? (del 2)': `
+  <div class="liste" style="max-width:44em;margin:0 auto">
+    <p class="stor">… forklare hva <span style="color:var(--ytre)">ytterelektroner</span> og <span style="color:var(--ytre)">åtteregelen</span> er?</p>
+    <p class="stor steg" data-steg="1">… forklare forskjellen på å <b>dele</b> elektroner og å <b>gi og ta</b> elektroner?</p>
+    <p class="stor steg" data-steg="2">… forklare hva en <span style="color:var(--gronn)">kjemisk reaksjon</span> er?</p>
+    <p class="stor steg" data-steg="3">… nevne tre <span style="color:var(--gronn)">kjennetegn</span> på kjemiske reaksjoner?</p>
+  </div>`,
+};
+const DEL1 = ['Kjemi: Hva er alt laget av?', 'Grunnstoff', 'Atomer', 'Atomkjernen', 'Protoner, nøytroner og elektroner', 'Elektrisk ladning',
+  'Utforsk: Hvorfor faller du ikke gjennom stolen?', 'Periodesystemet', 'Elektronskall', 'Elektronskallmodellen – slik tegner du et atom',
+  'Utforsk: Er atomer virkelig sånn?', 'Film: Kan man gå på vannet?', 'Tegneoppdrag på A4 – i dag: rute 1 og 2', 'Kan du …? (del 1)'];
+const DEL2 = ['Del 2: Hvordan binder atomene seg?', 'Ytterelektroner', 'Åtteregelen', 'Nå tegner dere: Oksygen', 'Vann: H₂O', 'To måter å få 8 på',
+  'Utforsk: Hvorfor kan vi spise bordsalt?', 'Kjemisk reaksjon', 'Kjennetegn på kjemiske reaksjoner', 'Forsøk: Flammen under glasset',
+  'Utforsk: Brenner lyset lenger under et større glass?', 'Kjemisk reaksjon eller ikke?', 'Tegneoppdrag på A4 – fullfør rute 3 og 4', 'Kan du …? (del 2)'];
+const finn = (t) => { const l = ALLE.find((x) => x.t === t); if (l) return l; if (NYE[t] == null) throw new Error('Mangler lysbilde: ' + t); return { t, h: NYE[t] }; };
+const L = [...DEL1.map((t) => ({ ...finn(t), del: 1 })), ...DEL2.map((t) => ({ ...finn(t), del: 2 }))];
+const tittelFor = (l) => l.t.replace(/ \(del \d\)/, '').replace(' – i dag: rute 1 og 2', '').replace(' – fullfør rute 3 og 4', '');
+
 // ---------- Navigasjon ----------
 const main = document.getElementById('lysbilder');
 main.innerHTML = L.map((l) => `<section>${l.h}</section>`).join('');
 const seksjoner = [...main.children];
 let s = 0, t = 0;
-try { const lagret = JSON.parse(sessionStorage.getItem('kjemi-lysbilde') || 'null'); if (lagret) { s = Math.min(lagret[0], L.length - 1); t = lagret[1]; } } catch (e) {}
+try { const lagret = JSON.parse(sessionStorage.getItem('kjemi-lysbilde-2') || 'null'); if (lagret) { s = Math.min(lagret[0], L.length - 1); t = lagret[1]; } } catch (e) {}
 const maksSteg = (sek) => Math.max(0, ...[...sek.querySelectorAll('[data-steg],[data-flytt]')].map((e) => +(e.dataset.steg ?? e.dataset.flytt)));
 function vis() {
   seksjoner.forEach((sek, i) => sek.classList.toggle('aktiv', i === s));
@@ -408,13 +489,16 @@ function vis() {
     const [dx, dy] = e.dataset.fra.split(',').map(Number);
     e.style.transform = +e.dataset.flytt <= t ? 'translate(0px,0px)' : `translate(${dx}px,${dy}px)`;
   });
-  document.getElementById('tittel').textContent = L[s].t;
-  document.getElementById('teller').textContent = `${s + 1} / ${L.length}`;
-  try { sessionStorage.setItem('kjemi-lysbilde', JSON.stringify([s, t])); } catch (e) {}
+  document.getElementById('tittel').textContent = tittelFor(L[s]);
+  const iDel = L.filter((l) => l.del === L[s].del), nr = iDel.indexOf(L[s]) + 1;
+  document.getElementById('teller').textContent = `${nr} / ${iDel.length}`;
+  document.querySelectorAll('[data-del]').forEach((b) => b.classList.toggle('hoved', +b.dataset.del === L[s].del));
+  try { sessionStorage.setItem('kjemi-lysbilde-2', JSON.stringify([s, t])); } catch (e) {}
 }
 function neste() { if (t < maksSteg(seksjoner[s])) t++; else if (s < L.length - 1) { s++; t = 0; } vis(); }
 function forrige() { if (t > 0) t--; else if (s > 0) { s--; t = maksSteg(seksjoner[s]); } vis(); }
 document.getElementById('neste').onclick = neste;
+document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { s = L.findIndex((l) => l.del === +b.dataset.del); t = 0; vis(); b.blur(); }));
 document.getElementById('forrige').onclick = forrige;
 addEventListener('keydown', (e) => {
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); neste(); }

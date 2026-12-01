@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Åtteregelen – metaller, ioner og salter</title>
+<style>
+  :root { --p: #d1345b; --e: #2f6fd6; --ytre: #e07a2f; --gitt: #8a4fd0; --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.2vh 3vw; gap: 1vh; font-size: clamp(14px, 1.7vw, 30px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.6em; }
+  .valg { display: flex; gap: .4em; flex-wrap: wrap; }
+  .scene { flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; display: block; }
+  .flytt { transition: transform 1.3s cubic-bezier(.45,.05,.3,1), opacity .6s, fill .5s; }
+  .fade { transition: opacity .6s; }
+  .tekst { text-align: center; font-size: 1.2em; font-weight: 650; min-height: 2.6em; }
+  .regel { text-align: center; color: var(--dempet); font-size: .8em; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; gap: .6em; }
+  button { font: inherit; font-size: .8em; padding: .35em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; cursor: pointer; color: var(--tekst); }
+  button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  button.valgt { border-color: var(--ytre); background: #fdf0e6; font-weight: 700; }
+  button:disabled { opacity: .4; cursor: default; }
+  .teller { color: var(--dempet); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="topp"><h1>Åtteregelen: metaller og salter</h1><div class="valg" id="valg"></div></div>
+<div class="scene"><svg viewBox="0 15 1000 455" font-family="system-ui,sans-serif" id="svg"></svg></div>
+<div class="tekst" id="tekst"></div>
+<div class="regel">Metaller gir bort ytterelektroner → <b style="color:var(--p)">positive ioner</b>. Ikke-metaller tar imot → <b style="color:var(--e)">negative ioner</b>. Pluss og minus tiltrekker hverandre → <b>salt</b>.</div>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <span class="teller" id="teller"></span>
+  <button id="neste" class="hoved">Neste steg ▶</button>
+</div>
+<script>
+const G = { 8: ['O', 'oksygen', 8], 11: ['Na', 'natrium', 12], 12: ['Mg', 'magnesium', 12], 17: ['Cl', 'klor', 18], 19: ['K', 'kalium', 20] };
+const ION = { 8: 'oksidion', 11: 'natriumion', 12: 'magnesiumion', 17: 'kloridion', 19: 'kaliumion' };
+const PAR = [
+  { id: 'NaCl', m: 11, n: 17, antall: 1, formel: 'NaCl', gitter: true, hverdag: 'NaCl er vanlig bordsalt. I ett saltkorn sitter milliarder av Na⁺ og Cl⁻ i et fast mønster: et iongitter.' },
+  { id: 'KCl', m: 19, n: 17, antall: 1, formel: 'KCl', gitter: true, hverdag: 'KCl (kaliumklorid) brukes i «lettsalt». Kalium har 4 skall, men bare 1 ytterelektron – akkurat som natrium.' },
+  { id: 'MgO', m: 12, n: 8, antall: 1, formel: 'MgO', gitter: true, hverdag: 'Magnesium brenner med kritthvitt lys og blir til et hvitt pulver: magnesiumoksid. Lys og varme = kjennetegn på kjemisk reaksjon!' },
+  { id: 'MgCl₂', m: 12, n: 17, antall: 2, formel: 'MgCl₂', gitter: false, hverdag: 'Mg²⁺ trenger to Cl⁻ for at ladningene skal bli null: (+2) + (−1) + (−1) = 0. Derfor står det 2 i MgCl₂. Det finnes i sjøvann.' },
+];
+const skall = (Z) => { const ut = []; let r = Z; for (const k of [2, 8, 8, 2]) { if (r <= 0) break; ut.push(Math.min(k, r)); r -= k; } return ut; };
+const R0 = 46, DR = 35, ns = 'http://www.w3.org/2000/svg';
+const radius = (antSkall) => R0 + (antSkall - 1) * DR;
+const svg = document.getElementById('svg');
+const T = (x, y) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+const lag = (tag, attr, forelder = svg) => { const e = document.createElementNS(ns, tag); for (const k in attr) e.setAttribute(k, attr[k]); forelder.appendChild(e); return e; };
+
+let par, steg, modell;
+function bygg(p) {
+  par = p; steg = 0; svg.innerHTML = '';
+  const sm = skall(p.m), sn = skall(p.n), gm = sm.at(-1), vn = sn.at(-1);
+  // atomer: indeks 0 = metall, 1.. = ikke-metaller
+  const atomer = [{ Z: p.m, metall: true }];
+  for (let i = 0; i < p.antall; i++) atomer.push({ Z: p.n, metall: false });
+  // plasseringer før og etter at ionene trekkes sammen
+  const rmIon = radius(sm.length - 1), rn = radius(sn.length);
+  if (p.antall === 1) {
+    atomer[0].fra = [290, 240]; atomer[1].fra = [710, 240];
+    const avst = rmIon + rn + 26, start = 500 - avst / 2;
+    atomer[0].til = [start, 240]; atomer[1].til = [start + avst, 240];
+  } else {
+    atomer[0].fra = [500, 240]; atomer[1].fra = [175, 240]; atomer[2].fra = [825, 240];
+    const avst = rmIon + rn + 22;
+    atomer[0].til = [500, 240]; atomer[1].til = [500 - avst, 240]; atomer[2].til = [500 + avst, 240];
+  }
+  const gl = lag('g', {}); // gitter tegnes nederst
+  // tegn atomene (skall + kjerne + etiketter) som grupper som flyttes
+  for (const a of atomer) {
+    const s = skall(a.Z);
+    a.g = lag('g', { class: 'flytt' });
+    a.skall = s.map((_, k) => lag('circle', { r: radius(k + 1), fill: 'none', stroke: '#c3c8d3', 'stroke-width': 2.5, class: 'fade' }, a.g));
+    lag('circle', { r: 26, fill: '#fde3e9', stroke: 'var(--p)', 'stroke-width': 2.5 }, a.g);
+    const t1 = lag('text', { y: 1, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: 'var(--p)' }, a.g); t1.textContent = `${a.Z}p⁺`;
+    const t2 = lag('text', { y: 19, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#7d8494' }, a.g); t2.textContent = `${G[a.Z][2]}n`;
+    a.navn = lag('text', { y: -radius(s.length) - 18, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800 }, a.g);
+    a.info = lag('text', { y: radius(s.length) + 38, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: 'var(--dempet)', class: 'fade' }, a.g);
+  }
+  // elektroner med vinkel og skall, før og etter overføring
+  const el = [];
+  atomer.forEach((a, ai) => {
+    const s = skall(a.Z), ytre = s.length - 1;
+    s.forEach((ant, k) => {
+      if (k === ytre) return; // ytre skall plasseres under
+      for (let i = 0; i < ant; i++) el.push({ eier: ai, k, v: -Math.PI / 2 + 2 * Math.PI * i / (k === 0 ? 2 : ant), ytre: false });
+    });
+  });
+  // retningen fra metallet mot hvert ikke-metall
+  const retning = (j) => atomer[j].fra[0] > atomer[0].fra[0] ? 0 : Math.PI;
+  // ikke-metallenes ytre skall: 8 plasser, de ledige vender mot metallet
+  const ledig = 8 - vn;
+  for (let j = 1; j < atomer.length; j++) {
+    const mot = retning(j) + Math.PI, halv = ledig % 2 === 0 ? 0.5 : 0;
+    const plasser = Array.from({ length: 8 }, (_, s) => mot + (s - (s > 4 ? 8 : 0) + halv) * Math.PI / 4);
+    // sorter etter avstand fra retningen mot metallet
+    plasser.sort((a, b) => Math.abs(Math.atan2(Math.sin(a - mot), Math.cos(a - mot))) - Math.abs(Math.atan2(Math.sin(b - mot), Math.cos(b - mot))));
+    atomer[j].ledige = plasser.slice(0, ledig);
+    for (const v of plasser.slice(ledig)) el.push({ eier: j, k: sn.length - 1, v, ytre: true });
+  }
+  // metallets ytterelektroner: vender mot ikke-metallet de skal til
+  for (let i = 0; i < gm; i++) {
+    const j = p.antall === 1 ? 1 : 1 + i;
+    const iTil = p.antall === 1 ? i : 0;
+    const spredning = p.antall === 1 ? (i - (gm - 1) / 2) * 0.45 : 0;
+    el.push({ eier: 0, k: sm.length - 1, v: retning(j) + spredning, ytre: true, gitt: true, til: j, tilV: atomer[j].ledige[iTil] });
+  }
+  for (const e of el) e.c = lag("circle", { r: 10, cx: 0, cy: 0, class: 'flytt', fill: 'var(--e)' });
+  modell = { atomer, el, sm, sn, gm, vn, gl };
+  tegnGitter();
+  document.querySelectorAll('#valg button').forEach((b) => b.classList.toggle('valgt', b.dataset.id === p.id));
+  // første visning uten animasjon
+  svg.querySelectorAll('.flytt').forEach((e) => (e.style.transition = 'none'));
+  vis();
+  requestAnimationFrame(() => requestAnimationFrame(() => svg.querySelectorAll('.flytt').forEach((e) => (e.style.transition = ''))));
+}
+function tegnGitter() {
+  const { gl } = modell, M = G[par.m][0], N = G[par.n][0], q = par.m === 12 ? '²' : '', qn = par.n === 8 ? '²' : '';
+  gl.setAttribute('class', 'fade'); gl.style.opacity = 0;
+  if (!par.gitter) return;
+  const kol = 9, rad = 5, d = 62, x0 = 500 - (kol - 1) * d / 2, y0 = 240 - (rad - 1) * d / 2;
+  for (let r = 0; r < rad; r++) for (let c = 0; c < kol; c++) {
+    const pos = (r + c) % 2 === 0, x = x0 + c * d, y = y0 + r * d;
+    lag('circle', { cx: x, cy: y, r: pos ? 20 : 28, fill: pos ? '#fde3e9' : '#e3ecfb', stroke: pos ? 'var(--p)' : 'var(--e)', 'stroke-width': 2.5 }, gl);
+    const t = lag('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-size': pos ? 14 : 16, 'font-weight': 800, fill: pos ? 'var(--p)' : 'var(--e)' }, gl);
+    t.textContent = pos ? `${M}${q}⁺` : `${N}${qn}⁻`;
+  }
+}
+const STEG = 6;
+function vis() {
+  const { atomer, el, sm, sn, gm, vn, gl } = modell;
+  const M = G[par.m], N = G[par.n], navnM = M[1][0].toUpperCase() + M[1].slice(1), navnN = N[1][0].toUpperCase() + N[1].slice(1);
+  const samlet = steg >= 4, ioner = steg >= 3, overfort = steg >= 2, uthev = steg >= 1, gitter = steg >= 5 && par.gitter;
+  const q = gm === 2 ? '²' : '', qn = 8 - vn === 2 ? '²' : '';
+  atomer.forEach((a, ai) => {
+    const [x, y] = samlet ? a.til : a.fra;
+    a.g.style.transform = T(x, y);
+    a.g.style.opacity = gitter ? 0 : 1;
+    if (a.metall) a.skall.at(-1).style.opacity = overfort ? 0 : 1;
+    a.navn.textContent = ioner ? (a.metall ? `${M[0]}${q}⁺` : `${N[0]}${qn}⁻`) : a.metall ? M[0] : N[0];
+    a.navn.setAttribute('fill', ioner ? (a.metall ? 'var(--p)' : 'var(--e)') : 'var(--tekst)');
+    const ytreAntall = a.metall ? (ioner ? sm.at(-2) : gm) : (ioner ? 8 : vn);
+    const elektroner = a.metall ? (ioner ? par.m - gm : par.m) : (ioner ? par.n + (8 - vn) : par.n);
+    a.info.textContent = !uthev ? (a.metall ? 'metall' : 'ikke-metall')
+      : ioner ? `${a.Z} p⁺ og ${elektroner} e⁻ → ${a.metall ? '+' + gm : '−' + (8 - vn)}`
+      : `${ytreAntall} ytterelektron${ytreAntall > 1 ? 'er' : ''}`;
+    a.info.style.opacity = samlet ? 0 : 1;
+  });
+  for (const e of el) {
+    const fl = e.gitt && overfort;
+    const a = atomer[fl ? e.til : e.eier], k = fl ? sn.length - 1 : e.k, v = fl ? e.tilV : e.v;
+    const [x, y] = samlet ? a.til : a.fra, r = radius(k + 1);
+    e.c.style.transform = T(x + r * Math.cos(v), y + r * Math.sin(v));
+    e.c.style.fill = e.gitt && uthev ? 'var(--gitt)' : e.ytre && uthev ? 'var(--ytre)' : 'var(--e)';
+    e.c.style.opacity = gitter ? 0 : 1;
+  }
+  gl.style.opacity = gitter ? 1 : 0;
+  const ett = gm === 1 ? 'ett elektron' : 'to elektroner';
+  const tekster = [
+    `${navnM} har ${gm} ytterelektron${gm > 1 ? 'er' : ''}. ${navnN} har ${vn}. Hvordan kan begge få 8 i ytterste skall?`,
+    `${navnM} er et metall: lettere å gi bort ${gm} enn å få ${8 - gm} til. ${navnN} er et ikke-metall: mangler bare ${8 - vn}.`,
+    par.antall === 2 ? `Magnesium gir ett elektron til hvert kloratom. Det ytterste skallet til magnesium blir tomt.` : `${navnM} gir ${ett} til ${N[1]}. Det ytterste skallet til ${M[1]} blir tomt.`,
+    `Nå har alle 8 i ytterste skall ✔ Men protoner og elektroner er ikke like mange lenger: atomene har blitt ioner (${ION[par.m]} og ${ION[par.n]}).`,
+    `Pluss og minus tiltrekker hverandre. Det kalles ionebinding, og stoffet er et salt: ${par.formel}.`,
+    par.hverdag,
+  ];
+  document.getElementById('tekst').textContent = tekster[steg];
+  document.getElementById('teller').textContent = `Steg ${steg + 1} / ${STEG}`;
+  document.getElementById('forrige').disabled = steg === 0;
+  document.getElementById('neste').disabled = steg === STEG - 1;
+}
+const valg = document.getElementById('valg');
+for (const p of PAR) { const b = document.createElement('button'); b.textContent = p.formel; b.dataset.id = p.id; b.onclick = () => bygg(p); valg.appendChild(b); }
+const neste = () => { if (steg < STEG - 1) { steg++; vis(); } };
+const forrige = () => { if (steg > 0) { steg--; vis(); } };
+document.getElementById('neste').onclick = neste;
+document.getElementById('forrige').onclick = forrige;
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); neste(); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); forrige(); }
+});
+bygg(PAR[0]);
+</script>
+</body>
+</html>

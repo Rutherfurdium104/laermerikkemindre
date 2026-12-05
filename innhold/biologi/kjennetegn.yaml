@@ -1,0 +1,169 @@
+# Kjennetegn og bildeeksempler for artsprøven (BIO121N).
+# Nøkkelen er radnummeret i arter.js (id). «navn» er bare til hjelp når man redigerer.
+# kjennetegn: én–to korte setninger om hva som skiller den fra ting som ligner.
+# eksempel: norske eksempelarter som bildene hentes fra når lista ikke nevner en art.
+#   Skrives «Latinsk navn» eller «Latinsk navn | norsk navn».
+
+0:  {navn: Svamper, kjennetegn: "Fastsittende dyr uten organer og nerver, med kropp full av små porer og noen større åpninger. Sjøpunger ligner, men har bare to tydelige åpninger."}
+1:  {navn: Kalksvamper, kjennetegn: "Små (ofte under 5 cm), hvite til gråaktige og ofte vase- eller rørformede, med én åpning på toppen. Nålene er av kalk, så de kjennes stikkete og ikke myke.", eksempel: [Sycon ciliatum, Leucosolenia]}
+2:  {navn: Glassvamper, kjennetegn: "Har seksstrålte nåler av kisel som danner et fint «glassgitter». Lever på dypt vann og er ofte vase- eller rørformede."}
+3:  {navn: Brødsvamp, kjennetegn: "Grønn til gul skorpe på stein og tang i fjæra, med små «vulkankratre» (åpninger). Lukter krutt når den knuses."}
+4:  {navn: Nesledyr, kjennetegn: "Radiærsymmetriske, med nesleceller og én kroppsåpning omgitt av tentakler. Finnes som polypp eller manet. Ribbemaneter har ikke nesleceller, men kamrader."}
+5:  {navn: Dynamena pumila, kjennetegn: "Liten hydroide med korte, stive stilker på grisetang og blæretang. Begerhylsene sitter parvis rett overfor hverandre. Hos siksakhår sitter de vekselvis i siksak."}
+6:  {navn: Clava multicornis, kjennetegn: "Tuer av rosa til røde, nakne polypper (uten hylse) på tang, med mange trådtentakler spredt over hele hodet. Tubularia har to tentakelkranser."}
+7:  {navn: Siksakhår, kjennetegn: "Buskformet hydroide der stilken knekker i siksak, og begerhylsene sitter vekselvis på hver side. Hos Dynamena sitter de parvis."}
+8:  {navn: Hydra, kjennetegn: "Liten (få mm) polypp i ferskvann uten manetstadium. Har en enkel stilk med 5–10 lange tentakler og formerer seg ofte med knopper. Er den eneste ferskvannsarten blant nesledyrene i lista.", eksempel: [Hydra]}
+9:  {navn: Tubularia, kjennetegn: "Lange, rørformede stilker med rosa til røde polypphoder. Hodet har to tentakelkranser: en ytre med lange og en indre med korte tentakler.", eksempel: [Tubularia indivisa]}
+10: {navn: Glassmanet, kjennetegn: "Gjennomsiktig skjerm med fire lilla ringer (kjønnskjertler) som et firkløver, og korte, tynne kanttråder. Brennmaneten er rødbrun med lange tråder."}
+11: {navn: Brennmanet, kjennetegn: "Stor, rødbrun til oransje manet med svært lange tentakler i knipper under skjermen. Brenner kraftig. Glassmaneten er gjennomsiktig og har fire ringer."}
+12: {navn: Hesteaktinie, kjennetegn: "Glatt, blank og oftest rød anemone i fjæra, med en rad blå prikker under tentakelkransen. Blir til en «geléklump» ved lavvann. Den har ingen vorter på foten."}
+13: {navn: Steinkoraller, kjennetegn: "Har hardt, hvitt kalkskjelett. I Norge er øyekorall den viktigste, og den bygger korallrev på dypt vann. Dødningehånd og sjøfjær har ikke kalkskjelett.", eksempel: ["Desmophyllum pertusum | øyekorall", Caryophyllia smithii]}
+14: {navn: Dødningehånd, kjennetegn: "Myk, kjøttfull koloni (hvit eller oransje) formet som tykke fingre eller en hanske, dekket av små polypper med åtte tentakler. Har ikke kalkskjelett."}
+15: {navn: Sjøfjær, kjennetegn: "Fjær- eller pinneformet koloni som står i bløtbunn med en kjøttfull stilk. Polyppene sitter på sidegrener eller langs en akse.", eksempel: [Pennatula phosphorea, Funiculina quadrangularis, Virgularia mirabilis]}
+16: {navn: Ribbemaneter, kjennetegn: "Gjennomsiktige, med åtte rader av flimmerhår (kamrader) som skimrer i regnbuefarger. De har ikke nesleceller og brenner ikke, i motsetning til maneter."}
+17: {navn: Lobekammanet, kjennetegn: "Stor (opptil 15 cm), sammentrykt ribbemanet med to store munnlapper (lober) og uten lange fangtråder. Lobene er glatte, mens amerikansk lobemanet har vorter."}
+18: {navn: Amerikansk lobemanet, kjennetegn: "Fremmed art som ligner lobekammanet. Kjennes på små vorter (papiller) på kroppen og dype furer mellom lobene helt opp mot toppen."}
+19: {navn: Kulekammanet, kjennetegn: "Liten (1–2 cm) og rund som et stikkelsbær, med åtte kamrader. Har to lange, greinete fangtråder som kan trekkes inn i lommer."}
+20: {navn: Flatormer, kjennetegn: "Flate ormer uten segmenter og uten kroppshule, og tarmen har bare én åpning. Slimormer har snabel og anus, og leddormer har ringer."}
+21: {navn: Flimmerormer, kjennetegn: "Frittlevende flatormer som glir på flimmerhår. Ferskvannsplanarier har trekantet hode med to øyeflekker. Igler har sugeskåler og ringer.", eksempel: [Dendrocoelum lacteum, Polycelis nigra, Prostheceraeus vittatus]}
+22: {navn: Ikter, kjennetegn: "Parasittiske, bladformede flatormer med to sugeskåler: en rundt munnen og en på buken. Bendelormer er lange og leddelte.", eksempel: ["Fasciola hepatica | leverikte"]}
+23: {navn: Bendelormer, kjennetegn: "Lange, båndformede tarmparasitter med et lite hode med kroker eller sugegroper, og en lang rekke ledd. Har ikke tarm.", eksempel: [Diphyllobothrium latum, Taenia saginata, Schistocephalus solidus]}
+24: {navn: Slimormer, kjennetegn: "Lange, glatte og ofte fargerike ormer uten ringer og børster. Har en lang snabel de kan skyte ut. Flatormer er kortere, og leddormer har ringer.", eksempel: [Lineus longissimus, Lineus ruber, Tubulanus annulatus]}
+25: {navn: Bløtdyr, kjennetegn: "Myk kropp uten ledd, med fot, innvoller og en kappe som ofte lager skall av kalk. Armføttinger ligner muslinger, men har skallene over og under kroppen."}
+26: {navn: Leddsnegler, kjennetegn: "Flat og avlang kropp med åtte skallplater som overlapper som takstein, omgitt av et belte. Suger seg fast på stein.", eksempel: [Lepidochitona cinerea, Tonicella rubra]}
+27: {navn: Albuesnegl, kjennetegn: "Kjegleformet skall som ikke er spiralvridd, med ribber som stråler ut fra toppen. Sitter fast på stein. Rur har plater og åpning på toppen."}
+28: {navn: Strandsnegler, kjennetegn: "Små (1–3 cm), runde snegler i fjæra med tykt skall og rund munning uten kanal. Purpursnegl er spissere og har et lite hakk i munningen.", eksempel: [Littorina littorea, Littorina obtusata, Littorina saxatilis]}
+29: {navn: Purpursnegl, kjennetegn: "Spiss, hvit, gul eller stripete snegl med spiralribber. Munningen har et kort hakk (sifonkanal) og tenner på innsiden. Spiser rur og blåskjell."}
+30: {navn: Kongesnegl, kjennetegn: "Stor snegl (opptil 10–12 cm) med bølgete tverribber og vid munning med en kort kanal. Eggklumpene, som ligner skumgummi, skylles ofte i land."}
+31: {navn: Pelikanfotsnegl, kjennetegn: "Spiss snegl der ytterleppen er bredt utvidet med «fingre», som en fuglefot. Ingen andre snegler i lista har det."}
+32: {navn: Vingesnegler, kjennetegn: "Små snegler som svømmer i planktonet, der foten er blitt til to «vinger». Noen har tynt skall, mens sjøengel er naken.", eksempel: ["Clione limacina | sjøengel", Limacina helicina]}
+33: {navn: Svart skogsnegl, kjennetegn: "Stor (10–15 cm) snegl uten skall, ofte helt svart, med grove rynker på ryggen og et skjold med pustehull på høyre side. Brunskogsnegl er brun eller oransje."}
+34: {navn: Hagesnegl, kjennetegn: "Landsnegl med rundt gult, rosa eller brunt skall, ofte med mørke spiralbånd. Hagesnegl har lys (hvit) munningskant, mens lundsnegl har mørk.", eksempel: [Cepaea hortensis, Cepaea nemoralis]}
+35: {navn: Damsnegler, kjennetegn: "Ferskvannssnegler med tynt, høyt og høyrevridd skall, og flate, trekantede følehorn. Blæresnegler er venstrevridde, og skivesnegler er flate.", eksempel: ["Lymnaea stagnalis | stor damsnegl", Radix balthica]}
+36: {navn: Sjøtenner, kjennetegn: "Rørformet, svakt bøyd skall som er åpent i begge ender, som en liten elefantstøttann. Trekantmarkens rør sitter fast på stein.", eksempel: [Antalis entalis]}
+37: {navn: Blåskjell, kjennetegn: "Blåsvart skall med spissen (umbo) helt fremst. Sitter i klaser festet med tråder. O-skjell er større og har spissen litt bak fremre ende."}
+38: {navn: O-skjell, kjennetegn: "Større og tykkere enn blåskjell (opptil 20 cm), brunlig og ofte med hårete hud. Spissen (umbo) sitter et lite stykke bak den fremre enden."}
+39: {navn: Stort kamskjell, kjennetegn: "Stort (10–15 cm), med brede ribber. Den ene skallhalvdelen er flat og den andre buet, og «ørene» ved hengslet er like store."}
+40: {navn: Haneskjell, kjennetegn: "Mindre kamskjell med mange fine, ru ribber og ulikt store ører. Begge skallhalvdelene er svakt buet, ofte rødlige eller oransje."}
+41: {navn: Flatøsters, kjennetegn: "Rundt, flatt og flassete skall der den ene halvdelen er helt flat. Stillehavsøsters er avlang og har dype, bølgete folder."}
+42: {navn: Stillehavsøsters, kjennetegn: "Fremmed art med avlangt, tykt skall med kraftige bølgefolder og skarp kant. Flatøsters er rundere og flatere."}
+43: {navn: Vanlig sandskjell, kjennetegn: "Ovalt, gråhvitt skall som gaper litt i bakenden. Lever nedgravd med lang hevert. Butt sandskjell har bakenden rett avskåret."}
+44: {navn: Butt sandskjell, kjennetegn: "Som vanlig sandskjell, men bakenden er rett avskåret («butt») og gaper mye."}
+45: {navn: Kuskjell, kjennetegn: "Stort, tykt og rundt skall med svart til brunt, blankt overflatelag. Kan bli over 500 år. Hjertemuslinger har ribber."}
+46: {navn: Kalveskjell, kjennetegn: "Rundt, flatt og hvitaktig skall med fine, tette vekstringer og uten ribber."}
+47: {navn: Teppeskjell, kjennetegn: "Ovalt skall med fine, kryssende linjer som et vevd teppe, ofte med brunt mønster. Østersjøskjell er mindre, glatt og rosa."}
+48: {navn: Østersjøskjell, kjennetegn: "Lite (2–3 cm), rundt og glatt skall i rosa, hvitt eller gult. Tåler brakkvann."}
+49: {navn: Dammuslinger, kjennetegn: "Store ferskvannsmuslinger med brunt eller grønt skall. De eneste ferskvannsmuslingene i lista.", eksempel: [Anodonta anatina, Anodonta cygnea]}
+50: {navn: Hjertemuslinger, kjennetegn: "Ser ut som et hjerte fra siden, med kraftige ribber som stråler ut. Kamskjell har «ører» ved hengslet.", eksempel: ["Cerastoderma edule | saueskjell", Acanthocardia echinata]}
+51: {navn: Pelemark, kjennetegn: "Ikke en mark, men en musling. Har ormelignende kropp med to små skallplater foran, som den borer ganger i treverk i sjøen med.", eksempel: [Teredo navalis]}
+52: {navn: Sepia, kjennetegn: "Tiarmet blekksprut med bred, flat kropp og finnebrem langs hele kroppen. Det indre skallet (sepiaskallet) er ovalt, hvitt og porøst."}
+53: {navn: Åttearmede blekkspruter, kjennetegn: "Åtte armer, rund sekkformet kropp og ingen lange fangarmer. Har ikke indre skall. Tiarmede blekkspruter har to lange fangarmer.", eksempel: [Eledone cirrhosa, Octopus vulgaris]}
+54: {navn: Leddormer, kjennetegn: "Ormer delt i ringer (segmenter), ofte med børster. Rundormer og slimormer er glatte, uten ringer."}
+55: {navn: Nereis, kjennetegn: "Flerbørstemark som kryper fritt, med mange sidebein med børster og et tydelig hode med følere og kjever. Fjæremark har utydelig hode.", eksempel: [Nereis pelagica, Nereis]}
+56: {navn: Fjæremark, kjennetegn: "Tykk, mørk mark med røde, buskete gjeller midt på kroppen og en tynn hale. Avslører seg med spiralformede sandhauger i fjæra."}
+57: {navn: Posthornmark, kjennetegn: "Bitte lite (2–4 mm), hvitt kalkrør vridd i en flat spiral som et posthorn, på tang. Trekantmarkens rør er lange og rette."}
+58: {navn: Trekantmark, kjennetegn: "Hvitt kalkrør som slynger seg over stein og skjell, med en tydelig kjøl langs ryggen (trekantet tverrsnitt)."}
+59: {navn: Meitemark, kjennetegn: "Rød til brun, ringet mark uten sidebein. Har få, korte børster og et tykt belte (clitellum). Igler har sugeskåler og ingen børster.", eksempel: ["Lumbricus terrestris | stor meitemark", Lumbricus rubellus, Aporrectodea caliginosa]}
+60: {navn: Igler, kjennetegn: "Flate, ringede ormer uten børster, med en sugeskål i hver ende. Beveger seg som en målerlarve.", eksempel: ["Haemopis sanguisuga | hesteigle", "Hirudo medicinalis | blodigle", Erpobdella octoculata]}
+61: {navn: Hjuldyr, kjennetegn: "Mikroskopiske (under 1 mm) flercellede dyr med en krans av flimmerhår foran som ser ut som et hjul som går rundt. Vanlige i ferskvann."}
+62: {navn: Mosdyr, kjennetegn: "Kolonier av bitte små dyr i hver sin lille boks, ofte som et hvitt blondemønster på tare. Hydroider har stilker og begerhylser.", eksempel: [Membranipora membranacea, Electra pilosa, Flustra foliacea]}
+63: {navn: Armføttinger, kjennetegn: "Ligner muslinger, men skallhalvdelene sitter over og under kroppen. Den ene halvdelen er større og har et hull for en stilk («lampeskjell»).", eksempel: [Terebratulina retusa]}
+64: {navn: Rundormer, kjennetegn: "Glatte, runde ormer uten ringer, spisse i begge ender, som slår med kroppen. Leddormer har ringer, og flatormer er flate."}
+65: {navn: Spoleorm, kjennetegn: "Stor (15–35 cm), hvitgul rundorm i tarmen, glatt og spiss i begge ender. Kveis er mye mindre larver i fisk.", eksempel: [Ascaris lumbricoides, Ascaris suum]}
+66: {navn: Kveis, kjennetegn: "Små (1–3 cm), hvite eller rødlige, spiralkveilede rundormlarver i innvollene og fiskekjøttet. Ikke en egen art, men larver."}
+67: {navn: Leddyr, kjennetegn: "Leddelt kropp og leddelte bein, og et hardt skjelett av kitin på utsiden som skiftes når dyret vokser."}
+68: {navn: Havedderkopper, kjennetegn: "Lever i havet. Har en bitteliten kropp med fire par lange bein, så kroppen er nesten bare bein.", eksempel: [Pycnogonum litorale, Nymphon gracile]}
+69: {navn: Korsedderkopp, kjennetegn: "Stor hjulspinner med et hvitt kors av prikker på bakkroppen. Husedderkoppen har ikke kors og spinner traktnett."}
+70: {navn: Stor husedderkopp, kjennetegn: "Stor, brun og hårete, med svært lange bein og traktnett i kroker. Vevkjerringer har kroppen i ett stykke, uten midje."}
+71: {navn: Sebraedderkopp, kjennetegn: "Liten (5–7 mm) hoppeedderkopp med svarte og hvite striper og store øyne foran. Hopper på byttet i stedet for å spinne nett."}
+72: {navn: Midd, kjennetegn: "Små, med kroppen i ett stykke uten midje. Voksne har åtte bein (larvene seks). Edderkopper har to kroppsdeler.", eksempel: ["Ixodes ricinus | flått", "Trombidium holosericeum | fløyelsmidd"]}
+73: {navn: Vevkjerringer, kjennetegn: "Rund kropp i ett stykke og svært lange, tynne bein, med to øyne på en knott. Spinner ikke nett. Stankelbein er et insekt med seks bein.", eksempel: [Phalangium opilio, Mitopus morio]}
+74: {navn: Skorpioner, kjennetegn: "Store gripeklør og en lang, leddet hale med giftbrodd. Mosskorpioner har klør, men ikke hale."}
+75: {navn: Mosskorpioner, kjennetegn: "Bitte små (2–8 mm) med store klør, men uten hale og brodd. Lever i mose og strø.", eksempel: [Neobisium carcinoides, Chelifer cancroides]}
+76: {navn: Skolopendere, kjennetegn: "Flate og raske, med ett beinpar per ledd og giftklør bak hodet. Tusenbein er runde og trege og har to par per ledd.", eksempel: ["Lithobius forficatus | brun steinkryper"]}
+77: {navn: Tusenbein, kjennetegn: "Runde (sylinderformede), trege og med to beinpar per ledd. Ruller seg sammen. Skolopendere er flate og har ett par per ledd.", eksempel: [Ommatoiulus sabulosus, Tachypodoiulus niger]}
+78: {navn: Spretthaler, kjennetegn: "Små (1–5 mm) og vingeløse, med en springgaffel under bakkroppen som de spretter med. Sees ofte på snø.", eksempel: [Orchesella cincta, Hypogastrura socialis]}
+79: {navn: Børstehaler, kjennetegn: "Vingeløse, flate og sølvglinsende med skjell og tre haletråder. Lever innendørs. Døgnfluelarver har gjeller.", eksempel: ["Lepisma saccharinum | sølvkre"]}
+80: {navn: Døgnfluer, kjennetegn: "Voksne holder vingene opp over ryggen og har 2–3 lange haletråder. Larvene har gjelleblader langs bakkroppen og tre haletråder. Steinfluelarver har bare to.", eksempel: [Ephemera danica, Ephemera vulgata]}
+81: {navn: Libeller, kjennetegn: "Kraftige øyenstikkere som holder vingene flatt ut i hvile, med bredere bakvinger enn forvinger. Øynene møtes på toppen av hodet.", eksempel: ["Aeshna juncea | torvlibelle", "Libellula quadrimaculata | firflekklibelle"]}
+82: {navn: Vannymfer, kjennetegn: "Spinkle, med fire like vinger som legges sammen over ryggen i hvile. Øynene står langt fra hverandre. Larvene har tre bladgjeller bakerst.", eksempel: [Calopteryx virgo, Coenagrion hastulatum, Pyrrhosoma nymphula]}
+83: {navn: Kakerlakkdyr, kjennetegn: "Flat, oval kropp med lange antenner, og hodet gjemt under et stort brystskjold. Løper fort. Biller har harde dekkvinger som møtes i en rett søm.", eksempel: ["Blattella germanica | tysk kakerlakk", Ectobius lapponicus]}
+84: {navn: Rettvinger, kjennetegn: "Store hoppebein bakerst og smale, læraktige forvinger. Mange lager lyd (spiller).", eksempel: [Decticus verrucivorus, Omocestus viridulus, Tetrix undulata]}
+85: {navn: Løvgresshopper og sirisser, kjennetegn: "Antennene er lengre enn kroppen, og hunnen har en lang, sabelformet eggleggingsbrodd. Markgresshopper har korte antenner.", eksempel: ["Decticus verrucivorus | vortebiter", Tettigonia viridissima, Metrioptera brachyptera]}
+86: {navn: Markgresshopper, kjennetegn: "Antennene er korte (kortere enn kroppen) og eggleggingsrøret kort. Spiller ved å gni bakbeinet mot vingen.", eksempel: [Omocestus viridulus, Chorthippus brunneus, Myrmeleotettix maculatus]}
+87: {navn: Steinfluer, kjennetegn: "Voksne legger vingene flatt over ryggen og har to haletråder. Larvene har to haletråder og ingen gjelleblader på bakkroppen, til forskjell fra døgnfluelarver.", eksempel: [Dinocras cephalotes, Diura nanseni, Perlodes]}
+88: {navn: Saksedyr, kjennetegn: "Avlang kropp med en tang bakerst og korte dekkvinger. Kortvinger ligner, men har ikke tang.", eksempel: ["Forficula auricularia | øyentvist"]}
+89: {navn: Ekte lus, kjennetegn: "Små, vingeløse og flate parasitter med klør som holder fast i hår. Lopper er flate fra siden og hopper.", eksempel: ["Pediculus humanus | menneskelus"]}
+90: {navn: Nebbmunner, kjennetegn: "Har et sugenebb under hodet som peker bakover mellom beina, og ingen tyggekjever. Biller har kjever."}
+91: {navn: Bladlus, kjennetegn: "Små (1–4 mm), myke og pæreformede, med to små rør bakerst. Lever i kolonier på planter."}
+92: {navn: Breiteger, kjennetegn: "Skjoldformede, med et stort trekantet skjold (skutellum) mellom vingene. Lukter vondt. Forvingene er halvt harde og halvt hinneaktige, til forskjell fra biller.", eksempel: [Palomena prasina, Pentatoma rufipes, Picromerus bidens]}
+93: {navn: Vannløpere, kjennetegn: "Lange, tynne bein. Går oppå vannoverflaten. Ryggsvømmere og buksvømmere er under vannet.", eksempel: [Gerris lacustris, Aquarius najas]}
+94: {navn: Ryggsvømmere, kjennetegn: "Svømmer på ryggen under vannet med lange, åreformede bakbein. Kan stikke. Buksvømmere svømmer på buken.", eksempel: [Notonecta glauca, Notonecta lutea]}
+95: {navn: Buksvømmere, kjennetegn: "Svømmer med buken ned. Flate og brune med fine tverrstriper og korte, skjeformede forbein. Ryggsvømmere svømmer på ryggen."}
+96: {navn: Vannskorpioner, kjennetegn: "Flate og brune med gripende forbein (som klør) og et langt pusterør bakerst. Kan ligne skorpioner, men har seks bein.", eksempel: [Nepa cinerea]}
+97: {navn: Nettvinger, kjennetegn: "Fire like, gjennomsiktige vinger med tett nett av årer, lagt som et tak over kroppen. Gulløye er grønn med gylne øyne. Mudderfluer er brune.", eksempel: [Chrysoperla carnea, Chrysopa perla, Hemerobius]}
+98: {navn: Mudderfluer, kjennetegn: "Brune til svarte med kraftige, mørke vingeårer, og vingene ligger som et tak. Larvene lever i vann og har tråder langs sidene og én haletråd.", eksempel: [Sialis lutaria]}
+99: {navn: Vårfluer, kjennetegn: "Ligner små møll, men har hår (ikke skjell) på vingene, som ligger som et tak, og lange antenner. Larvene bygger hus av sand, stein eller plantebiter."}
+100: {navn: Målere, kjennetegn: "Slanke nattsvermere med brede, tynne vinger som ofte holdes flatt ut. Larvene går ved å lage bue på kroppen. Nattfly er kraftigere."}
+101: {navn: Nattfly, kjennetegn: "Kraftig, hårete kropp og grå eller brune forvinger med en ringflekk og en nyreflekk. Vingene ligger som et tak. Målere er slankere."}
+102: {navn: Tussmørkesvermere, kjennetegn: "Store, torpedoformede sommerfugler med smale, spisse forvinger og lang sugesnabel. Står stille i luften foran blomster. Larvene har et horn bak."}
+103: {navn: Sitronsommerfugl, kjennetegn: "Hannen er sitrongul og hunnen grønnhvit. Vingene har spisse hjørner og en liten oransje prikk, men ingen svarte flekker. Kålsommerfugler er hvite med svart."}
+104: {navn: Dagpåfugløye, kjennetegn: "Rødbrune vinger med store blå og gule øyeflekker i alle fire hjørner, og svart underside."}
+105: {navn: Svalestjert, kjennetegn: "Stor, gul og svart sommerfugl med en blå og rød flekk og «haler» på bakvingene. Den eneste norske dagsommerfuglen med haler."}
+106: {navn: Tistelsommerfugl, kjennetegn: "Laksefarget til oransje med svarte felt og hvite flekker i vingetuppene. Trekker hit fra sør. Admiral er svart med rødt bånd."}
+107: {navn: Blåvinger, kjennetegn: "Små dagsommerfugler. Hannene er ofte blå på oversiden, og undersiden er grå til brun med svarte prikker med hvit ring.", eksempel: ["Polyommatus icarus | tiriltungeblåvinge", Plebejus argus, Cyaniris semiargus]}
+108: {navn: Løpebiller, kjennetegn: "Lange bein og rask gange. Ofte svarte eller metalliske med furer på dekkvingene og kraftige kjever. Vannkalver har svømmebein."}
+109: {navn: Vannkalver, kjennetegn: "Glatte, ovale og flate vannbiller med hårete svømmebein, ofte med gul kant. Buksvømmere (teger) har sugenebb."}
+110: {navn: Kortvinger, kjennetegn: "Lang og smal kropp med svært korte dekkvinger, så det meste av bakkroppen er bar. Løfter ofte bakkroppen. Saksedyr har tang."}
+111: {navn: Smellere, kjennetegn: "Avlange, flate biller som kan smelle seg opp i lufta fra ryggen. Bakhjørnene på brystskjoldet er spisse. Larvene kalles stålorm."}
+112: {navn: Marihøner, kjennetegn: "Runde og hvelvede, ofte røde eller gule med svarte prikker, med korte bein og antenner. Bladbiller er ofte metalliske og mer avlange."}
+113: {navn: Trebukker, kjennetegn: "Avlange biller med svært lange antenner, ofte lengre enn kroppen."}
+114: {navn: Bladbiller, kjennetegn: "Små, ovale og ofte metalliske (grønne, blå, røde), med korte antenner. Marihøner er mer halvkuleformede og prikkete."}
+115: {navn: Skarabider, kjennetegn: "Kraftige, kompakte biller med vifteformede antennetupper (lameller), for eksempel oldenborre og gjødselbiller."}
+116: {navn: Bladvepser, kjennetegn: "Har ingen smal «vepsemidje», for bakkroppen sitter rett på brystet. Larvene ligner sommerfugllarver, men har seks eller flere par bukbein."}
+117: {navn: Maur, kjennetegn: "Smal midje med én eller to knuter og knebøyde antenner. Arbeiderne er vingeløse."}
+118: {navn: Stikkevepser, kjennetegn: "Gule og svarte med smal midje, nesten uten hår. Bretter vingene på langs i hvile. Bier er hårete, og blomsterfluer har to vinger."}
+119: {navn: Honningbier, kjennetegn: "Gulbrune til brune og mindre hårete enn humler, med pollenkurv på bakbeina. Lever i kuber.", eksempel: ["Apis mellifera | honningbie"]}
+120: {navn: Humler, kjennetegn: "Store, tette og svært hårete, ofte stripete i gult, hvitt, svart og oransje. Honningbier er slankere og mindre hårete."}
+121: {navn: Knott, kjennetegn: "Små (2–5 mm), svarte og kompakte, med pukkelrygg og korte antenner. Biter. Stikkmygg er slanke med lange bein."}
+122: {navn: Fjærmygg, kjennetegn: "Ligner stikkmygg, men har ingen stikkesnabel. Hannene har fjæraktige antenner, og de hviler med forbeina løftet. Larvene er ofte røde."}
+123: {navn: Klegg, kjennetegn: "Store, kraftige fluer med store, ofte fargeskimrende øyne. Biter smertefullt."}
+124: {navn: Bremser, kjennetegn: "Hårete fluer som ligner humler, men har bare to vinger og nesten ikke munndeler. Larvene er parasitter i pattedyr, for eksempel reinbrems."}
+125: {navn: Blomsterfluer, kjennetegn: "Gule og svarte som veps, men har bare to vinger, store øyne, korte antenner og ingen smal midje. Står stille i lufta."}
+126: {navn: Husfluer, kjennetegn: "Grå, med fire mørke lengdestriper på brystet, og ikke metalliske. Spyfluer er metallisk blå eller grønne.", eksempel: ["Musca domestica | husflue"]}
+127: {navn: Spyfluer, kjennetegn: "Metallisk blå eller grønne, litt større og kraftigere enn husfluer. Legger egg i kjøtt og åtsler."}
+128: {navn: Stikkmygg, kjennetegn: "Slanke, med lange bein og en lang stikkesnabel. Fjærmygg har ikke snabel, og knott er korte og kompakte."}
+129: {navn: Storstankelbein, kjennetegn: "Svært lange, skjøre bein og en lang, smal kropp, med en V-formet fure på brystet. Stikker ikke. Vevkjerringer har åtte bein."}
+130: {navn: Lopper, kjennetegn: "Små (1–4 mm) og vingeløse, flate fra siden, med kraftige hoppebein. Lus er flate ovenfra og hopper ikke.", eksempel: [Ceratophyllus gallinae, Ctenocephalides felis, Pulex irritans]}
+131: {navn: Daphnia, kjennetegn: "Små (1–5 mm), gjennomsiktige krepsdyr med skall over kroppen, ett stort øye og greinete antenner de hopper med. Muslingekreps er helt lukket i et toklaffet skall.", eksempel: [Daphnia]}
+132: {navn: Muslingekreps, kjennetegn: "Bitte små krepsdyr inne i et toklaffet skall som ligner en minimusling, der beina stikker ut mellom skallene."}
+133: {navn: Hoppekreps, kjennetegn: "Små (1–2 mm), dråpeformede, med ett øye midt på hodet og lange antenner, uten skall. Hunnene bærer eggsekker."}
+134: {navn: Rankefotinger, kjennetegn: "Fastsittende krepsdyr inne i kalkplater som fanger mat med fjæraktige bein. Kan ligne bløtdyr, men har leddete bein."}
+135: {navn: Andeskjell, kjennetegn: "Rankefotinger på en lang, bøyelig stilk, med flate hvite kalkplater. Henger på drivved og bøyer. Rur sitter rett på underlaget.", eksempel: [Lepas anatifera]}
+136: {navn: Rur, kjennetegn: "Kjegleformede kalkskall uten stilk, med et lokk av plater i toppen. Dekker steiner i fjæra. Albuesnegl har ett helt skall uten åpning.", eksempel: [Semibalanus balanoides, Balanus crenatus]}
+137: {navn: Tanglus/isopoder, kjennetegn: "Flate ovenfra, med sju like beinpar. Tanglus lever i sjøen og skrukketroll på land. Tanglopper er flate fra siden.", eksempel: [Idotea balthica, Ligia oceanica, Oniscus asellus]}
+138: {navn: Tanglopper, kjennetegn: "Flate fra siden med buet kropp. Ligger ofte på siden og hopper. Tanglus er flate ovenfra.", eksempel: [Gammarus oceanicus, Gammarus lacustris, Talitrus saltator]}
+139: {navn: Krill, kjennetegn: "Gjennomsiktige, rekelignende, med fjæraktige gjeller synlige under skallet og røde lysorganer. Har ikke klør.", eksempel: ["Meganyctiphanes norvegica | storkrill"]}
+140: {navn: Dypvannsreke, kjennetegn: "Rød eller rosa reke med langt, tannet pannehorn. Lever på dypt vann. Strandreker er gjennomsiktige med striper."}
+141: {navn: Sandreker, kjennetegn: "Flat, sandfarget, grå til brun reke med svært kort pannehorn og et første beinpar som ender i en krok. Strandreker har langt pannehorn.", eksempel: [Crangon crangon]}
+142: {navn: Strandreker, kjennetegn: "Gjennomsiktige med mørke striper og et langt pannehorn med tenner både over og under. Sandreker har nesten ikke pannehorn.", eksempel: [Palaemon elegans, Palaemon adspersus]}
+143: {navn: Hummer, kjennetegn: "Blåsvart (rød når den er kokt), med store, ulike klør (en knuseklo og en kutteklo). Sjøkreps er smal og oransje med tynne klør."}
+144: {navn: Sjøkreps, kjennetegn: "Smal og lyst oransje, med lange, smale, kantete klør og store nyreformede øyne. Hummeren har store, tunge klør."}
+145: {navn: Edelkreps, kjennetegn: "Ferskvannskreps som ligner en liten hummer, brun til grønn med rød underside på klørne. Signalkreps (fremmed art) har en hvit flekk i kloleddet."}
+146: {navn: Strandkrabbe, kjennetegn: "Grønnlig skall med fem tagger på hver side bak øynene. Vanligste krabbe i fjæra. Taskekrabben er rødbrun med bølget kant."}
+147: {navn: Pyntekrabbe, kjennetegn: "Pæreformet skall og lange, tynne bein («edderkoppkrabbe»), ofte pyntet med alger og svamp. Trollkrabbe er stor og svært pigget.", eksempel: [Hyas araneus, Hyas coarctatus]}
+148: {navn: Taskekrabbe, kjennetegn: "Stor, rødbrun og oval, med bølget kant som en paikant og svarte spisser på de kraftige klørne. Strandkrabben er grønnlig og har tagger."}
+149: {navn: Trollkrabbe, kjennetegn: "Stor, rød til oransje og full av pigger. I samme familie som kongekrabbe, og bare tre par gangbein synes. Pyntekrabbe er glattere."}
+150: {navn: Zoéalarve, kjennetegn: "Planktonlarve hos krabber og reker. Gjennomsiktig, med store øyne, langt pannehorn (ofte også et ryggpigg) og bøyd bakkropp."}
+151: {navn: Naupliuslarve, kjennetegn: "Første larvestadium hos krepsdyr. Bitte liten, uten ledd, med tre par lemmer og ett øye midt på."}
+152: {navn: Eremittkreps, kjennetegn: "Myk, spiralvridd bakkropp som gjemmes i et tomt sneglehus, og ulike store klør.", eksempel: [Pagurus bernhardus]}
+153: {navn: Trollhummer, kjennetegn: "Flat, hummeraktig kreps med bakkroppen bøyd inn under seg, lange klør og tverrfurer på skallet. Sjøkreps har rett bakkropp.", eksempel: [Galathea strigosa, Galathea squamifera]}
+154: {navn: Pigghuder, kjennetegn: "Femtallig symmetri, kalkskjelett med pigger og sugeføtter (ambulakralføtter)."}
+155: {navn: Korstroll, kjennetegn: "Fem armer, oransje til brun, med rader av små hvite pigger. Armene går jevnt over i kroppen. Slangestjerner har tynne armer fra en rund skive."}
+156: {navn: Slangestjerner, kjennetegn: "Liten, rund og flat skive med fem lange, tynne og bevegelige armer som er tydelig adskilt fra skiva.", eksempel: [Ophiocomina nigra, Ophiothrix fragilis, Ophiura ophiura]}
+157: {navn: Sjøliljer, kjennetegn: "Fjæraktige armer (ofte ti) som filtrerer vannet, og korte gripetråder eller en stilk under.", eksempel: [Antedon petasus, Antedon bifida]}
+158: {navn: Drøbakksjøpiggsvin, kjennetegn: "Grønnlig og litt flattrykt, med korte, tette pigger. Langpiggsjøpiggsvinet har lange, tynne pigger."}
+159: {navn: Langpiggsjøpiggsvin, kjennetegn: "Rosa til rødlig, med lange, tynne og glatte pigger."}
+160: {navn: Sandsjømus, kjennetegn: "Hjerteformet og gulbrun, med tette, korte og myke pigger som ligger langs kroppen. Det hvite, skjøre skallet skylles ofte i land."}
+161: {navn: Sjøpølser, kjennetegn: "Pølseformet, myk kropp med læraktig hud og en krans av tentakler rundt munnen. Har ingen armer.", eksempel: [Parastichopus tremulus, Cucumaria frondosa]}
+162: {navn: Pilormer, kjennetegn: "Gjennomsiktige, pilformede planktondyr med sidefinner og halefinne, og gripekroker ved munnen.", eksempel: [Parasagitta elegans]}

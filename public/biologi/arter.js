@@ -11,7 +11,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Porifera"
+  "kjennetegn": "Fastsittende dyr uten organer og nerver, med kropp full av små porer og noen større åpninger. Sjøpunger ligner, men har bare to tydelige åpninger.",
+  "bilde": [
+   "Porifera"
+  ]
  },
  {
   "id": 1,
@@ -29,7 +32,21 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Calcarea"
+  "kjennetegn": "Små (ofte under 5 cm), hvite til gråaktige og ofte vase- eller rørformede, med én åpning på toppen. Nålene er av kalk, så de kjennes stikkete og ikke myke.",
+  "eksempel": [
+   {
+    "la": "Sycon ciliatum",
+    "no": null
+   },
+   {
+    "la": "Leucosolenia",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Sycon ciliatum",
+   "Leucosolenia"
+  ]
  },
  {
   "id": 2,
@@ -46,7 +63,10 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Hexactinellida"
+  "kjennetegn": "Har seksstrålte nåler av kisel som danner et fint «glassgitter». Lever på dypt vann og er ofte vase- eller rørformede.",
+  "bilde": [
+   "Hexactinellida"
+  ]
  },
  {
   "id": 3,
@@ -71,7 +91,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Halichondria panicea"
+  "kjennetegn": "Grønn til gul skorpe på stein og tang i fjæra, med små «vulkankratre» (åpninger). Lukter krutt når den knuses.",
+  "bilde": [
+   "Halichondria panicea"
+  ]
  },
  {
   "id": 4,
@@ -85,7 +108,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cnidaria"
+  "kjennetegn": "Radiærsymmetriske, med nesleceller og én kroppsåpning omgitt av tentakler. Finnes som polypp eller manet. Ribbemaneter har ikke nesleceller, men kamrader.",
+  "bilde": [
+   "Cnidaria"
+  ]
  },
  {
   "id": 5,
@@ -110,7 +136,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Dynamena pumila"
+  "kjennetegn": "Liten hydroide med korte, stive stilker på grisetang og blæretang. Begerhylsene sitter parvis rett overfor hverandre. Hos siksakhår sitter de vekselvis i siksak.",
+  "bilde": [
+   "Dynamena pumila"
+  ]
  },
  {
   "id": 6,
@@ -135,7 +164,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Clava multicornis"
+  "kjennetegn": "Tuer av rosa til røde, nakne polypper (uten hylse) på tang, med mange trådtentakler spredt over hele hodet. Tubularia har to tentakelkranser.",
+  "bilde": [
+   "Clava multicornis"
+  ]
  },
  {
   "id": 7,
@@ -160,7 +192,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Laomedea flexuosa"
+  "kjennetegn": "Buskformet hydroide der stilken knekker i siksak, og begerhylsene sitter vekselvis på hver side. Hos Dynamena sitter de parvis.",
+  "bilde": [
+   "Laomedea flexuosa"
+  ]
  },
  {
   "id": 8,
@@ -181,7 +216,16 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Hydra"
+  "kjennetegn": "Liten (få mm) polypp i ferskvann uten manetstadium. Har en enkel stilk med 5–10 lange tentakler og formerer seg ofte med knopper. Er den eneste ferskvannsarten blant nesledyrene i lista.",
+  "eksempel": [
+   {
+    "la": "Hydra",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Hydra"
+  ]
  },
  {
   "id": 9,
@@ -202,7 +246,16 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Tubularia"
+  "kjennetegn": "Lange, rørformede stilker med rosa til røde polypphoder. Hodet har to tentakelkranser: en ytre med lange og en indre med korte tentakler.",
+  "eksempel": [
+   {
+    "la": "Tubularia indivisa",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Tubularia indivisa"
+  ]
  },
  {
   "id": 10,
@@ -227,7 +280,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Aurelia aurita"
+  "kjennetegn": "Gjennomsiktig skjerm med fire lilla ringer (kjønnskjertler) som et firkløver, og korte, tynne kanttråder. Brennmaneten er rødbrun med lange tråder.",
+  "bilde": [
+   "Aurelia aurita"
+  ]
  },
  {
   "id": 11,
@@ -252,7 +308,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cyanea capillata"
+  "kjennetegn": "Stor, rødbrun til oransje manet med svært lange tentakler i knipper under skjermen. Brenner kraftig. Glassmaneten er gjennomsiktig og har fire ringer.",
+  "bilde": [
+   "Cyanea capillata"
+  ]
  },
  {
   "id": 12,
@@ -281,7 +340,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Actinia equina"
+  "kjennetegn": "Glatt, blank og oftest rød anemone i fjæra, med en rad blå prikker under tentakelkransen. Blir til en «geléklump» ved lavvann. Den har ingen vorter på foten.",
+  "bilde": [
+   "Actinia equina"
+  ]
  },
  {
   "id": 13,
@@ -304,7 +366,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Scleractinia"
+  "kjennetegn": "Har hardt, hvitt kalkskjelett. I Norge er øyekorall den viktigste, og den bygger korallrev på dypt vann. Dødningehånd og sjøfjær har ikke kalkskjelett.",
+  "eksempel": [
+   {
+    "la": "Desmophyllum pertusum",
+    "no": "øyekorall"
+   },
+   {
+    "la": "Caryophyllia smithii",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Desmophyllum pertusum",
+   "Caryophyllia smithii"
+  ]
  },
  {
   "id": 14,
@@ -329,7 +405,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Alcyonium digitatum"
+  "kjennetegn": "Myk, kjøttfull koloni (hvit eller oransje) formet som tykke fingre eller en hanske, dekket av små polypper med åtte tentakler. Har ikke kalkskjelett.",
+  "bilde": [
+   "Alcyonium digitatum"
+  ]
  },
  {
   "id": 15,
@@ -351,7 +430,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pennatulacea"
+  "kjennetegn": "Fjær- eller pinneformet koloni som står i bløtbunn med en kjøttfull stilk. Polyppene sitter på sidegrener eller langs en akse.",
+  "eksempel": [
+   {
+    "la": "Pennatula phosphorea",
+    "no": null
+   },
+   {
+    "la": "Funiculina quadrangularis",
+    "no": null
+   },
+   {
+    "la": "Virgularia mirabilis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Pennatula phosphorea",
+   "Funiculina quadrangularis",
+   "Virgularia mirabilis"
+  ]
  },
  {
   "id": 16,
@@ -364,7 +462,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ctenophora"
+  "kjennetegn": "Gjennomsiktige, med åtte rader av flimmerhår (kamrader) som skimrer i regnbuefarger. De har ikke nesleceller og brenner ikke, i motsetning til maneter.",
+  "bilde": [
+   "Ctenophora"
+  ]
  },
  {
   "id": 17,
@@ -384,7 +485,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Bolinopsis infundibulum"
+  "kjennetegn": "Stor (opptil 15 cm), sammentrykt ribbemanet med to store munnlapper (lober) og uten lange fangtråder. Lobene er glatte, mens amerikansk lobemanet har vorter.",
+  "bilde": [
+   "Bolinopsis infundibulum"
+  ]
  },
  {
   "id": 18,
@@ -404,7 +508,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Mnemiopsis leidyi"
+  "kjennetegn": "Fremmed art som ligner lobekammanet. Kjennes på små vorter (papiller) på kroppen og dype furer mellom lobene helt opp mot toppen.",
+  "bilde": [
+   "Mnemiopsis leidyi"
+  ]
  },
  {
   "id": 19,
@@ -424,7 +531,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pleurobrachia pileus"
+  "kjennetegn": "Liten (1–2 cm) og rund som et stikkelsbær, med åtte kamrader. Har to lange, greinete fangtråder som kan trekkes inn i lommer.",
+  "bilde": [
+   "Pleurobrachia pileus"
+  ]
  },
  {
   "id": 20,
@@ -438,7 +548,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Platyhelminthes"
+  "kjennetegn": "Flate ormer uten segmenter og uten kroppshule, og tarmen har bare én åpning. Slimormer har snabel og anus, og leddormer har ringer.",
+  "bilde": [
+   "Platyhelminthes"
+  ]
  },
  {
   "id": 21,
@@ -456,7 +569,26 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "wiki:Turbellaria"
+  "kjennetegn": "Frittlevende flatormer som glir på flimmerhår. Ferskvannsplanarier har trekantet hode med to øyeflekker. Igler har sugeskåler og ringer.",
+  "eksempel": [
+   {
+    "la": "Dendrocoelum lacteum",
+    "no": null
+   },
+   {
+    "la": "Polycelis nigra",
+    "no": null
+   },
+   {
+    "la": "Prostheceraeus vittatus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Dendrocoelum lacteum",
+   "Polycelis nigra",
+   "Prostheceraeus vittatus"
+  ]
  },
  {
   "id": 22,
@@ -474,7 +606,16 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Trematoda"
+  "kjennetegn": "Parasittiske, bladformede flatormer med to sugeskåler: en rundt munnen og en på buken. Bendelormer er lange og leddelte.",
+  "eksempel": [
+   {
+    "la": "Fasciola hepatica",
+    "no": "leverikte"
+   }
+  ],
+  "bilde": [
+   "Fasciola hepatica"
+  ]
  },
  {
   "id": 23,
@@ -492,7 +633,26 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cestoda"
+  "kjennetegn": "Lange, båndformede tarmparasitter med et lite hode med kroker eller sugegroper, og en lang rekke ledd. Har ikke tarm.",
+  "eksempel": [
+   {
+    "la": "Diphyllobothrium latum",
+    "no": null
+   },
+   {
+    "la": "Taenia saginata",
+    "no": null
+   },
+   {
+    "la": "Schistocephalus solidus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Diphyllobothrium latum",
+   "Taenia saginata",
+   "Schistocephalus solidus"
+  ]
  },
  {
   "id": 24,
@@ -506,7 +666,26 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Nemertea"
+  "kjennetegn": "Lange, glatte og ofte fargerike ormer uten ringer og børster. Har en lang snabel de kan skyte ut. Flatormer er kortere, og leddormer har ringer.",
+  "eksempel": [
+   {
+    "la": "Lineus longissimus",
+    "no": null
+   },
+   {
+    "la": "Lineus ruber",
+    "no": null
+   },
+   {
+    "la": "Tubulanus annulatus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Lineus longissimus",
+   "Lineus ruber",
+   "Tubulanus annulatus"
+  ]
  },
  {
   "id": 25,
@@ -519,7 +698,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Mollusca"
+  "kjennetegn": "Myk kropp uten ledd, med fot, innvoller og en kappe som ofte lager skall av kalk. Armføttinger ligner muslinger, men har skallene over og under kroppen.",
+  "bilde": [
+   "Mollusca"
+  ]
  },
  {
   "id": 26,
@@ -536,7 +718,21 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Polyplacophora"
+  "kjennetegn": "Flat og avlang kropp med åtte skallplater som overlapper som takstein, omgitt av et belte. Suger seg fast på stein.",
+  "eksempel": [
+   {
+    "la": "Lepidochitona cinerea",
+    "no": null
+   },
+   {
+    "la": "Tonicella rubra",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Lepidochitona cinerea",
+   "Tonicella rubra"
+  ]
  },
  {
   "id": 27,
@@ -560,7 +756,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Patella vulgata"
+  "kjennetegn": "Kjegleformet skall som ikke er spiralvridd, med ribber som stråler ut fra toppen. Sitter fast på stein. Rur har plater og åpning på toppen.",
+  "bilde": [
+   "Patella vulgata"
+  ]
  },
  {
   "id": 28,
@@ -582,7 +781,26 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Littorina"
+  "kjennetegn": "Små (1–3 cm), runde snegler i fjæra med tykt skall og rund munning uten kanal. Purpursnegl er spissere og har et lite hakk i munningen.",
+  "eksempel": [
+   {
+    "la": "Littorina littorea",
+    "no": null
+   },
+   {
+    "la": "Littorina obtusata",
+    "no": null
+   },
+   {
+    "la": "Littorina saxatilis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Littorina littorea",
+   "Littorina obtusata",
+   "Littorina saxatilis"
+  ]
  },
  {
   "id": 29,
@@ -606,7 +824,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Nucella lapillus"
+  "kjennetegn": "Spiss, hvit, gul eller stripete snegl med spiralribber. Munningen har et kort hakk (sifonkanal) og tenner på innsiden. Spiser rur og blåskjell.",
+  "bilde": [
+   "Nucella lapillus"
+  ]
  },
  {
   "id": 30,
@@ -630,7 +851,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Buccinum undatum"
+  "kjennetegn": "Stor snegl (opptil 10–12 cm) med bølgete tverribber og vid munning med en kort kanal. Eggklumpene, som ligner skumgummi, skylles ofte i land.",
+  "bilde": [
+   "Buccinum undatum"
+  ]
  },
  {
   "id": 31,
@@ -654,7 +878,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Aporrhais pespelecani"
+  "kjennetegn": "Spiss snegl der ytterleppen er bredt utvidet med «fingre», som en fuglefot. Ingen andre snegler i lista har det.",
+  "bilde": [
+   "Aporrhais pespelecani"
+  ]
  },
  {
   "id": 32,
@@ -675,7 +902,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Thecosomata"
+  "kjennetegn": "Små snegler som svømmer i planktonet, der foten er blitt til to «vinger». Noen har tynt skall, mens sjøengel er naken.",
+  "eksempel": [
+   {
+    "la": "Clione limacina",
+    "no": "sjøengel"
+   },
+   {
+    "la": "Limacina helicina",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Clione limacina",
+   "Limacina helicina"
+  ]
  },
  {
   "id": 33,
@@ -699,7 +940,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Arion ater"
+  "kjennetegn": "Stor (10–15 cm) snegl uten skall, ofte helt svart, med grove rynker på ryggen og et skjold med pustehull på høyre side. Brunskogsnegl er brun eller oransje.",
+  "bilde": [
+   "Arion ater"
+  ]
  },
  {
   "id": 34,
@@ -721,7 +965,21 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cepaea"
+  "kjennetegn": "Landsnegl med rundt gult, rosa eller brunt skall, ofte med mørke spiralbånd. Hagesnegl har lys (hvit) munningskant, mens lundsnegl har mørk.",
+  "eksempel": [
+   {
+    "la": "Cepaea hortensis",
+    "no": null
+   },
+   {
+    "la": "Cepaea nemoralis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Cepaea hortensis",
+   "Cepaea nemoralis"
+  ]
  },
  {
   "id": 35,
@@ -742,7 +1000,21 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Lymnaeidae"
+  "kjennetegn": "Ferskvannssnegler med tynt, høyt og høyrevridd skall, og flate, trekantede følehorn. Blæresnegler er venstrevridde, og skivesnegler er flate.",
+  "eksempel": [
+   {
+    "la": "Lymnaea stagnalis",
+    "no": "stor damsnegl"
+   },
+   {
+    "la": "Radix balthica",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Lymnaea stagnalis",
+   "Radix balthica"
+  ]
  },
  {
   "id": 36,
@@ -759,7 +1031,16 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Scaphopoda"
+  "kjennetegn": "Rørformet, svakt bøyd skall som er åpent i begge ender, som en liten elefantstøttann. Trekantmarkens rør sitter fast på stein.",
+  "eksempel": [
+   {
+    "la": "Antalis entalis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Antalis entalis"
+  ]
  },
  {
   "id": 37,
@@ -783,7 +1064,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Mytilus edulis"
+  "kjennetegn": "Blåsvart skall med spissen (umbo) helt fremst. Sitter i klaser festet med tråder. O-skjell er større og har spissen litt bak fremre ende.",
+  "bilde": [
+   "Mytilus edulis"
+  ]
  },
  {
   "id": 38,
@@ -807,7 +1091,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Modiolus modiolus"
+  "kjennetegn": "Større og tykkere enn blåskjell (opptil 20 cm), brunlig og ofte med hårete hud. Spissen (umbo) sitter et lite stykke bak den fremre enden.",
+  "bilde": [
+   "Modiolus modiolus"
+  ]
  },
  {
   "id": 39,
@@ -831,7 +1118,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pecten maximus"
+  "kjennetegn": "Stort (10–15 cm), med brede ribber. Den ene skallhalvdelen er flat og den andre buet, og «ørene» ved hengslet er like store.",
+  "bilde": [
+   "Pecten maximus"
+  ]
  },
  {
   "id": 40,
@@ -856,7 +1146,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Chlamys islandica"
+  "kjennetegn": "Mindre kamskjell med mange fine, ru ribber og ulikt store ører. Begge skallhalvdelene er svakt buet, ofte rødlige eller oransje.",
+  "bilde": [
+   "Chlamys islandica"
+  ]
  },
  {
   "id": 41,
@@ -880,7 +1173,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ostrea edulis"
+  "kjennetegn": "Rundt, flatt og flassete skall der den ene halvdelen er helt flat. Stillehavsøsters er avlang og har dype, bølgete folder.",
+  "bilde": [
+   "Ostrea edulis"
+  ]
  },
  {
   "id": 42,
@@ -906,7 +1202,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Crassostrea gigas"
+  "kjennetegn": "Fremmed art med avlangt, tykt skall med kraftige bølgefolder og skarp kant. Flatøsters er rundere og flatere.",
+  "bilde": [
+   "Crassostrea gigas"
+  ]
  },
  {
   "id": 43,
@@ -930,7 +1229,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Mya arenaria"
+  "kjennetegn": "Ovalt, gråhvitt skall som gaper litt i bakenden. Lever nedgravd med lang hevert. Butt sandskjell har bakenden rett avskåret.",
+  "bilde": [
+   "Mya arenaria"
+  ]
  },
  {
   "id": 44,
@@ -954,7 +1256,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Mya truncata"
+  "kjennetegn": "Som vanlig sandskjell, men bakenden er rett avskåret («butt») og gaper mye.",
+  "bilde": [
+   "Mya truncata"
+  ]
  },
  {
   "id": 45,
@@ -978,7 +1283,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Arctica islandica"
+  "kjennetegn": "Stort, tykt og rundt skall med svart til brunt, blankt overflatelag. Kan bli over 500 år. Hjertemuslinger har ribber.",
+  "bilde": [
+   "Arctica islandica"
+  ]
  },
  {
   "id": 46,
@@ -1003,7 +1311,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Lucinoma borealis"
+  "kjennetegn": "Rundt, flatt og hvitaktig skall med fine, tette vekstringer og uten ribber.",
+  "bilde": [
+   "Lucinoma borealis"
+  ]
  },
  {
   "id": 47,
@@ -1027,7 +1338,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Venerupis corrugata"
+  "kjennetegn": "Ovalt skall med fine, kryssende linjer som et vevd teppe, ofte med brunt mønster. Østersjøskjell er mindre, glatt og rosa.",
+  "bilde": [
+   "Venerupis corrugata"
+  ]
  },
  {
   "id": 48,
@@ -1051,7 +1365,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Limecola balthica"
+  "kjennetegn": "Lite (2–3 cm), rundt og glatt skall i rosa, hvitt eller gult. Tåler brakkvann.",
+  "bilde": [
+   "Limecola balthica"
+  ]
  },
  {
   "id": 49,
@@ -1072,7 +1389,21 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Unionidae"
+  "kjennetegn": "Store ferskvannsmuslinger med brunt eller grønt skall. De eneste ferskvannsmuslingene i lista.",
+  "eksempel": [
+   {
+    "la": "Anodonta anatina",
+    "no": null
+   },
+   {
+    "la": "Anodonta cygnea",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Anodonta anatina",
+   "Anodonta cygnea"
+  ]
  },
  {
   "id": 50,
@@ -1093,7 +1424,21 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cardiidae"
+  "kjennetegn": "Ser ut som et hjerte fra siden, med kraftige ribber som stråler ut. Kamskjell har «ører» ved hengslet.",
+  "eksempel": [
+   {
+    "la": "Cerastoderma edule",
+    "no": "saueskjell"
+   },
+   {
+    "la": "Acanthocardia echinata",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Cerastoderma edule",
+   "Acanthocardia echinata"
+  ]
  },
  {
   "id": 51,
@@ -1114,7 +1459,16 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Teredinidae"
+  "kjennetegn": "Ikke en mark, men en musling. Har ormelignende kropp med to små skallplater foran, som den borer ganger i treverk i sjøen med.",
+  "eksempel": [
+   {
+    "la": "Teredo navalis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Teredo navalis"
+  ]
  },
  {
   "id": 52,
@@ -1138,7 +1492,10 @@ window.ARTER = [
   "hoved": "stadium",
   "stadium": "Sepia/Sepiaskall",
   "merknad": "Sepiaskallet er det indre skallet til sepiablekkspruten.",
-  "bilde": "Sepia officinalis"
+  "kjennetegn": "Tiarmet blekksprut med bred, flat kropp og finnebrem langs hele kroppen. Det indre skallet (sepiaskallet) er ovalt, hvitt og porøst.",
+  "bilde": [
+   "Sepia officinalis"
+  ]
  },
  {
   "id": 53,
@@ -1159,7 +1516,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Octopoda"
+  "kjennetegn": "Åtte armer, rund sekkformet kropp og ingen lange fangarmer. Har ikke indre skall. Tiarmede blekkspruter har to lange fangarmer.",
+  "eksempel": [
+   {
+    "la": "Eledone cirrhosa",
+    "no": null
+   },
+   {
+    "la": "Octopus vulgaris",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Eledone cirrhosa",
+   "Octopus vulgaris"
+  ]
  },
  {
   "id": 54,
@@ -1172,7 +1543,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Annelida"
+  "kjennetegn": "Ormer delt i ringer (segmenter), ofte med børster. Rundormer og slimormer er glatte, uten ringer.",
+  "bilde": [
+   "Annelida"
+  ]
  },
  {
   "id": 55,
@@ -1193,7 +1567,21 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Nereis"
+  "kjennetegn": "Flerbørstemark som kryper fritt, med mange sidebein med børster og et tydelig hode med følere og kjever. Fjæremark har utydelig hode.",
+  "eksempel": [
+   {
+    "la": "Nereis pelagica",
+    "no": null
+   },
+   {
+    "la": "Nereis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Nereis pelagica",
+   "Nereis"
+  ]
  },
  {
   "id": 56,
@@ -1217,7 +1605,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Arenicola marina"
+  "kjennetegn": "Tykk, mørk mark med røde, buskete gjeller midt på kroppen og en tynn hale. Avslører seg med spiralformede sandhauger i fjæra.",
+  "bilde": [
+   "Arenicola marina"
+  ]
  },
  {
   "id": 57,
@@ -1241,7 +1632,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Spirorbis spirorbis"
+  "kjennetegn": "Bitte lite (2–4 mm), hvitt kalkrør vridd i en flat spiral som et posthorn, på tang. Trekantmarkens rør er lange og rette.",
+  "bilde": [
+   "Spirorbis spirorbis"
+  ]
  },
  {
   "id": 58,
@@ -1265,7 +1659,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Spirobranchus triqueter"
+  "kjennetegn": "Hvitt kalkrør som slynger seg over stein og skjell, med en tydelig kjøl langs ryggen (trekantet tverrsnitt).",
+  "bilde": [
+   "Spirobranchus triqueter"
+  ]
  },
  {
   "id": 59,
@@ -1292,7 +1689,26 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Lumbricidae"
+  "kjennetegn": "Rød til brun, ringet mark uten sidebein. Har få, korte børster og et tykt belte (clitellum). Igler har sugeskåler og ingen børster.",
+  "eksempel": [
+   {
+    "la": "Lumbricus terrestris",
+    "no": "stor meitemark"
+   },
+   {
+    "la": "Lumbricus rubellus",
+    "no": null
+   },
+   {
+    "la": "Aporrectodea caliginosa",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Lumbricus terrestris",
+   "Lumbricus rubellus",
+   "Aporrectodea caliginosa"
+  ]
  },
  {
   "id": 60,
@@ -1314,7 +1730,26 @@ window.ARTER = [
   "hoved": "underklasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Hirudinea"
+  "kjennetegn": "Flate, ringede ormer uten børster, med en sugeskål i hver ende. Beveger seg som en målerlarve.",
+  "eksempel": [
+   {
+    "la": "Haemopis sanguisuga",
+    "no": "hesteigle"
+   },
+   {
+    "la": "Hirudo medicinalis",
+    "no": "blodigle"
+   },
+   {
+    "la": "Erpobdella octoculata",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Haemopis sanguisuga",
+   "Hirudo medicinalis",
+   "Erpobdella octoculata"
+  ]
  },
  {
   "id": 61,
@@ -1327,7 +1762,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": "Et sted i boka står det Rotatoria i parantes bak Hjuldyr, som er feil",
-  "bilde": "Rotifera"
+  "kjennetegn": "Mikroskopiske (under 1 mm) flercellede dyr med en krans av flimmerhår foran som ser ut som et hjul som går rundt. Vanlige i ferskvann.",
+  "bilde": [
+   "Rotifera"
+  ]
  },
  {
   "id": 62,
@@ -1340,7 +1778,26 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Bryozoa"
+  "kjennetegn": "Kolonier av bitte små dyr i hver sin lille boks, ofte som et hvitt blondemønster på tare. Hydroider har stilker og begerhylser.",
+  "eksempel": [
+   {
+    "la": "Membranipora membranacea",
+    "no": null
+   },
+   {
+    "la": "Electra pilosa",
+    "no": null
+   },
+   {
+    "la": "Flustra foliacea",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Membranipora membranacea",
+   "Electra pilosa",
+   "Flustra foliacea"
+  ]
  },
  {
   "id": 63,
@@ -1353,7 +1810,16 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Brachiopoda"
+  "kjennetegn": "Ligner muslinger, men skallhalvdelene sitter over og under kroppen. Den ene halvdelen er større og har et hull for en stilk («lampeskjell»).",
+  "eksempel": [
+   {
+    "la": "Terebratulina retusa",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Terebratulina retusa"
+  ]
  },
  {
   "id": 64,
@@ -1366,7 +1832,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Nematoda"
+  "kjennetegn": "Glatte, runde ormer uten ringer, spisse i begge ender, som slår med kroppen. Leddormer har ringer, og flatormer er flate.",
+  "bilde": [
+   "Nematoda"
+  ]
  },
  {
   "id": 65,
@@ -1384,7 +1853,21 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ascaris"
+  "kjennetegn": "Stor (15–35 cm), hvitgul rundorm i tarmen, glatt og spiss i begge ender. Kveis er mye mindre larver i fisk.",
+  "eksempel": [
+   {
+    "la": "Ascaris lumbricoides",
+    "no": null
+   },
+   {
+    "la": "Ascaris suum",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Ascaris lumbricoides",
+   "Ascaris suum"
+  ]
  },
  {
   "id": 66,
@@ -1397,7 +1880,10 @@ window.ARTER = [
   "hoved": "stadium",
   "stadium": "Kveis",
   "merknad": "Larver av rundorm, ikke egen taksonomisk gruppe Kveis er larver av rundormen Anisakis (kveisorm) som lever i fisk.",
-  "bilde": "Anisakis simplex"
+  "kjennetegn": "Små (1–3 cm), hvite eller rødlige, spiralkveilede rundormlarver i innvollene og fiskekjøttet. Ikke en egen art, men larver.",
+  "bilde": [
+   "Anisakis simplex"
+  ]
  },
  {
   "id": 67,
@@ -1410,7 +1896,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Arthropoda"
+  "kjennetegn": "Leddelt kropp og leddelte bein, og et hardt skjelett av kitin på utsiden som skiftes når dyret vokser.",
+  "bilde": [
+   "Arthropoda"
+  ]
  },
  {
   "id": 68,
@@ -1430,7 +1919,21 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pycnogonida"
+  "kjennetegn": "Lever i havet. Har en bitteliten kropp med fire par lange bein, så kroppen er nesten bare bein.",
+  "eksempel": [
+   {
+    "la": "Pycnogonum litorale",
+    "no": null
+   },
+   {
+    "la": "Nymphon gracile",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Pycnogonum litorale",
+   "Nymphon gracile"
+  ]
  },
  {
   "id": 69,
@@ -1458,7 +1961,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Araneus diadematus"
+  "kjennetegn": "Stor hjulspinner med et hvitt kors av prikker på bakkroppen. Husedderkoppen har ikke kors og spinner traktnett.",
+  "bilde": [
+   "Araneus diadematus"
+  ]
  },
  {
   "id": 70,
@@ -1486,7 +1992,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Eratigena atrica"
+  "kjennetegn": "Stor, brun og hårete, med svært lange bein og traktnett i kroker. Vevkjerringer har kroppen i ett stykke, uten midje.",
+  "bilde": [
+   "Eratigena atrica"
+  ]
  },
  {
   "id": 71,
@@ -1515,7 +2024,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Salticus scenicus"
+  "kjennetegn": "Liten (5–7 mm) hoppeedderkopp med svarte og hvite striper og store øyne foran. Hopper på byttet i stedet for å spinne nett.",
+  "bilde": [
+   "Salticus scenicus"
+  ]
  },
  {
   "id": 72,
@@ -1540,7 +2052,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Acari"
+  "kjennetegn": "Små, med kroppen i ett stykke uten midje. Voksne har åtte bein (larvene seks). Edderkopper har to kroppsdeler.",
+  "eksempel": [
+   {
+    "la": "Ixodes ricinus",
+    "no": "flått"
+   },
+   {
+    "la": "Trombidium holosericeum",
+    "no": "fløyelsmidd"
+   }
+  ],
+  "bilde": [
+   "Ixodes ricinus",
+   "Trombidium holosericeum"
+  ]
  },
  {
   "id": 73,
@@ -1565,7 +2091,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Opiliones"
+  "kjennetegn": "Rund kropp i ett stykke og svært lange, tynne bein, med to øyne på en knott. Spinner ikke nett. Stankelbein er et insekt med seks bein.",
+  "eksempel": [
+   {
+    "la": "Phalangium opilio",
+    "no": null
+   },
+   {
+    "la": "Mitopus morio",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Phalangium opilio",
+   "Mitopus morio"
+  ]
  },
  {
   "id": 74,
@@ -1590,7 +2130,10 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Scorpiones"
+  "kjennetegn": "Store gripeklør og en lang, leddet hale med giftbrodd. Mosskorpioner har klør, men ikke hale.",
+  "bilde": [
+   "Scorpiones"
+  ]
  },
  {
   "id": 75,
@@ -1615,7 +2158,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pseudoscorpiones"
+  "kjennetegn": "Bitte små (2–8 mm) med store klør, men uten hale og brodd. Lever i mose og strø.",
+  "eksempel": [
+   {
+    "la": "Neobisium carcinoides",
+    "no": null
+   },
+   {
+    "la": "Chelifer cancroides",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Neobisium carcinoides",
+   "Chelifer cancroides"
+  ]
  },
  {
   "id": 76,
@@ -1636,7 +2193,16 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Chilopoda"
+  "kjennetegn": "Flate og raske, med ett beinpar per ledd og giftklør bak hodet. Tusenbein er runde og trege og har to par per ledd.",
+  "eksempel": [
+   {
+    "la": "Lithobius forficatus",
+    "no": "brun steinkryper"
+   }
+  ],
+  "bilde": [
+   "Lithobius forficatus"
+  ]
  },
  {
   "id": 77,
@@ -1657,7 +2223,21 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Diplopoda"
+  "kjennetegn": "Runde (sylinderformede), trege og med to beinpar per ledd. Ruller seg sammen. Skolopendere er flate og har ett par per ledd.",
+  "eksempel": [
+   {
+    "la": "Ommatoiulus sabulosus",
+    "no": null
+   },
+   {
+    "la": "Tachypodoiulus niger",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Ommatoiulus sabulosus",
+   "Tachypodoiulus niger"
+  ]
  },
  {
   "id": 78,
@@ -1682,7 +2262,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Collembola"
+  "kjennetegn": "Små (1–5 mm) og vingeløse, med en springgaffel under bakkroppen som de spretter med. Sees ofte på snø.",
+  "eksempel": [
+   {
+    "la": "Orchesella cincta",
+    "no": null
+   },
+   {
+    "la": "Hypogastrura socialis",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Orchesella cincta",
+   "Hypogastrura socialis"
+  ]
  },
  {
   "id": 79,
@@ -1706,7 +2300,16 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Zygentoma"
+  "kjennetegn": "Vingeløse, flate og sølvglinsende med skjell og tre haletråder. Lever innendørs. Døgnfluelarver har gjeller.",
+  "eksempel": [
+   {
+    "la": "Lepisma saccharinum",
+    "no": "sølvkre"
+   }
+  ],
+  "bilde": [
+   "Lepisma saccharinum"
+  ]
  },
  {
   "id": 80,
@@ -1730,7 +2333,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ephemeroptera"
+  "kjennetegn": "Voksne holder vingene opp over ryggen og har 2–3 lange haletråder. Larvene har gjelleblader langs bakkroppen og tre haletråder. Steinfluelarver har bare to.",
+  "eksempel": [
+   {
+    "la": "Ephemera danica",
+    "no": null
+   },
+   {
+    "la": "Ephemera vulgata",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Ephemera danica",
+   "Ephemera vulgata"
+  ]
  },
  {
   "id": 81,
@@ -1758,7 +2375,21 @@ window.ARTER = [
   "hoved": "underorden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Anisoptera"
+  "kjennetegn": "Kraftige øyenstikkere som holder vingene flatt ut i hvile, med bredere bakvinger enn forvinger. Øynene møtes på toppen av hodet.",
+  "eksempel": [
+   {
+    "la": "Aeshna juncea",
+    "no": "torvlibelle"
+   },
+   {
+    "la": "Libellula quadrimaculata",
+    "no": "firflekklibelle"
+   }
+  ],
+  "bilde": [
+   "Aeshna juncea",
+   "Libellula quadrimaculata"
+  ]
  },
  {
   "id": 82,
@@ -1786,7 +2417,26 @@ window.ARTER = [
   "hoved": "underorden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Zygoptera"
+  "kjennetegn": "Spinkle, med fire like vinger som legges sammen over ryggen i hvile. Øynene står langt fra hverandre. Larvene har tre bladgjeller bakerst.",
+  "eksempel": [
+   {
+    "la": "Calopteryx virgo",
+    "no": null
+   },
+   {
+    "la": "Coenagrion hastulatum",
+    "no": null
+   },
+   {
+    "la": "Pyrrhosoma nymphula",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Calopteryx virgo",
+   "Coenagrion hastulatum",
+   "Pyrrhosoma nymphula"
+  ]
  },
  {
   "id": 83,
@@ -1810,7 +2460,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": "Dictyoptera står i boka, mens blattodea er det man finner på nett. Dictyoptera er en superorden som inkluderer kakerlakker, termitter og knelere",
-  "bilde": "Blattodea"
+  "kjennetegn": "Flat, oval kropp med lange antenner, og hodet gjemt under et stort brystskjold. Løper fort. Biller har harde dekkvinger som møtes i en rett søm.",
+  "eksempel": [
+   {
+    "la": "Blattella germanica",
+    "no": "tysk kakerlakk"
+   },
+   {
+    "la": "Ectobius lapponicus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Blattella germanica",
+   "Ectobius lapponicus"
+  ]
  },
  {
   "id": 84,
@@ -1834,7 +2498,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Orthoptera"
+  "kjennetegn": "Store hoppebein bakerst og smale, læraktige forvinger. Mange lager lyd (spiller).",
+  "eksempel": [
+   {
+    "la": "Decticus verrucivorus",
+    "no": null
+   },
+   {
+    "la": "Omocestus viridulus",
+    "no": null
+   },
+   {
+    "la": "Tetrix undulata",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Decticus verrucivorus",
+   "Omocestus viridulus",
+   "Tetrix undulata"
+  ]
  },
  {
   "id": 85,
@@ -1862,7 +2545,26 @@ window.ARTER = [
   "hoved": "underorden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ensifera"
+  "kjennetegn": "Antennene er lengre enn kroppen, og hunnen har en lang, sabelformet eggleggingsbrodd. Markgresshopper har korte antenner.",
+  "eksempel": [
+   {
+    "la": "Decticus verrucivorus",
+    "no": "vortebiter"
+   },
+   {
+    "la": "Tettigonia viridissima",
+    "no": null
+   },
+   {
+    "la": "Metrioptera brachyptera",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Decticus verrucivorus",
+   "Tettigonia viridissima",
+   "Metrioptera brachyptera"
+  ]
  },
  {
   "id": 86,
@@ -1891,7 +2593,26 @@ window.ARTER = [
   "hoved": "underorden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Caelifera"
+  "kjennetegn": "Antennene er korte (kortere enn kroppen) og eggleggingsrøret kort. Spiller ved å gni bakbeinet mot vingen.",
+  "eksempel": [
+   {
+    "la": "Omocestus viridulus",
+    "no": null
+   },
+   {
+    "la": "Chorthippus brunneus",
+    "no": null
+   },
+   {
+    "la": "Myrmeleotettix maculatus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Omocestus viridulus",
+   "Chorthippus brunneus",
+   "Myrmeleotettix maculatus"
+  ]
  },
  {
   "id": 87,
@@ -1915,7 +2636,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Plecoptera"
+  "kjennetegn": "Voksne legger vingene flatt over ryggen og har to haletråder. Larvene har to haletråder og ingen gjelleblader på bakkroppen, til forskjell fra døgnfluelarver.",
+  "eksempel": [
+   {
+    "la": "Dinocras cephalotes",
+    "no": null
+   },
+   {
+    "la": "Diura nanseni",
+    "no": null
+   },
+   {
+    "la": "Perlodes",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Dinocras cephalotes",
+   "Diura nanseni",
+   "Perlodes"
+  ]
  },
  {
   "id": 88,
@@ -1939,7 +2679,16 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Dermaptera"
+  "kjennetegn": "Avlang kropp med en tang bakerst og korte dekkvinger. Kortvinger ligner, men har ikke tang.",
+  "eksempel": [
+   {
+    "la": "Forficula auricularia",
+    "no": "øyentvist"
+   }
+  ],
+  "bilde": [
+   "Forficula auricularia"
+  ]
  },
  {
   "id": 89,
@@ -1963,7 +2712,16 @@ window.ARTER = [
   "hoved": "underorden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Anoplura"
+  "kjennetegn": "Små, vingeløse og flate parasitter med klør som holder fast i hår. Lopper er flate fra siden og hopper.",
+  "eksempel": [
+   {
+    "la": "Pediculus humanus",
+    "no": "menneskelus"
+   }
+  ],
+  "bilde": [
+   "Pediculus humanus"
+  ]
  },
  {
   "id": 90,
@@ -1987,7 +2745,10 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Hemiptera"
+  "kjennetegn": "Har et sugenebb under hodet som peker bakover mellom beina, og ingen tyggekjever. Biller har kjever.",
+  "bilde": [
+   "Hemiptera"
+  ]
  },
  {
   "id": 91,
@@ -2015,7 +2776,10 @@ window.ARTER = [
   "hoved": "overfamilie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Aphidoidea"
+  "kjennetegn": "Små (1–4 mm), myke og pæreformede, med to små rør bakerst. Lever i kolonier på planter.",
+  "bilde": [
+   "Aphidoidea"
+  ]
  },
  {
   "id": 92,
@@ -2048,7 +2812,26 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pentatomidae"
+  "kjennetegn": "Skjoldformede, med et stort trekantet skjold (skutellum) mellom vingene. Lukter vondt. Forvingene er halvt harde og halvt hinneaktige, til forskjell fra biller.",
+  "eksempel": [
+   {
+    "la": "Palomena prasina",
+    "no": null
+   },
+   {
+    "la": "Pentatoma rufipes",
+    "no": null
+   },
+   {
+    "la": "Picromerus bidens",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Palomena prasina",
+   "Pentatoma rufipes",
+   "Picromerus bidens"
+  ]
  },
  {
   "id": 93,
@@ -2080,7 +2863,21 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Gerridae"
+  "kjennetegn": "Lange, tynne bein. Går oppå vannoverflaten. Ryggsvømmere og buksvømmere er under vannet.",
+  "eksempel": [
+   {
+    "la": "Gerris lacustris",
+    "no": null
+   },
+   {
+    "la": "Aquarius najas",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Gerris lacustris",
+   "Aquarius najas"
+  ]
  },
  {
   "id": 94,
@@ -2112,7 +2909,21 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Notonectidae"
+  "kjennetegn": "Svømmer på ryggen under vannet med lange, åreformede bakbein. Kan stikke. Buksvømmere svømmer på buken.",
+  "eksempel": [
+   {
+    "la": "Notonecta glauca",
+    "no": null
+   },
+   {
+    "la": "Notonecta lutea",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Notonecta glauca",
+   "Notonecta lutea"
+  ]
  },
  {
   "id": 95,
@@ -2145,7 +2956,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Corixidae"
+  "kjennetegn": "Svømmer med buken ned. Flate og brune med fine tverrstriper og korte, skjeformede forbein. Ryggsvømmere svømmer på ryggen.",
+  "bilde": [
+   "Corixidae"
+  ]
  },
  {
   "id": 96,
@@ -2178,7 +2992,16 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Nepidae"
+  "kjennetegn": "Flate og brune med gripende forbein (som klør) og et langt pusterør bakerst. Kan ligne skorpioner, men har seks bein.",
+  "eksempel": [
+   {
+    "la": "Nepa cinerea",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Nepa cinerea"
+  ]
  },
  {
   "id": 97,
@@ -2202,7 +3025,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Neuroptera"
+  "kjennetegn": "Fire like, gjennomsiktige vinger med tett nett av årer, lagt som et tak over kroppen. Gulløye er grønn med gylne øyne. Mudderfluer er brune.",
+  "eksempel": [
+   {
+    "la": "Chrysoperla carnea",
+    "no": null
+   },
+   {
+    "la": "Chrysopa perla",
+    "no": null
+   },
+   {
+    "la": "Hemerobius",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Chrysoperla carnea",
+   "Chrysopa perla",
+   "Hemerobius"
+  ]
  },
  {
   "id": 98,
@@ -2226,7 +3068,16 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Megaloptera"
+  "kjennetegn": "Brune til svarte med kraftige, mørke vingeårer, og vingene ligger som et tak. Larvene lever i vann og har tråder langs sidene og én haletråd.",
+  "eksempel": [
+   {
+    "la": "Sialis lutaria",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Sialis lutaria"
+  ]
  },
  {
   "id": 99,
@@ -2250,7 +3101,10 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Trichoptera"
+  "kjennetegn": "Ligner små møll, men har hår (ikke skjell) på vingene, som ligger som et tak, og lange antenner. Larvene bygger hus av sand, stein eller plantebiter.",
+  "bilde": [
+   "Trichoptera"
+  ]
  },
  {
   "id": 100,
@@ -2278,7 +3132,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Geometridae"
+  "kjennetegn": "Slanke nattsvermere med brede, tynne vinger som ofte holdes flatt ut. Larvene går ved å lage bue på kroppen. Nattfly er kraftigere.",
+  "bilde": [
+   "Geometridae"
+  ]
  },
  {
   "id": 101,
@@ -2306,7 +3163,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Noctuidae"
+  "kjennetegn": "Kraftig, hårete kropp og grå eller brune forvinger med en ringflekk og en nyreflekk. Vingene ligger som et tak. Målere er slankere.",
+  "bilde": [
+   "Noctuidae"
+  ]
  },
  {
   "id": 102,
@@ -2334,7 +3194,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Sphingidae"
+  "kjennetegn": "Store, torpedoformede sommerfugler med smale, spisse forvinger og lang sugesnabel. Står stille i luften foran blomster. Larvene har et horn bak.",
+  "bilde": [
+   "Sphingidae"
+  ]
  },
  {
   "id": 103,
@@ -2365,7 +3228,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Gonepteryx rhamni"
+  "kjennetegn": "Hannen er sitrongul og hunnen grønnhvit. Vingene har spisse hjørner og en liten oransje prikk, men ingen svarte flekker. Kålsommerfugler er hvite med svart.",
+  "bilde": [
+   "Gonepteryx rhamni"
+  ]
  },
  {
   "id": 104,
@@ -2396,7 +3262,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Aglais io"
+  "kjennetegn": "Rødbrune vinger med store blå og gule øyeflekker i alle fire hjørner, og svart underside.",
+  "bilde": [
+   "Aglais io"
+  ]
  },
  {
   "id": 105,
@@ -2428,7 +3297,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Papilio machaon"
+  "kjennetegn": "Stor, gul og svart sommerfugl med en blå og rød flekk og «haler» på bakvingene. Den eneste norske dagsommerfuglen med haler.",
+  "bilde": [
+   "Papilio machaon"
+  ]
  },
  {
   "id": 106,
@@ -2459,7 +3331,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Vanessa cardui"
+  "kjennetegn": "Laksefarget til oransje med svarte felt og hvite flekker i vingetuppene. Trekker hit fra sør. Admiral er svart med rødt bånd.",
+  "bilde": [
+   "Vanessa cardui"
+  ]
  },
  {
   "id": 107,
@@ -2488,7 +3363,26 @@ window.ARTER = [
   "hoved": "underfamilie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Polyommatinae"
+  "kjennetegn": "Små dagsommerfugler. Hannene er ofte blå på oversiden, og undersiden er grå til brun med svarte prikker med hvit ring.",
+  "eksempel": [
+   {
+    "la": "Polyommatus icarus",
+    "no": "tiriltungeblåvinge"
+   },
+   {
+    "la": "Plebejus argus",
+    "no": null
+   },
+   {
+    "la": "Cyaniris semiargus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Polyommatus icarus",
+   "Plebejus argus",
+   "Cyaniris semiargus"
+  ]
  },
  {
   "id": 108,
@@ -2516,7 +3410,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Carabidae"
+  "kjennetegn": "Lange bein og rask gange. Ofte svarte eller metalliske med furer på dekkvingene og kraftige kjever. Vannkalver har svømmebein.",
+  "bilde": [
+   "Carabidae"
+  ]
  },
  {
   "id": 109,
@@ -2544,7 +3441,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Dytiscidae"
+  "kjennetegn": "Glatte, ovale og flate vannbiller med hårete svømmebein, ofte med gul kant. Buksvømmere (teger) har sugenebb.",
+  "bilde": [
+   "Dytiscidae"
+  ]
  },
  {
   "id": 110,
@@ -2572,7 +3472,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Staphylinidae"
+  "kjennetegn": "Lang og smal kropp med svært korte dekkvinger, så det meste av bakkroppen er bar. Løfter ofte bakkroppen. Saksedyr har tang.",
+  "bilde": [
+   "Staphylinidae"
+  ]
  },
  {
   "id": 111,
@@ -2600,7 +3503,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Elateridae"
+  "kjennetegn": "Avlange, flate biller som kan smelle seg opp i lufta fra ryggen. Bakhjørnene på brystskjoldet er spisse. Larvene kalles stålorm.",
+  "bilde": [
+   "Elateridae"
+  ]
  },
  {
   "id": 112,
@@ -2628,7 +3534,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Coccinellidae"
+  "kjennetegn": "Runde og hvelvede, ofte røde eller gule med svarte prikker, med korte bein og antenner. Bladbiller er ofte metalliske og mer avlange.",
+  "bilde": [
+   "Coccinellidae"
+  ]
  },
  {
   "id": 113,
@@ -2656,7 +3565,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cerambycidae"
+  "kjennetegn": "Avlange biller med svært lange antenner, ofte lengre enn kroppen.",
+  "bilde": [
+   "Cerambycidae"
+  ]
  },
  {
   "id": 114,
@@ -2684,7 +3596,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Chrysomelidae"
+  "kjennetegn": "Små, ovale og ofte metalliske (grønne, blå, røde), med korte antenner. Marihøner er mer halvkuleformede og prikkete.",
+  "bilde": [
+   "Chrysomelidae"
+  ]
  },
  {
   "id": 115,
@@ -2712,7 +3627,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Scarabaeidae"
+  "kjennetegn": "Kraftige, kompakte biller med vifteformede antennetupper (lameller), for eksempel oldenborre og gjødselbiller.",
+  "bilde": [
+   "Scarabaeidae"
+  ]
  },
  {
   "id": 116,
@@ -2740,7 +3658,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Tenthredinidae"
+  "kjennetegn": "Har ingen smal «vepsemidje», for bakkroppen sitter rett på brystet. Larvene ligner sommerfugllarver, men har seks eller flere par bukbein.",
+  "bilde": [
+   "Tenthredinidae"
+  ]
  },
  {
   "id": 117,
@@ -2768,7 +3689,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Formicidae"
+  "kjennetegn": "Smal midje med én eller to knuter og knebøyde antenner. Arbeiderne er vingeløse.",
+  "bilde": [
+   "Formicidae"
+  ]
  },
  {
   "id": 118,
@@ -2797,7 +3721,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Vespidae"
+  "kjennetegn": "Gule og svarte med smal midje, nesten uten hår. Bretter vingene på langs i hvile. Bier er hårete, og blomsterfluer har to vinger.",
+  "bilde": [
+   "Vespidae"
+  ]
  },
  {
   "id": 119,
@@ -2829,7 +3756,16 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Apis"
+  "kjennetegn": "Gulbrune til brune og mindre hårete enn humler, med pollenkurv på bakbeina. Lever i kuber.",
+  "eksempel": [
+   {
+    "la": "Apis mellifera",
+    "no": "honningbie"
+   }
+  ],
+  "bilde": [
+   "Apis mellifera"
+  ]
  },
  {
   "id": 120,
@@ -2862,7 +3798,10 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Bombus"
+  "kjennetegn": "Store, tette og svært hårete, ofte stripete i gult, hvitt, svart og oransje. Honningbier er slankere og mindre hårete.",
+  "bilde": [
+   "Bombus"
+  ]
  },
  {
   "id": 121,
@@ -2890,7 +3829,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Simuliidae"
+  "kjennetegn": "Små (2–5 mm), svarte og kompakte, med pukkelrygg og korte antenner. Biter. Stikkmygg er slanke med lange bein.",
+  "bilde": [
+   "Simuliidae"
+  ]
  },
  {
   "id": 122,
@@ -2918,7 +3860,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Chironomidae"
+  "kjennetegn": "Ligner stikkmygg, men har ingen stikkesnabel. Hannene har fjæraktige antenner, og de hviler med forbeina løftet. Larvene er ofte røde.",
+  "bilde": [
+   "Chironomidae"
+  ]
  },
  {
   "id": 123,
@@ -2946,7 +3891,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Tabanidae"
+  "kjennetegn": "Store, kraftige fluer med store, ofte fargeskimrende øyne. Biter smertefullt.",
+  "bilde": [
+   "Tabanidae"
+  ]
  },
  {
   "id": 124,
@@ -2974,7 +3922,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Oestridae"
+  "kjennetegn": "Hårete fluer som ligner humler, men har bare to vinger og nesten ikke munndeler. Larvene er parasitter i pattedyr, for eksempel reinbrems.",
+  "bilde": [
+   "Oestridae"
+  ]
  },
  {
   "id": 125,
@@ -3002,7 +3953,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Syrphidae"
+  "kjennetegn": "Gule og svarte som veps, men har bare to vinger, store øyne, korte antenner og ingen smal midje. Står stille i lufta.",
+  "bilde": [
+   "Syrphidae"
+  ]
  },
  {
   "id": 126,
@@ -3035,7 +3989,16 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Musca"
+  "kjennetegn": "Grå, med fire mørke lengdestriper på brystet, og ikke metalliske. Spyfluer er metallisk blå eller grønne.",
+  "eksempel": [
+   {
+    "la": "Musca domestica",
+    "no": "husflue"
+   }
+  ],
+  "bilde": [
+   "Musca domestica"
+  ]
  },
  {
   "id": 127,
@@ -3063,7 +4026,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Calliphoridae"
+  "kjennetegn": "Metallisk blå eller grønne, litt større og kraftigere enn husfluer. Legger egg i kjøtt og åtsler.",
+  "bilde": [
+   "Calliphoridae"
+  ]
  },
  {
   "id": 128,
@@ -3091,7 +4057,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Culicidae"
+  "kjennetegn": "Slanke, med lange bein og en lang stikkesnabel. Fjærmygg har ikke snabel, og knott er korte og kompakte.",
+  "bilde": [
+   "Culicidae"
+  ]
  },
  {
   "id": 129,
@@ -3119,7 +4088,10 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Tipulidae"
+  "kjennetegn": "Svært lange, skjøre bein og en lang, smal kropp, med en V-formet fure på brystet. Stikker ikke. Vevkjerringer har åtte bein.",
+  "bilde": [
+   "Tipulidae"
+  ]
  },
  {
   "id": 130,
@@ -3143,7 +4115,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Siphonaptera"
+  "kjennetegn": "Små (1–4 mm) og vingeløse, flate fra siden, med kraftige hoppebein. Lus er flate ovenfra og hopper ikke.",
+  "eksempel": [
+   {
+    "la": "Ceratophyllus gallinae",
+    "no": null
+   },
+   {
+    "la": "Ctenocephalides felis",
+    "no": null
+   },
+   {
+    "la": "Pulex irritans",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Ceratophyllus gallinae",
+   "Ctenocephalides felis",
+   "Pulex irritans"
+  ]
  },
  {
   "id": 131,
@@ -3169,7 +4160,16 @@ window.ARTER = [
   "stadium": null,
   "merknad": null,
   "merknad_gruppe": "Krepsdyr: Maxillopoda er ikke lenger i bruk. Det som står som underklasser i pensumboka, er klasser i nyere oppslagsverk.",
-  "bilde": "Daphnia"
+  "kjennetegn": "Små (1–5 mm), gjennomsiktige krepsdyr med skall over kroppen, ett stort øye og greinete antenner de hopper med. Muslingekreps er helt lukket i et toklaffet skall.",
+  "eksempel": [
+   {
+    "la": "Daphnia",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Daphnia"
+  ]
  },
  {
   "id": 132,
@@ -3190,7 +4190,10 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ostracoda"
+  "kjennetegn": "Bitte små krepsdyr inne i et toklaffet skall som ligner en minimusling, der beina stikker ut mellom skallene.",
+  "bilde": [
+   "Ostracoda"
+  ]
  },
  {
   "id": 133,
@@ -3211,7 +4214,10 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Copepoda"
+  "kjennetegn": "Små (1–2 mm), dråpeformede, med ett øye midt på hodet og lange antenner, uten skall. Hunnene bærer eggsekker.",
+  "bilde": [
+   "Copepoda"
+  ]
  },
  {
   "id": 134,
@@ -3236,7 +4242,10 @@ window.ARTER = [
   "hoved": "underklasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cirripedia"
+  "kjennetegn": "Fastsittende krepsdyr inne i kalkplater som fanger mat med fjæraktige bein. Kan ligne bløtdyr, men har leddete bein.",
+  "bilde": [
+   "Cirripedia"
+  ]
  },
  {
   "id": 135,
@@ -3265,7 +4274,16 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Lepadidae"
+  "kjennetegn": "Rankefotinger på en lang, bøyelig stilk, med flate hvite kalkplater. Henger på drivved og bøyer. Rur sitter rett på underlaget.",
+  "eksempel": [
+   {
+    "la": "Lepas anatifera",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Lepas anatifera"
+  ]
  },
  {
   "id": 136,
@@ -3294,7 +4312,21 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Sessilia"
+  "kjennetegn": "Kjegleformede kalkskall uten stilk, med et lokk av plater i toppen. Dekker steiner i fjæra. Albuesnegl har ett helt skall uten åpning.",
+  "eksempel": [
+   {
+    "la": "Semibalanus balanoides",
+    "no": null
+   },
+   {
+    "la": "Balanus crenatus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Semibalanus balanoides",
+   "Balanus crenatus"
+  ]
  },
  {
   "id": 137,
@@ -3319,7 +4351,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Isopoda"
+  "kjennetegn": "Flate ovenfra, med sju like beinpar. Tanglus lever i sjøen og skrukketroll på land. Tanglopper er flate fra siden.",
+  "eksempel": [
+   {
+    "la": "Idotea balthica",
+    "no": null
+   },
+   {
+    "la": "Ligia oceanica",
+    "no": null
+   },
+   {
+    "la": "Oniscus asellus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Idotea balthica",
+   "Ligia oceanica",
+   "Oniscus asellus"
+  ]
  },
  {
   "id": 138,
@@ -3344,7 +4395,26 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Amphipoda"
+  "kjennetegn": "Flate fra siden med buet kropp. Ligger ofte på siden og hopper. Tanglus er flate ovenfra.",
+  "eksempel": [
+   {
+    "la": "Gammarus oceanicus",
+    "no": null
+   },
+   {
+    "la": "Gammarus lacustris",
+    "no": null
+   },
+   {
+    "la": "Talitrus saltator",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Gammarus oceanicus",
+   "Gammarus lacustris",
+   "Talitrus saltator"
+  ]
  },
  {
   "id": 139,
@@ -3369,7 +4439,16 @@ window.ARTER = [
   "hoved": "orden",
   "stadium": null,
   "merknad": null,
-  "bilde": "Euphausiacea"
+  "kjennetegn": "Gjennomsiktige, rekelignende, med fjæraktige gjeller synlige under skallet og røde lysorganer. Har ikke klør.",
+  "eksempel": [
+   {
+    "la": "Meganyctiphanes norvegica",
+    "no": "storkrill"
+   }
+  ],
+  "bilde": [
+   "Meganyctiphanes norvegica"
+  ]
  },
  {
   "id": 140,
@@ -3401,7 +4480,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Pandalus borealis"
+  "kjennetegn": "Rød eller rosa reke med langt, tannet pannehorn. Lever på dypt vann. Strandreker er gjennomsiktige med striper.",
+  "bilde": [
+   "Pandalus borealis"
+  ]
  },
  {
   "id": 141,
@@ -3431,7 +4513,16 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Crangon"
+  "kjennetegn": "Flat, sandfarget, grå til brun reke med svært kort pannehorn og et første beinpar som ender i en krok. Strandreker har langt pannehorn.",
+  "eksempel": [
+   {
+    "la": "Crangon crangon",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Crangon crangon"
+  ]
  },
  {
   "id": 142,
@@ -3462,7 +4553,21 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Palaemon"
+  "kjennetegn": "Gjennomsiktige med mørke striper og et langt pannehorn med tenner både over og under. Sandreker har nesten ikke pannehorn.",
+  "eksempel": [
+   {
+    "la": "Palaemon elegans",
+    "no": null
+   },
+   {
+    "la": "Palaemon adspersus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Palaemon elegans",
+   "Palaemon adspersus"
+  ]
  },
  {
   "id": 143,
@@ -3494,7 +4599,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Homarus gammarus"
+  "kjennetegn": "Blåsvart (rød når den er kokt), med store, ulike klør (en knuseklo og en kutteklo). Sjøkreps er smal og oransje med tynne klør.",
+  "bilde": [
+   "Homarus gammarus"
+  ]
  },
  {
   "id": 144,
@@ -3526,7 +4634,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Nephrops norvegicus"
+  "kjennetegn": "Smal og lyst oransje, med lange, smale, kantete klør og store nyreformede øyne. Hummeren har store, tunge klør.",
+  "bilde": [
+   "Nephrops norvegicus"
+  ]
  },
  {
   "id": 145,
@@ -3558,7 +4669,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Astacus astacus"
+  "kjennetegn": "Ferskvannskreps som ligner en liten hummer, brun til grønn med rød underside på klørne. Signalkreps (fremmed art) har en hvit flekk i kloleddet.",
+  "bilde": [
+   "Astacus astacus"
+  ]
  },
  {
   "id": 146,
@@ -3592,7 +4706,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Carcinus maenas"
+  "kjennetegn": "Grønnlig skall med fem tagger på hver side bak øynene. Vanligste krabbe i fjæra. Taskekrabben er rødbrun med bølget kant.",
+  "bilde": [
+   "Carcinus maenas"
+  ]
  },
  {
   "id": 147,
@@ -3622,7 +4739,21 @@ window.ARTER = [
   "hoved": "slekt",
   "stadium": null,
   "merknad": null,
-  "bilde": "Hyas"
+  "kjennetegn": "Pæreformet skall og lange, tynne bein («edderkoppkrabbe»), ofte pyntet med alger og svamp. Trollkrabbe er stor og svært pigget.",
+  "eksempel": [
+   {
+    "la": "Hyas araneus",
+    "no": null
+   },
+   {
+    "la": "Hyas coarctatus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Hyas araneus",
+   "Hyas coarctatus"
+  ]
  },
  {
   "id": 148,
@@ -3654,7 +4785,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Cancer pagurus"
+  "kjennetegn": "Stor, rødbrun og oval, med bølget kant som en paikant og svarte spisser på de kraftige klørne. Strandkrabben er grønnlig og har tagger.",
+  "bilde": [
+   "Cancer pagurus"
+  ]
  },
  {
   "id": 149,
@@ -3686,7 +4820,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Lithodes maja"
+  "kjennetegn": "Stor, rød til oransje og full av pigger. I samme familie som kongekrabbe, og bare tre par gangbein synes. Pyntekrabbe er glattere.",
+  "bilde": [
+   "Lithodes maja"
+  ]
  },
  {
   "id": 150,
@@ -3711,7 +4848,10 @@ window.ARTER = [
   "hoved": "stadium",
   "stadium": "Zoéa-stadiet/krabbe larve",
   "merknad": null,
-  "bilde": "wiki:Zoea"
+  "kjennetegn": "Planktonlarve hos krabber og reker. Gjennomsiktig, med store øyne, langt pannehorn (ofte også et ryggpigg) og bøyd bakkropp.",
+  "bilde": [
+   "wiki:Zoea"
+  ]
  },
  {
   "id": 151,
@@ -3728,7 +4868,10 @@ window.ARTER = [
   "hoved": "stadium",
   "stadium": "Naupliuslarve/krepsdyrlarve",
   "merknad": null,
-  "bilde": "wiki:Nauplius (larva)"
+  "kjennetegn": "Første larvestadium hos krepsdyr. Bitte liten, uten ledd, med tre par lemmer og ett øye midt på.",
+  "bilde": [
+   "wiki:Nauplius (larva)"
+  ]
  },
  {
   "id": 152,
@@ -3757,7 +4900,16 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Paguridae"
+  "kjennetegn": "Myk, spiralvridd bakkropp som gjemmes i et tomt sneglehus, og ulike store klør.",
+  "eksempel": [
+   {
+    "la": "Pagurus bernhardus",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Pagurus bernhardus"
+  ]
  },
  {
   "id": 153,
@@ -3786,7 +4938,21 @@ window.ARTER = [
   "hoved": "familie",
   "stadium": null,
   "merknad": null,
-  "bilde": "Galatheidae"
+  "kjennetegn": "Flat, hummeraktig kreps med bakkroppen bøyd inn under seg, lange klør og tverrfurer på skallet. Sjøkreps har rett bakkropp.",
+  "eksempel": [
+   {
+    "la": "Galathea strigosa",
+    "no": null
+   },
+   {
+    "la": "Galathea squamifera",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Galathea strigosa",
+   "Galathea squamifera"
+  ]
  },
  {
   "id": 154,
@@ -3799,7 +4965,10 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Echinodermata"
+  "kjennetegn": "Femtallig symmetri, kalkskjelett med pigger og sugeføtter (ambulakralføtter).",
+  "bilde": [
+   "Echinodermata"
+  ]
  },
  {
   "id": 155,
@@ -3823,7 +4992,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Asterias rubens"
+  "kjennetegn": "Fem armer, oransje til brun, med rader av små hvite pigger. Armene går jevnt over i kroppen. Slangestjerner har tynne armer fra en rund skive.",
+  "bilde": [
+   "Asterias rubens"
+  ]
  },
  {
   "id": 156,
@@ -3840,7 +5012,26 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Ophiuroidea"
+  "kjennetegn": "Liten, rund og flat skive med fem lange, tynne og bevegelige armer som er tydelig adskilt fra skiva.",
+  "eksempel": [
+   {
+    "la": "Ophiocomina nigra",
+    "no": null
+   },
+   {
+    "la": "Ophiothrix fragilis",
+    "no": null
+   },
+   {
+    "la": "Ophiura ophiura",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Ophiocomina nigra",
+   "Ophiothrix fragilis",
+   "Ophiura ophiura"
+  ]
  },
  {
   "id": 157,
@@ -3856,7 +5047,21 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": "Lista har bare norsk navn. Latinsk navn er Crinoidea.",
-  "bilde": "Crinoidea"
+  "kjennetegn": "Fjæraktige armer (ofte ti) som filtrerer vannet, og korte gripetråder eller en stilk under.",
+  "eksempel": [
+   {
+    "la": "Antedon petasus",
+    "no": null
+   },
+   {
+    "la": "Antedon bifida",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Antedon petasus",
+   "Antedon bifida"
+  ]
  },
  {
   "id": 158,
@@ -3880,7 +5085,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Strongylocentrotus droebachiensis"
+  "kjennetegn": "Grønnlig og litt flattrykt, med korte, tette pigger. Langpiggsjøpiggsvinet har lange, tynne pigger.",
+  "bilde": [
+   "Strongylocentrotus droebachiensis"
+  ]
  },
  {
   "id": 159,
@@ -3904,7 +5112,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Gracilechinus acutus"
+  "kjennetegn": "Rosa til rødlig, med lange, tynne og glatte pigger.",
+  "bilde": [
+   "Gracilechinus acutus"
+  ]
  },
  {
   "id": 160,
@@ -3928,7 +5139,10 @@ window.ARTER = [
   "hoved": "art",
   "stadium": null,
   "merknad": null,
-  "bilde": "Echinocardium cordatum"
+  "kjennetegn": "Hjerteformet og gulbrun, med tette, korte og myke pigger som ligger langs kroppen. Det hvite, skjøre skallet skylles ofte i land.",
+  "bilde": [
+   "Echinocardium cordatum"
+  ]
  },
  {
   "id": 161,
@@ -3945,7 +5159,21 @@ window.ARTER = [
   "hoved": "klasse",
   "stadium": null,
   "merknad": null,
-  "bilde": "Holothuroidea"
+  "kjennetegn": "Pølseformet, myk kropp med læraktig hud og en krans av tentakler rundt munnen. Har ingen armer.",
+  "eksempel": [
+   {
+    "la": "Parastichopus tremulus",
+    "no": null
+   },
+   {
+    "la": "Cucumaria frondosa",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Parastichopus tremulus",
+   "Cucumaria frondosa"
+  ]
  },
  {
   "id": 162,
@@ -3958,6 +5186,15 @@ window.ARTER = [
   "hoved": "rekke",
   "stadium": null,
   "merknad": null,
-  "bilde": "Chaetognatha"
+  "kjennetegn": "Gjennomsiktige, pilformede planktondyr med sidefinner og halefinne, og gripekroker ved munnen.",
+  "eksempel": [
+   {
+    "la": "Parasagitta elegans",
+    "no": null
+   }
+  ],
+  "bilde": [
+   "Parasagitta elegans"
+  ]
  }
 ];

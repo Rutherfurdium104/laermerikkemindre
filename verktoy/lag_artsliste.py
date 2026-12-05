@@ -5,7 +5,7 @@ Regnearket er ikke strengt hierarkisk (en slekt på linja under en orden hører
 ikke alltid til den ordenen), så noen arv-regler og rettelser ligger under.
 """
 import json, re, pathlib
-import openpyxl
+import openpyxl, yaml
 
 ROT = pathlib.Path(__file__).resolve().parent.parent
 KILDE = ROT / 'innhold/biologi/Artsliste_BIO121N.xlsx'
@@ -41,9 +41,9 @@ BEHOLD = {120: ['familie']}   # Bombus hører til Apidae
 # Hva vi søker etter for å finne bilder
 BILDE = {
     52: 'Sepia officinalis', 66: 'Anisakis simplex', 150: 'wiki:Zoea', 151: 'wiki:Nauplius (larva)',
-    157: 'Crinoidea', 135: 'Lepadidae', 83: 'Blattodea', 21: 'wiki:Turbellaria', 32: 'Thecosomata',
-    60: 'Hirudinea', 62: 'Bryozoa', 4: 'Cnidaria',
 }
+# Kjennetegn og norske eksempelarter (bildene hentes fra disse når lista ikke nevner en art)
+KJENNETEGN = yaml.safe_load((ROT / 'innhold/biologi/kjennetegn.yaml').read_text(encoding='utf-8'))
 EKSTRA_MERKNAD = {
     157: 'Lista har bare norsk navn. Latinsk navn er Crinoidea.',
     66: 'Kveis er larver av rundormen Anisakis (kveisorm) som lever i fisk.',
@@ -131,7 +131,17 @@ for r in ws.iter_rows(min_row=2, values_only=True):
     if not bilde:
         if 'art' in nivaa: bilde = nivaa['art']['la']
         else: bilde = nivaa[hoved]['la'] if nivaa[hoved].get('la') else None
-    post['bilde'] = bilde
+    k = KJENNETEGN.get(rad) or {}
+    post['kjennetegn'] = k.get('kjennetegn')
+    eks = []
+    for e in k.get('eksempel') or []:
+        la, _, no = str(e).partition('|')
+        eks.append({'la': la.strip(), 'no': no.strip() or None})
+    if eks:
+        post['eksempel'] = eks
+        post['bilde'] = [e['la'] for e in eks] if rad not in BILDE else [bilde]
+    else:
+        post['bilde'] = [bilde] if bilde else []
     arter.append(post)
 
 UT.parent.mkdir(parents=True, exist_ok=True)

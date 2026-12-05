@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Artsprøve evertebrater (BIO121N) · Lær mer, ikke mindre</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f9d6b'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>🐌</text></svg>" />
+<link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+<header class="topp">
+  <a class="hjem" href="../">← Lær mer, ikke mindre</a>
+  <h1>Artsprøve: evertebrater <span>BIO121N</span></h1>
+  <nav class="faner" role="tablist">
+    <a href="#kort" data-fane="kort">Flashcards</a>
+    <a href="#prove" data-fane="prove">Øv som på prøven</a>
+    <a href="#oppslag" data-fane="oppslag">Oppslag</a>
+  </nav>
+  <div class="filter">
+    <label>Gruppe
+      <select id="gruppe"><option value="">Alle rekker</option></select>
+    </label>
+    <label class="sjekk"><input type="checkbox" id="bareUsikre" /> Bare de jeg er usikker på (<span id="antUsikre">0</span>)</label>
+  </div>
+</header>
+
+<main>
+  <!-- ============ FLASHCARDS ============ -->
+  <section id="fane-kort" class="fane" hidden>
+    <div class="kortlinje">
+      <span id="kortTeller" class="dempet"></span>
+      <span class="mellom"></span>
+      <label class="sjekk"><input type="checkbox" id="navnForst" /> Vis navnet først (finn bildet i hodet)</label>
+      <button class="knapp liten" id="bland">↻ Bland på nytt</button>
+    </div>
+    <div class="flashkort" id="flashkort">
+      <div class="bildeboks" id="kortBilde"></div>
+      <div class="forside" id="kortForside">
+        <p class="sporsmal" id="kortSporsmal">Hva er dette?</p>
+        <button class="knapp stor" id="snu">Snu kortet <kbd>mellomrom</kbd></button>
+      </div>
+      <div class="bakside" id="kortBakside" hidden>
+        <h2 id="kortTittel"></h2>
+        <ol class="stige" id="kortStige"></ol>
+        <p class="merknad" id="kortMerknad" hidden></p>
+        <div class="vurder">
+          <button class="knapp feil" id="kunneIkke">✗ Usikker <kbd>1</kbd></button>
+          <button class="knapp riktig" id="kunne">✓ Kunne den <kbd>2</kbd></button>
+        </div>
+      </div>
+      <div class="kortverktoy">
+        <button class="knapp liten" id="nyttBilde">🖼 Annet bilde <kbd>B</kbd></button>
+        <button class="knapp liten" id="forrige">← Forrige</button>
+        <button class="knapp liten" id="hopp">Hopp over →</button>
+      </div>
+    </div>
+    <p class="dempet hjelp">«Usikker» setter kortet tilbake i bunken litt senere og legger det i lista over usikre. «Kunne den» fjerner det fra usikre-lista igjen når du har klart det to ganger på rad.</p>
+  </section>
+
+  <!-- ============ PRØVE ============ -->
+  <section id="fane-prove" class="fane" hidden>
+    <div id="proveStart" class="kort-boks">
+      <h2>Prøv deg som på artsprøven</h2>
+      <p>Du får et bilde og blir spurt om ett nivå (art, slekt, familie, orden …). Skriv svaret på norsk eller latin. Små skrivefeil godtas, men du får beskjed om dem.</p>
+      <div class="oppsett">
+        <label>Antall spørsmål <input type="number" id="antSpm" value="50" min="5" max="200" /></label>
+        <label>Tid (min) <input type="number" id="tid" value="30" min="0" max="120" /></label>
+        <label class="sjekk"><input type="checkbox" id="direkteSvar" checked /> Vis fasit etter hvert spørsmål</label>
+      </div>
+      <p class="dempet">Tid 0 = ingen klokke. Gruppe-filteret og «bare usikre» øverst gjelder også her.</p>
+      <button class="knapp stor" id="startProve">Start</button>
+    </div>
+    <div id="proveAktiv" hidden>
+      <div class="kortlinje"><span id="proveTeller" class="dempet"></span><span class="mellom"></span><span id="klokke" class="klokke"></span></div>
+      <div class="flashkort">
+        <div class="bildeboks" id="proveBilde"></div>
+        <form id="proveSkjema" class="svarskjema" autocomplete="off">
+          <label id="proveSporsmal" for="svar"></label>
+          <div class="svarrad">
+            <input id="svar" type="text" autocapitalize="off" spellcheck="false" />
+            <button class="knapp" id="svarKnapp">Svar <kbd>Enter</kbd></button>
+          </div>
+        </form>
+        <div id="proveFasit" class="fasit" hidden></div>
+      </div>
+    </div>
+    <div id="proveSlutt" class="kort-boks" hidden></div>
+  </section>
+
+  <!-- ============ OPPSLAG ============ -->
+  <section id="fane-oppslag" class="fane" hidden>
+    <div class="sokelinje">
+      <input id="sok" type="search" placeholder="Søk: sommerfugl, Decapoda, krabbe, familie, Mya …  (trykk / for å søke)" autocomplete="off" />
+      <span id="treff" class="dempet"></span>
+    </div>
+    <div class="kortlinje">
+      <button class="knapp liten" id="lastAlle">⬇ Last inn alle bilder nå</button>
+      <span id="lastStatus" class="dempet"></span>
+    </div>
+    <div id="liste"></div>
+  </section>
+</main>
+
+<dialog id="galleri">
+  <form method="dialog"><button class="lukk" aria-label="Lukk">✕</button></form>
+  <h2 id="galleriTittel"></h2>
+  <ol class="stige" id="galleriStige"></ol>
+  <p class="merknad" id="galleriMerknad" hidden></p>
+  <div id="galleriBilder" class="galleribilder"></div>
+  <p class="dempet" id="galleriLenker"></p>
+</dialog>
+
+<script src="arter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

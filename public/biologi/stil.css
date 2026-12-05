@@ -1,0 +1,127 @@
+:root {
+  --bg: #f6f5f1; --flate: #fff; --flate-2: #efede7; --tekst: #1d2330; --dempet: #5f6676;
+  --linje: #dedad0; --aksent: #1f9d6b; --aksent-svak: #e3f5ed; --fare: #c62f3f; --fare-svak: #fde9eb;
+  --ok: #1f9d6b; --gul: #b7791f; --radius: 12px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151b; --flate: #1a1e26; --flate-2: #232833; --tekst: #e8eaf0; --dempet: #9aa1b2;
+    --linje: #2d3340; --aksent: #4fc795; --aksent-svak: #183428; --fare: #f0707e; --fare-svak: #3a1e24;
+    --gul: #e0b050; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tekst); font: 16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--aksent); }
+h1, h2 { line-height: 1.2; margin: 0 0 .4em; }
+kbd { font: 600 .7em/1 ui-monospace, monospace; border: 1px solid currentColor; border-radius: 4px; padding: .1em .3em; opacity: .6; margin-left: .3em; }
+.dempet { color: var(--dempet); }
+[hidden] { display: none !important; }
+
+.topp { background: var(--flate); border-bottom: 1px solid var(--linje); padding: .8rem clamp(.8rem, 3vw, 2rem) 0; position: sticky; top: 0; z-index: 5; }
+.hjem { font-size: .85rem; text-decoration: none; }
+.topp h1 { font-size: clamp(1.25rem, 2.6vw, 1.7rem); margin: .2rem 0 .6rem; }
+.topp h1 span { font-size: .6em; color: var(--dempet); font-weight: 500; }
+.faner { display: flex; gap: .2rem; flex-wrap: wrap; }
+.faner a { padding: .5rem .9rem; border-radius: 10px 10px 0 0; text-decoration: none; color: var(--dempet); font-weight: 600; border: 1px solid transparent; border-bottom: none; }
+.faner a[aria-current] { color: var(--tekst); background: var(--bg); border-color: var(--linje); }
+.filter { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; padding: .5rem 0 .6rem; font-size: .9rem; border-top: 1px solid var(--linje); margin: 0 calc(-1 * clamp(.8rem, 3vw, 2rem)); padding-inline: clamp(.8rem, 3vw, 2rem); background: var(--bg); }
+select, input[type=number], input[type=text], input[type=search] { font: inherit; padding: .35rem .6rem; border-radius: 8px; border: 1px solid var(--linje); background: var(--flate); color: var(--tekst); }
+.sjekk { display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 4rem; }
+.knapp { font: inherit; font-weight: 600; border: 1px solid var(--linje); background: var(--flate); color: var(--tekst); border-radius: 10px; padding: .5rem 1rem; cursor: pointer; }
+.knapp:hover { border-color: var(--aksent); }
+.knapp.liten { font-size: .85rem; padding: .3rem .7rem; }
+.knapp.stor { font-size: 1.1rem; padding: .7rem 1.4rem; background: var(--aksent); color: #fff; border-color: var(--aksent); }
+.knapp.riktig { background: var(--aksent-svak); border-color: var(--ok); }
+.knapp.feil { background: var(--fare-svak); border-color: var(--fare); }
+.kortlinje { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.mellom { flex: 1; }
+.hjelp { font-size: .85rem; max-width: 60ch; }
+
+/* ---- flashkort ---- */
+.flashkort { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--radius); padding: 1rem; display: grid; gap: 1rem; }
+.bildeboks { position: relative; background: var(--flate-2); border-radius: 10px; height: min(58vh, 560px); display: grid; place-items: center; overflow: hidden; }
+.bildeboks img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.bildeboks .kred { position: absolute; bottom: 0; right: 0; font-size: .68rem; background: rgb(0 0 0 / .55); color: #fff; padding: .15rem .45rem; border-top-left-radius: 6px; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bildeboks .kred a { color: #fff; }
+.bildeboks .navnforst { font-size: clamp(1.5rem, 4vw, 2.4rem); font-weight: 800; text-align: center; padding: 1rem; }
+.laster { color: var(--dempet); font-size: .95rem; text-align: center; padding: 1rem; }
+.forside { text-align: center; }
+.sporsmal { font-size: 1.2rem; margin: 0 0 .7rem; }
+.bakside h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+.vurder { display: flex; gap: .8rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+.vurder .knapp { font-size: 1.05rem; padding: .7rem 1.4rem; min-width: 11rem; }
+.kortverktoy { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+
+/* ---- klassifikasjonsstige ---- */
+.stige { list-style: none; padding: 0; margin: .3rem 0; display: grid; gap: .15rem; }
+.stige li { display: grid; grid-template-columns: 7.5rem 1fr; gap: .6rem; padding: .25rem .5rem; border-radius: 6px; align-items: baseline; }
+.stige li:nth-child(odd) { background: var(--flate-2); }
+.stige .niv { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--dempet); font-weight: 700; }
+.stige .la { font-style: italic; color: var(--dempet); }
+.stige li.hoved { outline: 2px solid var(--aksent); background: var(--aksent-svak); }
+.stige li.hoved .no { font-weight: 800; }
+.stige .lista { font-size: .78rem; color: var(--gul); margin-left: .4rem; }
+.merknad { background: var(--flate-2); border-left: 4px solid var(--gul); padding: .5rem .8rem; border-radius: 6px; font-size: .92rem; }
+
+/* ---- prøve ---- */
+.kort-boks { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--radius); padding: 1.3rem; }
+.oppsett { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; margin: .8rem 0; }
+.oppsett input[type=number] { width: 5em; margin-left: .3rem; }
+.svarskjema label { display: block; font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; }
+.svarrad { display: flex; gap: .5rem; }
+.svarrad input { flex: 1; font-size: 1.2rem; padding: .55rem .8rem; }
+.fasit { border-radius: 10px; padding: .8rem 1rem; }
+.fasit.ok { background: var(--aksent-svak); }
+.fasit.nesten { background: color-mix(in srgb, var(--gul) 18%, var(--flate)); }
+.fasit.galt { background: var(--fare-svak); }
+.fasit h3 { margin: 0 0 .3rem; }
+.klokke { font: 700 1.3rem ui-monospace, monospace; }
+.klokke.lite { color: var(--fare); }
+.feilliste { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.feilliste li { display: grid; grid-template-columns: 90px 1fr; gap: .8rem; align-items: center; background: var(--flate-2); border-radius: 8px; padding: .4rem; }
+.feilliste .tommel { width: 90px; height: 70px; }
+
+/* ---- oppslag ---- */
+.sokelinje { display: flex; gap: .8rem; align-items: center; margin-bottom: .7rem; position: sticky; top: var(--topp, 150px); z-index: 4; background: var(--bg); padding: .4rem 0; }
+.sokelinje input { flex: 1; font-size: 1.15rem; padding: .6rem .9rem; }
+.rekke-tittel { margin: 1.6rem 0 .6rem; font-size: 1.3rem; border-bottom: 2px solid var(--linje); padding-bottom: .2rem; }
+.rekke-tittel i { color: var(--dempet); font-weight: 500; }
+.rekke-info { font-size: .88rem; margin: -.3rem 0 .6rem; }
+.rutenett { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .8rem; }
+.artkort { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.artkort.usikker { border-color: var(--gul); box-shadow: 0 0 0 1px var(--gul); }
+.tommel { background: var(--flate-2); height: 170px; display: grid; place-items: center; cursor: zoom-in; overflow: hidden; border: none; padding: 0; width: 100%; }
+.tommel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tommel .laster { font-size: .8rem; }
+.artkort .tekst { padding: .55rem .75rem .7rem; display: grid; gap: .25rem; }
+.artkort h3 { margin: 0; font-size: 1.02rem; line-height: 1.25; display: flex; gap: .4rem; align-items: flex-start; }
+.artkort h3 .navn { flex: 1; }
+.artkort h3 .la { font-style: italic; font-weight: 500; color: var(--dempet); }
+.merke { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; background: var(--aksent-svak); color: var(--aksent); border-radius: 999px; padding: .1rem .45rem; align-self: flex-start; }
+.sti { font-size: .8rem; color: var(--dempet); line-height: 1.45; }
+.sti b { color: var(--tekst); font-weight: 600; }
+.stjerne { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0 .1rem; line-height: 1; color: var(--dempet); }
+.stjerne[aria-pressed=true] { color: var(--gul); }
+.artkort .notis { font-size: .78rem; color: var(--gul); }
+mark { background: color-mix(in srgb, var(--gul) 35%, transparent); color: inherit; border-radius: 3px; }
+
+dialog { border: 1px solid var(--linje); border-radius: var(--radius); background: var(--flate); color: var(--tekst); width: min(1000px, 96vw); max-height: 92vh; padding: 1.2rem; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+.lukk { position: sticky; top: 0; float: right; font-size: 1.2rem; background: var(--flate-2); border: none; border-radius: 50%; width: 2.2rem; height: 2.2rem; cursor: pointer; color: var(--tekst); }
+.galleribilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; margin: .8rem 0; }
+.galleribilder figure { margin: 0; background: var(--flate-2); border-radius: 8px; overflow: hidden; }
+.galleribilder img { width: 100%; height: 220px; object-fit: cover; display: block; cursor: zoom-in; }
+.galleribilder img.stor { height: auto; max-height: 75vh; object-fit: contain; grid-column: 1 / -1; }
+.galleribilder figure:has(img.stor) { grid-column: 1 / -1; }
+.galleribilder figcaption { font-size: .68rem; padding: .2rem .4rem; color: var(--dempet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 600px) {
+  .topp { position: static; }
+  .sokelinje { top: 0; }
+  .stige li { grid-template-columns: 5.6rem 1fr; }
+  .bildeboks { height: 46vh; }
+  .vurder .knapp { min-width: 0; flex: 1; }
+}

@@ -17,6 +17,7 @@ Siden er offentlig. Skriv aldri elevnavn, karakterer, tilpasninger eller annen e
 - `maler/` – maler for nye illustrasjoner (bygges ikke).
 - `verktoy/bygg_illustrasjoner.py` – kjører illustrasjonene → `public/grafikk/<slug>/` + `src/generert/illustrasjoner.json` (begge gitignored, cache i `.illustrasjon-cache/`).
 - `verktoy/lmm.py` – `stil()`, `plotly_stil(fig)`, `lagre(fig, navn)`.
+- `public/biologi/` – egen statisk side for artsprøve i BIO121N (flashcards, øving, oppslag). Data i `arter.js` lages av `python3 verktoy/lag_artsliste.py` fra `innhold/biologi/Artsliste_BIO121N.xlsx`. Bilder hentes fra iNaturalist/Wikipedia i nettleseren.
 - `src/lib/timeplan.ts` – A/B-uker og plasser (deles av bygg og nettleser). `src/lib/data.ts` – leser alt innhold.
 
 ## Når brukeren ber om en ny illustrasjon

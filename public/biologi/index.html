@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <title>Artsprøve evertebrater (BIO121N) · Lær mer, ikke mindre</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f9d6b'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>🐌</text></svg>" />
-<link rel="stylesheet" href="stil.css" />
+<link rel="stylesheet" href="stil.css?v=4" />
 </head>
 <body>
 <header class="topp">
@@ -51,7 +51,7 @@
         </div>
       </div>
       <div class="kortverktoy">
-        <button class="knapp liten" id="nyttBilde">🖼 Annet bilde <kbd>B</kbd></button>
+        <button class="knapp liten" id="nyttBilde">🖼 Flere bilder <kbd>B</kbd></button>
         <button class="knapp liten" id="forrige">← Forrige</button>
         <button class="knapp liten" id="hopp">Hopp over →</button>
       </div>
@@ -113,7 +113,12 @@
   <p class="dempet" id="galleriLenker"></p>
 </dialog>
 
-<script src="arter.js"></script>
-<script src="app.js"></script>
+<dialog id="stortBilde" class="stortbilde">
+  <form method="dialog"><button class="lukk" aria-label="Lukk">✕</button></form>
+  <div id="stortBildeInnhold"></div>
+</dialog>
+
+<script src="arter.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

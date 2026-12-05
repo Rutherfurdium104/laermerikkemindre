@@ -67,13 +67,18 @@
   const merknadTekst = (a) => [a.merknad, a.merknad_gruppe].filter(Boolean).join(' ');
 
   // ---------------- bilder ----------------
-  const BILDE_CACHE = 'bio-bilde-v3:';
+  const BILDE_CACHE = 'bio-bilde-v4:';
   const ventende = new Map();
   // Høflig mot iNaturalist: ett kall om gangen, minst 450 ms mellom. Det du ser på nå (hast) går først.
   const kø = []; let køGår = false, sisteKall = 0;
   const hasteNavn = new Set();
+  const AVBRUTT = new Error('avbrutt');
+  // Fjerner ventende kall som ikke haster (f.eks. kort som ikke vises lenger etter et nytt søk).
+  const avbrytKø = () => {
+    for (const j of kø.filter((j) => !j.hast && !hasteNavn.has(j.tag))) { kø.splice(kø.indexOf(j), 1); j.feil(AVBRUTT); }
+  };
   const iKø = (fn, hast, tag) => new Promise((ok, feil) => {
-    const jobb = { fn, ok, feil, tag };
+    const jobb = { fn, ok, feil, tag, hast };
     if (hast || hasteNavn.has(tag)) kø.unshift(jobb); else kø.push(jobb);
     if (!køGår) kjørKø();
   });
@@ -156,26 +161,26 @@
         res = null;
         const wiki = navn.startsWith('wiki:');
         const ren = wiki ? navn.slice(5) : navn;
-        if (!wiki) { try { res = await fraINat(ren, hast); } catch {} }
+        if (!wiki) { try { res = await fraINat(ren, hast); } catch (e) { if (e === AVBRUTT) throw e; } }
         if (!res) res = await fraWiki(ren);
         skriv(BILDE_CACHE + navn, res || { bilder: [], tid: Date.now() });
       }
       if (res && res.bilder?.length && alle && !res.alle && res.id) {
-        // Først bilder av funn i Norge, så iNaturalist sine utvalgte bilder for å fylle opp.
+        // iNaturalist sine utvalgte bilder (oftest hele dyret) først, så funn fra Norge, flettet.
         let norske = [], utvalgte = [];
-        try { norske = await fraNorge(res.id, hast, navn); } catch {}
-        if (norske.length < 6) {
-          try {
-            const d = await iKø(() => hentJson(`https://api.inaturalist.org/v1/taxa/${res.id}`), hast, navn);
-            utvalgte = (d.results?.[0]?.taxon_photos || []).map((tp) => tp.photo).filter(Boolean).map((p) => foto(p));
-          } catch {}
-        }
-        const alleBilder = [...norske, ...utvalgte].slice(0, 12);
-        if (alleBilder.length) res = { ...res, bilder: alleBilder, alle: true, norske: norske.length };
+        try {
+          const d = await iKø(() => hentJson(`https://api.inaturalist.org/v1/taxa/${res.id}`), hast, navn);
+          utvalgte = (d.results?.[0]?.taxon_photos || []).map((tp) => tp.photo).filter(Boolean).map((p) => foto(p));
+        } catch (e) { if (e === AVBRUTT) throw e; }
+        try { norske = await fraNorge(res.id, hast, navn); } catch (e) { if (e === AVBRUTT) throw e; }
+        const alleBilder = [...utvalgte.slice(0, 2)];
+        for (let i = 0; i < 12; i++) { if (norske[i]) alleBilder.push(norske[i]); if (utvalgte[i + 2]) alleBilder.push(utvalgte[i + 2]); }
+        if (!alleBilder.length) alleBilder.push(...res.bilder);
+        res = { ...res, bilder: alleBilder.slice(0, 20), alle: true, norske: norske.length };
         skriv(BILDE_CACHE + navn, res);
       }
       return res && res.bilder?.length ? res : null;
-    })();
+    })().catch((e) => { if (e === AVBRUTT) return null; throw e; });
     ventende.set(nøkkel, p);
     p.finally(() => ventende.delete(nøkkel));
     return p;
@@ -201,21 +206,33 @@
     b.eks ? el('b', {}, `Eksempel: ${b.eks} · `) : null,
     b.norge ? 'funnet i Norge · ' : '',
     `${b.a || ''} · `, el('a', { href: b.lenke, target: '_blank', rel: 'noopener' }, b.kilde));
-  // Viser et bilde i en boks. nr = hvilket bilde (null = tilfeldig). Returnerer antall bilder.
-  const visBilde = async (boks, a, nr = null, stor = true, hastig = true) => {
+  // Viser flere bilder samtidig i en boks: ett stort og resten mindre ved siden av.
+  // start = hvilket bilde vi begynner på (null = tilfeldig). Returnerer antall bilder totalt.
+  const visBilder = async (boks, a, { antall = 4, start = null, stor = true, hastig = true, kreditt: medKreditt = true, bareForste = false } = {}) => {
     const token = Symbol(); boks._token = token;
-    boks.replaceChildren(el('div', { class: 'laster' }, 'Henter bilde …'));
-    const res = await bilderFor(a, { alle: true, hast: hastig, bareForste: !stor });
+    boks.replaceChildren(el('div', { class: 'laster' }, 'Henter bilder …'));
+    const res = await bilderFor(a, { alle: true, hast: hastig, bareForste });
     if (boks._token !== token) return 0;
     if (!res) { boks.replaceChildren(el('div', { class: 'laster' }, 'Fant ikke bilde. Søk på navnet i oppslaget eller på nett.')); return 0; }
-    // Tilfeldig bilde: helst et norsk funn
-    const norske = res.bilder.filter((b) => b.norge);
-    const pott = nr == null && norske.length >= 2 ? norske : res.bilder;
-    const b = nr == null ? pott[Math.floor(Math.random() * pott.length)] : res.bilder[nr % res.bilder.length];
-    const img = el('img', { src: stor ? b.stor : b.u, alt: 'Bilde av dyret', loading: 'lazy' });
+    const alle = res.bilder;
+    const n = Math.min(antall, alle.length);
+    const fra = start == null ? Math.floor(Math.random() * alle.length) : start;
+    const valgt = Array.from({ length: n }, (_, i) => alle[(fra + i) % alle.length]);
+    const grid = el('div', { class: `bildegrid n${n}` }, valgt.map((b, i) => {
+      const img = el('img', { src: stor && i === 0 ? b.stor : b.u, alt: 'Bilde av dyret', loading: 'lazy' });
+      img.onerror = () => { if (img.src !== b.u) img.src = b.u; };
+      if (stor) img.addEventListener('click', (e) => { e.stopPropagation(); visStort(b); });
+      return el('figure', {}, img, medKreditt ? kreditt(b) : null);
+    }));
+    boks.replaceChildren(grid);
+    return alle.length;
+  };
+  const visStort = (b) => {
+    const d = $('#stortBilde');
+    const img = el('img', { src: b.stor, alt: 'Bilde av dyret' });
     img.onerror = () => { if (img.src !== b.u) img.src = b.u; };
-    boks.replaceChildren(img, stor ? kreditt(b) : null);
-    return res.bilder.length;
+    $('#stortBildeInnhold').replaceChildren(img, el('p', { class: 'dempet' }, b.eks ? `Eksempel: ${b.eks} · ` : '', b.norge ? 'funnet i Norge · ' : '', `${b.a || ''} · ${b.kilde}`));
+    if (!d.open) d.showModal();
   };
 
   // ---------------- filter ----------------
@@ -238,7 +255,7 @@
   const bland = (xs) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ================= FLASHCARDS =================
-  let bunke = [], pos = 0, snudd = false, bildeNr = null, historikk = [];
+  let bunke = [], pos = 0, snudd = false, bildeNr = null, bildeAntall = 0, historikk = [];
   const nyBunke = () => { bunke = bland(filtrert()); pos = 0; historikk = []; visKort(); };
   const visKort = () => {
     const tom = !bunke.length;
@@ -252,7 +269,10 @@
     const navnForst = $('#navnForst').checked;
     $('#kortSporsmal').textContent = navnForst ? 'Hvordan ser den ut, og hvor hører den hjemme?' : (a.hoved === 'stadium' ? 'Hva er dette (hvilket stadium)?' : 'Hva er dette? Gå gjennom rekke → klasse → orden → familie → slekt → art.');
     if (navnForst) $('#kortBilde').replaceChildren(el('div', { class: 'navnforst' }, tittel(a)));
-    else visBilde($('#kortBilde'), a).then((n) => { bildeNr = 0; $('#nyttBilde').disabled = n < 2; });
+    else {
+      bildeNr = null;
+      visBilder($('#kortBilde'), a, { antall: 4 }).then((n) => { bildeAntall = n; $('#nyttBilde').disabled = n <= 4; });
+    }
     // Forhåndslast neste
     if (bunke[pos + 1]) bilderFor(bunke[pos + 1], { alle: true });
   };
@@ -265,7 +285,7 @@
     $('#kortKjenn').hidden = !a.kjennetegn && !a.eksempel;
     stige(a, $('#kortStige'));
     const m = merknadTekst(a); $('#kortMerknad').hidden = !m; $('#kortMerknad').textContent = m;
-    if ($('#navnForst').checked) visBilde($('#kortBilde'), a);
+    if ($('#navnForst').checked) visBilder($('#kortBilde'), a, { antall: 4 }).then((n) => { bildeAntall = n; $('#nyttBilde').disabled = n <= 4; });
   };
   const vurder = (kunne) => {
     if (!bunke.length) return;
@@ -292,8 +312,11 @@
   $('#forrige').addEventListener('click', () => { if (historikk.length) { pos = historikk.pop(); visKort(); } });
   $('#bland').addEventListener('click', nyBunke);
   $('#navnForst').addEventListener('change', visKort);
-  $('#nyttBilde').addEventListener('click', () => { if (bunke[pos]) { bildeNr = (bildeNr ?? 0) + 1; visBilde($('#kortBilde'), bunke[pos], bildeNr); } });
-  $('#kortBilde').addEventListener('click', (e) => { if (e.target.tagName === 'IMG') snu(); });
+  $('#nyttBilde').addEventListener('click', () => {
+    if (!bunke[pos]) return;
+    bildeNr = (bildeNr ?? 0) + 4;
+    visBilder($('#kortBilde'), bunke[pos], { antall: 4, start: bildeNr });
+  });
 
   // ================= PRØVE =================
   const VEKT = { art: 4, slekt: 4, familie: 4, orden: 4, underorden: 1, overfamilie: 1, underfamilie: 1, klasse: 2, underklasse: 1, rekke: 1, underrekke: 1 };
@@ -365,7 +388,7 @@
     $('#proveSporsmal').textContent = x.s.tekst;
     $('#svar').value = ''; $('#svar').disabled = false; $('#svarKnapp').textContent = 'Svar';
     $('#proveFasit').hidden = true; prove.venter = false;
-    visBilde($('#proveBilde'), x.a);
+    visBilder($('#proveBilde'), x.a, { antall: 3 });
     $('#svar').focus();
     const neste = prove.liste[prove.i + 1]; if (neste) bilderFor(neste.a, { alle: true });
   };
@@ -404,7 +427,7 @@
     const ubesvart = p.liste.length - p.svar.length;
     const boks = $('#proveSlutt');
     const rad = (s) => {
-      const t = el('div', { class: 'tommel' }); visBilde(t, s.a, 0, false);
+      const t = el('div', { class: 'tommel' }); visBilder(t, s.a, { antall: 1, start: 0, stor: false, kreditt: false });
       return el('li', {}, t, el('div', {},
         el('b', {}, `${NIVAA_NAVN[s.s.nivaa]}: ${s.s.visning}`), el('br'),
         el('span', { class: 'dempet' }, s.gitt ? `Du skrev «${s.gitt}»` : 'Ikke besvart'), el('br'),
@@ -426,12 +449,12 @@
     ...nivaaListe(a).flatMap(([, d]) => [d.no, d.la, d.lista, d.info]), a.stadium, a.merknad, ...(a.eksempel || []).flatMap((e) => [e.la, e.no]), NIVAA_NAVN[a.hoved],
   ].filter(Boolean).join(' '))]));
   const observatør = 'IntersectionObserver' in window ? new IntersectionObserver((xs) => {
-    for (const x of xs) if (x.isIntersecting) { observatør.unobserve(x.target); const a = ARTER[x.target.dataset.art]; visBilde(x.target, a, 0, false, false); }
+    for (const x of xs) if (x.isIntersecting) { observatør.unobserve(x.target); const a = ARTER[x.target.dataset.art]; visBilder(x.target, a, { antall: 3, start: 0, stor: false, hastig: false, kreditt: false, bareForste: true }); }
   }, { rootMargin: '300px' }) : null;
   const artKort = (a) => {
-    const tommel = el('button', { class: 'tommel', 'data-art': ARTER.indexOf(a), 'aria-label': 'Vis flere bilder', onclick: () => åpneGalleri(a) },
+    const tommel = el('div', { class: 'tommel', 'data-art': ARTER.indexOf(a), title: 'Klikk for alle bilder', onclick: () => åpneGalleri(a) },
       el('div', { class: 'laster' }, '…'));
-    if (observatør) observatør.observe(tommel); else visBilde(tommel, a, 0, false);
+    if (observatør) observatør.observe(tommel); else visBilder(tommel, a, { antall: 3, start: 0, stor: false, kreditt: false, bareForste: true });
     const h = a.nivaa[a.hoved];
     const sti = nivaaListe(a).filter(([n]) => n !== a.hoved && n !== 'rekke');
     return el('article', { class: 'artkort' + (usikre.has(a.id) ? ' usikker' : ''), 'data-id': a.id },
@@ -455,6 +478,7 @@
     $('#treff').textContent = `${treff.length} treff`;
     const liste = $('#liste'); liste.replaceChildren();
     if (observatør) observatør.disconnect();
+    avbrytKø();
     for (const r of rekker) {
       const her = treff.filter((a) => rekkeAv(a)?.la === r.la);
       if (!her.length) continue;
@@ -521,7 +545,7 @@
     const iFelt = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox';
     const fane = (location.hash || '#kort').slice(1);
     if (e.key === '/' && !iFelt) { e.preventDefault(); location.hash = '#oppslag'; setTimeout(() => $('#sok').focus(), 0); return; }
-    if (iFelt || $('#galleri').open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (iFelt || $('#galleri').open || $('#stortBilde').open || e.metaKey || e.ctrlKey || e.altKey) return;
     if (fane === 'kort' || fane === '') {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); snu(); }
       else if (e.key === '1') vurder(false);

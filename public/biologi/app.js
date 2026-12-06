@@ -319,7 +319,6 @@
   });
 
   // ================= PRØVE =================
-  const VEKT = { art: 4, slekt: 4, familie: 4, orden: 4, underorden: 1, overfamilie: 1, underfamilie: 1, klasse: 2, underklasse: 1, rekke: 1, underrekke: 1 };
   const normal = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/\b(sp|spp)\.?$/g, '').replace(/[^a-z0-9æøå ]/g, ' ').replace(/\s+/g, ' ').trim();
   const avstand = (a, b) => {
@@ -351,12 +350,9 @@
   let prove = null, klokkeId = null;
   const lagSpørsmål = (a) => {
     if (a.hoved === 'stadium') return { nivaa: 'stadium', tekst: 'Hva kalles dette (stadium/larve)?', fasit: [...new Set(a.stadium.split('/').map(normal).concat(normal(a.stadium)))], visning: a.stadium };
-    const valg = nivaaListe(a).filter(([n]) => VEKT[n]);
-    const sum = valg.reduce((s, [n]) => s + VEKT[n], 0);
-    let r = Math.random() * sum, [n, d] = valg[0];
-    for (const v of valg) { r -= VEKT[v[0]]; if (r <= 0) { [n, d] = v; break; } }
-    const fasit = alternativer(d);
-    return { nivaa: n, tekst: `Hvilken ${NIVAA_NAVN[n].toLowerCase()} tilhører dette dyret?`.replace('Hvilken art tilhører dette dyret?', 'Hvilken art er dette?'), fasit: fasit.filter(Boolean), visning: navnTekst(d) };
+    // Spør alltid om det mest spesifikke nivået som står i artslista for dette dyret.
+    const n = a.hoved, d = a.nivaa[n];
+    return { nivaa: n, tekst: `Hvilken ${NIVAA_NAVN[n].toLowerCase()} er dette?`, fasit: alternativer(d).filter(Boolean), visning: navnTekst(d) };
   };
   $('#startProve').addEventListener('click', () => {
     const utvalg = filtrert();

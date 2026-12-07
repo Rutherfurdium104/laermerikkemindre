@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenk – snakk: prosent</title>
+<style>
+  :root { --aksent: #c2571a; --tenk: #2f6fd6; --snakk: #1f9d6b; --svar: #c62f3f; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 4vw; gap: 1.5vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+  .merke { color: var(--aksent); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .95em; }
+  .teller { color: var(--dempet); }
+  .bilde { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.5vh; }
+  h1 { margin: 0; font-size: 2.3em; line-height: 1.15; }
+  .innhold { font-size: 1.75em; line-height: 1.45; }
+  .stor { font-size: 1.5em; font-weight: 800; letter-spacing: .02em; }
+  .liste { display: grid; grid-template-columns: auto 1fr; gap: .15em .7em; align-items: baseline; }
+  .liste b { color: var(--aksent); }
+  .person { margin: .2em 0; }
+  .person b { color: var(--aksent); }
+  .s { color: var(--svar); font-weight: 700; visibility: hidden; }
+  .vist .s { visibility: visible; }
+  .svarboks { border-left: 6px solid var(--svar); background: #fbeef0; padding: .4em .8em; border-radius: .3em; font-size: .85em; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; font-size: .8em; margin: 0 .1em; }
+  .frac span:first-child { border-bottom: .08em solid currentColor; padding: 0 .15em; }
+  .bunn { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
+  .fase { display: flex; align-items: center; gap: .6em; }
+  .klokke { font-size: 2em; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: center; border-radius: .3em; padding: 0 .2em; }
+  .klokke.tenk { color: #fff; background: var(--tenk); }
+  .klokke.snakk { color: #fff; background: var(--snakk); }
+  .klokke.ferdig { animation: blink .8s 4; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .fasetekst { font-weight: 700; font-size: 1.1em; min-width: 9em; }
+  button { font: inherit; font-size: .85em; padding: .4em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  #b-tenk { border-color: var(--tenk); color: var(--tenk); }
+  #b-snakk { border-color: var(--snakk); color: var(--snakk); }
+  #b-svar { background: var(--svar); border-color: var(--svar); color: #fff; }
+  .nav { display: flex; gap: .4em; }
+</style>
+</head>
+<body>
+  <div class="topp"><span class="merke">Tenk – snakk</span><span class="teller" id="teller"></span></div>
+  <div class="bilde" id="bilde"></div>
+  <div class="bunn">
+    <div class="fase">
+      <button id="b-tenk">🤔 Tenk 1 min</button>
+      <button id="b-snakk">💬 Snakk 1 min</button>
+      <span class="klokke" id="klokke"></span><span class="fasetekst" id="fasetekst"></span>
+    </div>
+    <div class="nav">
+      <button id="b-svar">Vis svar</button>
+      <button id="b-forrige">←</button>
+      <button id="b-neste">→</button>
+    </div>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const f = (t, n) => `<span class="frac"><span>${t}</span><span>${n}</span></span>`;
+const BILDER = [
+  {
+    tittel: 'Hvilken er størst?',
+    innhold: `<div class="stor">${f(3, 5)} &emsp; 0,58 &emsp; 62 % &emsp; 0,6</div>
+      <p>Sorter fra minst til størst. Er noen like store?</p>
+      <div class="s svarboks">0,58 &lt; ${f(3, 5)} = 0,6 &lt; 62 %<br>Gjør om til samme form: 0,58 · 0,60 · 0,62 · 0,60</div>`,
+  },
+  {
+    tittel: 'Sant eller usant?',
+    innhold: `<div class="liste">
+      <b>a)</b><span>0,5 = 5 % &emsp;<span class="s">Usant: 0,5 = 50 %</span></span>
+      <b>b)</b><span>${f(1, 4)} = 25 % &emsp;<span class="s">Sant</span></span>
+      <b>c)</b><span>0,5 % = ${f(1, 2)} &emsp;<span class="s">Usant: 0,5 % = 0,005 = ${f(1, 200)}</span></span>
+      <b>d)</b><span>150 % = 1,5 &emsp;<span class="s">Sant</span></span>
+      <b>e)</b><span>0,07 = 70 % &emsp;<span class="s">Usant: 0,07 = 7 %</span></span>
+    </div>`,
+  },
+  {
+    tittel: 'Hoderegning',
+    innhold: `<div class="liste">
+      <b>a)</b><span>10 % av 350 kr &emsp;<span class="s">= 35 kr</span></span>
+      <b>b)</b><span>1 % av 350 kr &emsp;<span class="s">= 3,50 kr</span></span>
+      <b>c)</b><span>5 % av 350 kr &emsp;<span class="s">= 17,50 kr (halvparten av 10 %)</span></span>
+      <b>d)</b><span>15 % av 350 kr &emsp;<span class="s">= 35 kr + 17,50 kr = 52,50 kr</span></span>
+    </div>
+    <p>Hvordan tenkte du?</p>`,
+  },
+  {
+    tittel: 'Fem av seks',
+    innhold: `<p>Fem av seks elever deltok på en markering.</p>
+      <p>Er det <b>mer</b> eller <b>mindre</b> enn 80 %? Regn ut.</p>
+      <div class="s svarboks">${f(5, 6)} = 5 : 6 ≈ 0,833 ≈ 83 %. Det er <b>mer</b> enn 80 %.<br>Bare ${f(1, 6)} er borte, og det er mindre enn ${f(1, 5)} = 20 %.</div>`,
+  },
+  {
+    tittel: 'Hvem har rett?',
+    innhold: `<p>Barnebillett: <b>120 kr</b> &emsp; Voksenbillett: <b>180 kr</b></p>
+      <p class="person"><b>Ola:</b> «Voksenbilletten er 50 % dyrere enn barnebilletten.»</p>
+      <p class="person"><b>Kari:</b> «Da er barnebilletten 50 % billigere enn voksenbilletten.»</p>
+      <div class="s svarboks">Ola har rett: ${f('60', '120')} = 0,5 = 50 %. &emsp; Kari tar feil: ${f('60', '180')} ≈ 0,33 = 33 %.<br>Det vi sammenlikner med, er 100 %.</div>`,
+  },
+  {
+    tittel: 'Hvilken overskrift er riktig?',
+    innhold: `<p>Renta på boliglånet økte fra <b>2 %</b> til <b>3 %</b>.</p>
+      <div class="liste">
+        <b>A</b><span>«Renta økte med 1 %» &emsp;<span class="s">Feil</span></span>
+        <b>B</b><span>«Renta økte med 50 %» &emsp;<span class="s">Riktig: ${f(1, 2)} = 50 %</span></span>
+        <b>C</b><span>«Renta økte med 1 prosentpoeng» &emsp;<span class="s">Riktig: 3 − 2 = 1</span></span>
+      </div>
+      <div class="s svarboks"><b>Prosentpoeng</b> = trekk fra. &emsp; <b>Prosent</b> = del på verdien før.</div>`,
+  },
+  {
+    tittel: 'Exit: Opp og ned',
+    innhold: `<p>En jakke koster <b>500 kr</b>.</p>
+      <p>Prisen settes <b>opp 20 %</b>. Etterpå settes den <b>ned 20 %</b>.</p>
+      <p>Koster jakka det samme som før?</p>
+      <div class="s svarboks">500 kr → 600 kr → 480 kr. Nei! Hvorfor? Det finner vi ut neste time.</div>`,
+  },
+];
+let nr = 0, vist = false, slutt = 0, fase = null, tikk = null;
+
+function vis() {
+  const b = BILDER[nr];
+  $('bilde').innerHTML = `<h1>${b.tittel}</h1><div class="innhold">${b.innhold}</div>`;
+  $('bilde').classList.toggle('vist', vist);
+  $('teller').textContent = `${nr + 1} av ${BILDER.length}`;
+  $('b-svar').textContent = vist ? 'Skjul svar' : 'Vis svar';
+  $('b-forrige').disabled = nr === 0; $('b-neste').disabled = nr === BILDER.length - 1;
+}
+function stoppKlokke() { clearInterval(tikk); tikk = null; fase = null; $('klokke').className = 'klokke'; $('klokke').textContent = ''; $('fasetekst').textContent = ''; }
+function startKlokke(ny, sek) {
+  stoppKlokke(); fase = ny; slutt = Date.now() + sek * 1000;
+  $('klokke').className = 'klokke ' + ny;
+  $('fasetekst').textContent = ny === 'tenk' ? 'Tenk alene – stille' : 'Snakk med naboen';
+  const oppdater = () => {
+    const igjen = Math.max(0, Math.ceil((slutt - Date.now()) / 1000));
+    $('klokke').textContent = `${Math.floor(igjen / 60)}:${String(igjen % 60).padStart(2, '0')}`;
+    if (igjen === 0) {
+      clearInterval(tikk); tikk = null;
+      $('klokke').classList.add('ferdig');
+      $('fasetekst').textContent = fase === 'tenk' ? 'Tiden er ute – snakk!' : 'Tiden er ute – del!';
+    }
+  };
+  oppdater(); tikk = setInterval(oppdater, 250);
+}
+function ga(d) { const n = nr + d; if (n < 0 || n >= BILDER.length) return; nr = n; vist = false; stoppKlokke(); vis(); }
+$('b-tenk').onclick = () => startKlokke('tenk', 60);
+$('b-snakk').onclick = () => startKlokke('snakk', 60);
+$('b-svar').onclick = () => { vist = !vist; vis(); };
+$('b-forrige').onclick = () => ga(-1);
+$('b-neste').onclick = () => ga(1);
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') ga(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') ga(-1);
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); vist = !vist; vis(); }
+  else if (e.key === 't') startKlokke('tenk', 60);
+  else if (e.key === 's') startKlokke('snakk', 60);
+});
+vis();
+</script>
+</body>
+</html>

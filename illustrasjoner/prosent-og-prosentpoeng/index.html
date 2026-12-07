@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prosent og prosentpoeng</title>
+<style>
+  :root { --for: #2f6fd6; --etter: #e07a2f; --pp: #8a4fd0; --pro: #c62f3f; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.2vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5em; }
+  h1 { margin: 0; font-size: 1.5em; }
+  .valg { display: flex; gap: .35em; flex-wrap: wrap; }
+  .overskrift { font-size: 1.6em; font-weight: 800; text-align: center; min-height: 1.3em; }
+  #tegning { flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; display: block; }
+  .svar { text-align: center; font-size: 1.35em; font-weight: 700; min-height: 1.4em; }
+  .svar .pp { color: var(--pp); } .svar .pro { color: var(--pro); }
+  .kontroll { display: flex; flex-wrap: wrap; gap: .5em 1.4em; justify-content: center; align-items: center; }
+  input[type=range] { width: min(22vw, 320px); vertical-align: middle; }
+  #for { accent-color: var(--for); } #etter { accent-color: var(--etter); }
+  button { font: inherit; font-size: .82em; padding: .35em .85em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.på { background: var(--tekst); border-color: var(--tekst); color: #fff; }
+  #b-pp.på { background: var(--pp); border-color: var(--pp); }
+  #b-pro.på { background: var(--pro); border-color: var(--pro); }
+</style>
+</head>
+<body>
+  <div class="topp"><h1>Prosent eller prosentpoeng?</h1><div class="valg" id="valg"></div></div>
+  <div class="overskrift" id="overskrift"></div>
+  <div id="tegning"><svg id="svg"></svg></div>
+  <div class="svar" id="svar"></div>
+  <div class="kontroll">
+    <label>Før: <input type="range" id="for" min="0.5" max="60" step="0.5"> <b id="for-v"></b></label>
+    <label>Etter: <input type="range" id="etter" min="0.5" max="60" step="0.5"> <b id="etter-v"></b></label>
+    <button id="b-pp">Vis prosentpoeng</button>
+    <button id="b-pro">Vis prosent</button>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const SCENARIO = [
+  { navn: 'Renta', tekst: 'Renta på boliglånet', for: 2, etter: 3 },
+  { navn: 'Partiet', tekst: 'Oppslutningen om et parti', for: 20, etter: 25 },
+  { navn: 'Ledighet', tekst: 'Arbeidsledigheten', for: 4, etter: 3 },
+  { navn: 'Momsen', tekst: 'Tenk deg at momsen', for: 25, etter: 30 },
+  { navn: 'Røyking', tekst: 'Andelen som røyker daglig', for: 12, etter: 6 },
+];
+let sc = 0, visPP = false, visPro = false;
+const komma = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('nb-NO', { maximumFractionDigits: d });
+const fortegn = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + komma(Math.abs(x), d);
+
+SCENARIO.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.textContent = s.navn;
+  b.onclick = () => velg(i);
+  $('valg').append(b);
+});
+function velg(i) {
+  sc = i; visPP = false; visPro = false;
+  $('for').value = SCENARIO[i].for; $('etter').value = SCENARIO[i].etter;
+  tegn();
+}
+
+function tegn() {
+  const a = +$('for').value, b = +$('etter').value, d = b - a, rel = a ? d / a : 0;
+  $('for-v').textContent = komma(a) + ' %'; $('etter-v').textContent = komma(b) + ' %';
+  const s = sc == null ? null : SCENARIO[sc];
+  $('overskrift').innerHTML = (s ? s.tekst : 'Andelen') + ` gikk fra <span style="color:var(--for)">${komma(a)} %</span> til <span style="color:var(--etter)">${komma(b)} %</span>.`;
+  document.querySelectorAll('#valg button').forEach((x, i) => x.classList.toggle('på', i === sc));
+  $('b-pp').classList.toggle('på', visPP); $('b-pro').classList.toggle('på', visPro);
+  const opp = d >= 0 ? 'økte' : 'sank';
+  const deler = [];
+  if (visPP) deler.push(`<span class="pp">${opp} med ${komma(Math.abs(d))} prosentpoeng</span>`);
+  if (visPro) deler.push(`<span class="pro">${opp} med ${komma(Math.abs(rel) * 100)} %</span>`);
+  $('svar').innerHTML = deler.length ? 'Den ' + deler.join(' – det vil si at den ') + '.' : '';
+
+  const boks = $('tegning').getBoundingClientRect(), W = boks.width, H = boks.height;
+  const svg = $('svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const fs = Math.max(14, Math.min(W / 50, H / 16));
+  const x0 = W * 0.13, x1 = W * 0.96;
+  let h = '';
+
+  // DEL 1: skalaen i prosent av alle (her måler vi prosentpoeng)
+  const maks = Math.max(5, Math.ceil(Math.max(a, b) * 1.15 / 5) * 5);
+  const steg = maks <= 10 ? 1 : maks <= 30 ? 5 : 10;
+  const sx = (v) => x0 + (v / maks) * (x1 - x0);
+  const topp = H * 0.04, bh = H * 0.09, gap = H * 0.035;
+  const yA = topp + fs * 1.3, yB = yA + bh + gap, yAks = yB + bh + 6;
+  h += `<text x="${x0}" y="${topp + fs * 0.6}" font-size="${fs * 0.85}" fill="var(--dempet)">Del av alle (skala fra 0 til ${maks} %)</text>`;
+  h += `<text x="${x0 - 12}" y="${yA + bh * 0.65}" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--for)">Før</text>`;
+  h += `<text x="${x0 - 12}" y="${yB + bh * 0.65}" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--etter)">Etter</text>`;
+  h += `<rect x="${x0}" y="${yA}" width="${sx(a) - x0}" height="${bh}" rx="4" fill="var(--for)"/>`;
+  h += `<rect x="${x0}" y="${yB}" width="${sx(b) - x0}" height="${bh}" rx="4" fill="var(--etter)"/>`;
+  h += `<text x="${sx(a) + 8}" y="${yA + bh * 0.68}" font-size="${fs}" font-weight="800" fill="var(--for)">${komma(a)} %</text>`;
+  h += `<text x="${sx(b) + 8}" y="${yB + bh * 0.68}" font-size="${fs}" font-weight="800" fill="var(--etter)">${komma(b)} %</text>`;
+  h += `<line x1="${x0}" y1="${yAks}" x2="${x1}" y2="${yAks}" stroke="var(--tekst)" stroke-width="2"/>`;
+  for (let t = 0; t <= maks + 1e-9; t += steg) {
+    h += `<line x1="${sx(t)}" y1="${yAks - 5}" x2="${sx(t)}" y2="${yAks + 5}" stroke="var(--tekst)" stroke-width="2"/>`;
+    h += `<text x="${sx(t)}" y="${yAks + fs * 1.15}" text-anchor="middle" font-size="${fs * 0.8}" fill="var(--tekst)">${t} %</text>`;
+  }
+  if (visPP && d !== 0) {
+    const xa = sx(Math.min(a, b)), xb = sx(Math.max(a, b));
+    h += `<line x1="${sx(a)}" y1="${yA}" x2="${sx(a)}" y2="${yAks}" stroke="var(--pp)" stroke-width="3" stroke-dasharray="7 6"/>`;
+    h += `<line x1="${sx(b)}" y1="${yA}" x2="${sx(b)}" y2="${yAks}" stroke="var(--pp)" stroke-width="3" stroke-dasharray="7 6"/>`;
+    h += `<rect x="${xa}" y="${yAks - 7}" width="${xb - xa}" height="14" fill="var(--pp)" opacity=".85"/>`;
+    const yk = yAks + fs * 2.4;
+    h += `<path d="M ${xa} ${yk - 10} V ${yk} H ${xb} V ${yk - 10}" fill="none" stroke="var(--pp)" stroke-width="3"/>`;
+    h += `<text x="${(xa + xb) / 2}" y="${yk + fs * 1.15}" text-anchor="middle" font-size="${fs * 1.05}" font-weight="800" fill="var(--pp)">${fortegn(d)} prosentpoeng</text>`;
+  }
+
+  // DEL 2: sammenlikn endringen med «før» (her måler vi prosent)
+  if (visPro && a > 0) {
+    const y2 = yAks + fs * 4.4;
+    const skal = Math.max(1, Math.abs(rel)); // «før» = 100 %
+    const ux = (r) => x0 + (r / skal) * (x1 - x0) * 0.82;
+    const bh2 = H * 0.085;
+    h += `<text x="${x0}" y="${y2}" font-size="${fs * 0.85}" fill="var(--dempet)">Endringen sammenliknet med før (før = 100 %)</text>`;
+    const yF = y2 + fs * 0.7, yE = yF + bh2 + gap;
+    h += `<text x="${x0 - 12}" y="${yF + bh2 * 0.65}" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--for)">Før</text>`;
+    h += `<rect x="${x0}" y="${yF}" width="${ux(1) - x0}" height="${bh2}" rx="4" fill="var(--for)" opacity=".9"/>`;
+    for (const q of [0.25, 0.5, 0.75]) h += `<line x1="${ux(q)}" y1="${yF}" x2="${ux(q)}" y2="${yF + bh2 * 0.2}" stroke="#fff" stroke-width="3"/><line x1="${ux(q)}" y1="${yF + bh2 * 0.8}" x2="${ux(q)}" y2="${yF + bh2}" stroke="#fff" stroke-width="3"/>`;
+    h += `<text x="${(x0 + ux(1)) / 2}" y="${yF + bh2 * 0.66}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff">${komma(a)} %  =  100 %</text>`;
+    h += `<text x="${x0 - 12}" y="${yE + bh2 * 0.65}" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--pro)">Endring</text>`;
+    h += `<rect x="${x0}" y="${yE}" width="${Math.max(2, ux(Math.abs(rel)) - x0)}" height="${bh2}" rx="4" fill="var(--pro)"/>`;
+    const tekstE = `${fortegn(d)} pp = ${fortegn(rel * 100)} %`;
+    h += `<text x="${ux(Math.abs(rel)) + 10}" y="${yE + bh2 * 0.68}" font-size="${fs}" font-weight="800" fill="var(--pro)">${tekstE}</text>`;
+    const yA2 = yE + bh2 + 6;
+    h += `<line x1="${x0}" y1="${yA2}" x2="${ux(skal)}" y2="${yA2}" stroke="var(--tekst)" stroke-width="2"/>`;
+    const tst = skal > 2 ? 0.5 : 0.25;
+    for (let q = 0; q <= skal + 1e-9; q += tst) {
+      h += `<line x1="${ux(q)}" y1="${yA2 - 5}" x2="${ux(q)}" y2="${yA2 + 5}" stroke="var(--tekst)" stroke-width="2"/>`;
+      h += `<text x="${ux(q)}" y="${yA2 + fs * 1.15}" text-anchor="middle" font-size="${fs * 0.8}" fill="var(--tekst)">${komma(q * 100, 0)} %</text>`;
+    }
+    h += `<text x="${x1}" y="${yA2 + fs * 2.6}" text-anchor="end" font-size="${fs * 0.95}" fill="var(--pro)" font-weight="700">${komma(Math.abs(d))} av ${komma(a)}  →  ${komma(Math.abs(d))} / ${komma(a)} = ${komma(Math.abs(rel), 3)} = ${komma(Math.abs(rel) * 100)} %</text>`;
+  }
+  svg.innerHTML = h;
+}
+for (const id of ['for', 'etter']) $(id).oninput = () => { sc = null; tegn(); };
+$('b-pp').onclick = () => { visPP = !visPP; tegn(); };
+$('b-pro').onclick = () => { visPro = !visPro; tegn(); };
+addEventListener('resize', tegn);
+velg(0);
+</script>
+</body>
+</html>

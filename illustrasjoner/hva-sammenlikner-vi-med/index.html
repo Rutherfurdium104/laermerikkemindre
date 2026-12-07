@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hva sammenlikner vi med?</title>
+<style>
+  :root { --lav: #2f6fd6; --hoy: #e07a2f; --diff: #c62f3f; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.2vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5em; }
+  h1 { margin: 0; font-size: 1.5em; }
+  .valg { display: flex; gap: .35em; flex-wrap: wrap; }
+  #tegning { flex: 1; min-height: 0; }
+  svg { width: 100%; height: 100%; display: block; }
+  .kontroll { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
+  button { font: inherit; font-size: .82em; padding: .35em .85em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.på { background: var(--tekst); border-color: var(--tekst); color: #fff; }
+  #b-dyr.på { background: var(--lav); border-color: var(--lav); }
+  #b-bil.på { background: var(--hoy); border-color: var(--hoy); }
+</style>
+</head>
+<body>
+  <div class="topp"><h1>Hva sammenlikner vi med?</h1><div class="valg" id="valg"></div></div>
+  <div id="tegning"><svg id="svg"></svg></div>
+  <div class="kontroll">
+    <button id="b-diff">Vis forskjellen</button>
+    <button id="b-dyr"></button>
+    <button id="b-bil"></button>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const SCENARIO = [
+  { navn: 'Kino', lav: ['Barnebillett', 120], hoy: ['Voksenbillett', 180], enhet: 'kr', dyr: 'dyrere', bil: 'billigere' },
+  { navn: 'Jakke', lav: ['Salgspris', 400], hoy: ['Før salget', 500], enhet: 'kr', dyr: 'dyrere', bil: 'billigere' },
+  { navn: 'Lønn', lav: ['Lønn i fjor', 200], hoy: ['Lønn i år', 250], enhet: 'kr/t', dyr: 'høyere', bil: 'lavere' },
+  { navn: 'Høyde', lav: ['Lillesøster', 120], hoy: ['Storebror', 160], enhet: 'cm', dyr: 'høyere', bil: 'lavere' },
+];
+let sc = 0, visDiff = false, visDyr = false, visBil = false;
+const komma = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('nb-NO', { maximumFractionDigits: d });
+
+SCENARIO.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.textContent = s.navn;
+  b.onclick = () => { sc = i; visDiff = visDyr = visBil = false; tegn(); };
+  $('valg').append(b);
+});
+
+function tegn() {
+  const s = SCENARIO[sc], L = s.lav[1], Hh = s.hoy[1], d = Hh - L, e = s.enhet;
+  document.querySelectorAll('#valg button').forEach((x, i) => x.classList.toggle('på', i === sc));
+  $('b-diff').classList.toggle('på', visDiff);
+  $('b-dyr').classList.toggle('på', visDyr); $('b-bil').classList.toggle('på', visBil);
+  $('b-dyr').textContent = `Hvor mange % ${s.dyr}? (${s.hoy[0].toLowerCase()})`;
+  $('b-bil').textContent = `Hvor mange % ${s.bil}? (${s.lav[0].toLowerCase()})`;
+
+  const boks = $('tegning').getBoundingClientRect(), W = boks.width, H = boks.height;
+  const svg = $('svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const fs = Math.max(14, Math.min(W / 52, H / 17));
+  const x0 = W * 0.2, x1 = W * 0.8, sx = (v) => x0 + (v / Hh) * (x1 - x0);
+  const bh = H * 0.085;
+  let h = '';
+  const stolpe = (y, verdi, farge, navn, tekst, hoyreTekst) => {
+    let t = `<rect x="${x0}" y="${y}" width="${sx(verdi) - x0}" height="${bh}" rx="4" fill="${farge}"/>`;
+    if (navn) t += `<text x="${x0 - 12}" y="${y + bh * 0.66}" text-anchor="end" font-size="${fs}" font-weight="700" fill="${farge}">${navn}</text>`;
+    if (tekst) t += `<text x="${(x0 + sx(verdi)) / 2}" y="${y + bh * 0.68}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff">${tekst}</text>`;
+    if (hoyreTekst) t += `<text x="${sx(verdi) + 10}" y="${y + bh * 0.68}" font-size="${fs}" font-weight="800" fill="${farge}">${hoyreTekst}</text>`;
+    return t;
+  };
+  const kvarter = (y, verdi) => [0.25, 0.5, 0.75].map((q) => `<line x1="${x0 + q * (sx(verdi) - x0)}" y1="${y}" x2="${x0 + q * (sx(verdi) - x0)}" y2="${y + bh * 0.2}" stroke="#fff" stroke-width="3"/><line x1="${x0 + q * (sx(verdi) - x0)}" y1="${y + bh * 0.8}" x2="${x0 + q * (sx(verdi) - x0)}" y2="${y + bh}" stroke="#fff" stroke-width="3"/>`).join('');
+
+  // Øverst: de to verdiene
+  let y = H * 0.03;
+  h += stolpe(y, L, 'var(--lav)', s.lav[0], `${L} ${e}`);
+  y += bh * 1.3;
+  h += stolpe(y, Hh, 'var(--hoy)', s.hoy[0], `${Hh} ${e}`);
+  if (visDiff) {
+    h += `<rect x="${sx(L)}" y="${y}" width="${sx(Hh) - sx(L)}" height="${bh}" fill="var(--diff)"/>`;
+    h += `<line x1="${sx(L)}" y1="${H * 0.03}" x2="${sx(L)}" y2="${y + bh}" stroke="var(--diff)" stroke-width="3" stroke-dasharray="7 6"/>`;
+    h += `<text x="${sx(Hh) + 10}" y="${y + bh * 0.68}" font-size="${fs}" font-weight="800" fill="var(--diff)">forskjell ${d} ${e}</text>`;
+  }
+
+  // Panel 1: sammenlikn med den lave
+  const panel = (yp, base, farge, baseNavn, sporsmal) => {
+    let t = `<text x="${x0}" y="${yp}" font-size="${fs * 0.95}" font-weight="700" fill="${farge}">${sporsmal}</text>`;
+    t += `<text x="${x0}" y="${yp + fs * 1.15}" font-size="${fs * 0.8}" fill="var(--dempet)">Vi sammenlikner med ${baseNavn.toLowerCase()}: ${base} ${e} = 100 %</text>`;
+    const yb = yp + fs * 1.6;
+    t += stolpe(yb, base, farge, '', `${base} ${e} = 100 %`) + kvarter(yb, base);
+    const yd = yb + bh * 1.15;
+    t += stolpe(yd, d, 'var(--diff)', '', '', `${d} ${e}`);
+    t += `<text x="${W * 0.97}" y="${yd + bh * 0.68}" text-anchor="end" font-size="${fs * 1.05}" font-weight="800" fill="var(--diff)">${d} / ${base} = ${komma(d / base, 3)} ${Math.abs(d / base * 1000 - Math.round(d / base * 1000)) < 1e-9 ? '=' : '≈'} ${komma((d / base) * 100)} %</text>`;
+    return t;
+  };
+  if (visDyr) h += panel(H * 0.36, L, 'var(--lav)', s.lav[0], `${s.hoy[0]} er hvor mange % ${s.dyr} enn ${s.lav[0].toLowerCase()}?`);
+  if (visBil) h += panel(H * 0.68, Hh, 'var(--hoy)', s.hoy[0], `${s.lav[0]} er hvor mange % ${s.bil} enn ${s.hoy[0].toLowerCase()}?`);
+  svg.innerHTML = h;
+}
+$('b-diff').onclick = () => { visDiff = !visDiff; tegn(); };
+$('b-dyr').onclick = () => { visDyr = !visDyr; if (visDyr) visDiff = true; tegn(); };
+$('b-bil').onclick = () => { visBil = !visBil; if (visBil) visDiff = true; tegn(); };
+addEventListener('resize', tegn);
+tegn();
+</script>
+</body>
+</html>

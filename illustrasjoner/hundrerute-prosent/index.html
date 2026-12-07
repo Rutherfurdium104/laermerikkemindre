@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hundreruta – brøk, desimaltall og prosent</title>
+<style>
+  :root { --fylt: #2f6fd6; --brok: #8a4fd0; --des: #1f9d6b; --pro: #c2571a; --kr: #c62f3f; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.5vh; font-size: clamp(14px, 1.7vw, 26px); overflow: hidden; }
+  h1 { margin: 0; font-size: 1.5em; }
+  h1 small { font-weight: 400; color: var(--dempet); font-size: .6em; }
+  .hoved { flex: 1; min-height: 0; display: flex; gap: 3vw; align-items: stretch; }
+  .rute-omr { flex: 0 0 auto; height: 100%; aspect-ratio: 1; max-width: 50vw; }
+  svg { width: 100%; height: 100%; display: block; cursor: pointer; user-select: none; touch-action: none; }
+  .panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.1vh; justify-content: center; }
+  .sporsmal { font-size: 1.3em; font-weight: 700; }
+  .kort { display: flex; align-items: center; gap: .8em; border: 3px solid var(--linje); border-radius: .6em; padding: .35em .7em; min-height: 2.6em; }
+  .kort .navn { width: 6.2em; font-weight: 700; font-size: .9em; }
+  .kort .verdi { font-size: 1.8em; font-weight: 800; flex: 1; }
+  .kort .skjult { color: #c3c8d2; }
+  .kort.brok { border-color: var(--brok); } .kort.brok .verdi { color: var(--brok); }
+  .kort.des { border-color: var(--des); } .kort.des .verdi { color: var(--des); }
+  .kort.pro { border-color: var(--pro); } .kort.pro .verdi { color: var(--pro); }
+  .kort.kr { border-color: var(--kr); } .kort.kr .verdi { color: var(--kr); font-size: 1.25em; white-space: nowrap; line-height: 1.5; }
+  .kort button { font-size: .75em; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; font-size: .8em; }
+  .frac span:first-child { border-bottom: .09em solid currentColor; padding: 0 .15em; }
+  .lik { margin: 0 .3em; }
+  .kontroll { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+  button { font: inherit; font-size: .8em; padding: .35em .85em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.primar { background: var(--fylt); border-color: var(--fylt); color: #fff; }
+  button.på { background: var(--tekst); border-color: var(--tekst); color: #fff; }
+  .hint { color: var(--dempet); font-size: .8em; }
+  .regel { color: var(--dempet); font-size: .9em; }
+</style>
+</head>
+<body>
+  <h1>Hundreruta <small>– hele ruta er 100 %</small></h1>
+  <div class="hoved">
+    <div class="rute-omr"><svg id="svg" viewBox="0 0 1000 1000"></svg></div>
+    <div class="panel">
+      <div class="sporsmal">Hvor mye av ruta er farget?</div>
+      <div class="kort brok"><span class="navn">Brøk</span><span class="verdi" id="v-brok"></span><button data-vis="brok">Vis</button></div>
+      <div class="kort des"><span class="navn">Desimaltall</span><span class="verdi" id="v-des"></span><button data-vis="des">Vis</button></div>
+      <div class="kort pro"><span class="navn">Prosent</span><span class="verdi" id="v-pro"></span><button data-vis="pro">Vis</button></div>
+      <div class="kontroll"><span>Hele ruta er</span><span id="kr-valg"></span></div>
+      <div class="kort kr" id="kort-kr"><span class="navn">Kroner</span><span class="verdi" id="v-kr"></span><button data-vis="kr">Vis</button></div>
+      <div class="regel">Prosent betyr <b>hundredel</b>. 1 rute = 1 % = <span class="frac"><span>1</span><span>100</span></span> = 0,01</div>
+    </div>
+  </div>
+  <div class="kontroll">
+    <button id="nytt" class="primar">🎲 Nytt tall</button>
+    <button id="alle">Vis alle</button>
+    <button id="skjul">Skjul alle</button>
+    <span class="hint">Eller trykk / dra i ruta for å farge selv.</span>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const UTVALG = [25, 50, 75, 10, 20, 40, 60, 5, 1, 30, 35, 8, 3, 90, 15, 45, 70, 4, 12];
+const HELE = [null, 100, 200, 50, 700, 250];
+let antall = 25, hele = null, vis = { brok: false, des: false, pro: false, kr: false };
+const ggt = (a, b) => (b ? ggt(b, a % b) : a);
+const komma = (x) => x.toLocaleString('nb-NO', { maximumFractionDigits: 2 });
+const frac = (t, n) => `<span class="frac"><span>${t}</span><span>${n}</span></span>`;
+const skjult = '<span class="skjult">?</span>';
+
+// Fyll kolonne for kolonne, så tideler blir hele kolonner
+const celle = (i) => ({ kol: Math.floor(i / 10), rad: i % 10 });
+
+function tegnRute() {
+  const s = 1000 / 10, m = 6;
+  let h = '';
+  for (let i = 0; i < 100; i++) {
+    const { kol, rad } = celle(i);
+    h += `<rect x="${kol * s + m / 2}" y="${rad * s + m / 2}" width="${s - m}" height="${s - m}" rx="8" fill="${i < antall ? 'var(--fylt)' : '#eef1f6'}"/>`;
+  }
+  // Tykkere strek for hver tiendedel (kolonne)
+  for (let k = 0; k <= 10; k++) h += `<line x1="${k * s}" y1="0" x2="${k * s}" y2="1000" stroke="#1d2330" stroke-width="${k % 10 === 0 ? 6 : 1.5}" opacity=".5"/>`;
+  h += `<rect x="0" y="0" width="1000" height="1000" fill="none" stroke="#1d2330" stroke-width="8"/>`;
+  $('svg').innerHTML = h;
+}
+
+function oppdater() {
+  tegnRute();
+  const g = ggt(antall, 100);
+  let brok = frac(antall, 100);
+  if (antall > 0 && g > 1) brok += `<span class="lik">=</span>${antall / g === 100 / g ? '1' : frac(antall / g, 100 / g)}`;
+  if (antall === 0) brok = frac(0, 100) + '<span class="lik">=</span>0';
+  $('v-brok').innerHTML = vis.brok ? brok : skjult;
+  $('v-des').innerHTML = vis.des ? komma(antall / 100) : skjult;
+  $('v-pro').innerHTML = vis.pro ? `${antall} %` : skjult;
+  $('kort-kr').style.visibility = hele ? 'visible' : 'hidden';
+  if (hele) {
+    const en = hele / 100;
+    $('v-kr').innerHTML = vis.kr
+      ? `1 % = ${frac(komma(hele) + ' kr', 100)} = ${komma(en)} kr<br>${antall} % = ${antall} · ${komma(en)} kr = <u>${komma(antall * en)} kr</u>`
+      : `${antall} % av ${komma(hele)} kr = ${skjult}`;
+  }
+  document.querySelectorAll('[data-vis]').forEach((b) => b.classList.toggle('på', vis[b.dataset.vis]));
+  document.querySelectorAll('#kr-valg button').forEach((b) => b.classList.toggle('på', +b.dataset.h === (hele ?? 0)));
+}
+
+function settAntall(n, nullstill) {
+  antall = Math.max(0, Math.min(100, n));
+  if (nullstill) vis = { brok: false, des: false, pro: false, kr: false };
+  oppdater();
+}
+
+for (const h of HELE) {
+  const b = document.createElement('button');
+  b.textContent = h ? `${komma(h)} kr` : '–';
+  b.dataset.h = h ?? 0;
+  b.onclick = () => { hele = h; vis.kr = false; oppdater(); };
+  $('kr-valg').append(b, ' ');
+}
+document.querySelectorAll('[data-vis]').forEach((b) => (b.onclick = () => { vis[b.dataset.vis] = !vis[b.dataset.vis]; oppdater(); }));
+$('alle').onclick = () => { vis = { brok: true, des: true, pro: true, kr: true }; oppdater(); };
+$('skjul').onclick = () => { vis = { brok: false, des: false, pro: false, kr: false }; oppdater(); };
+$('nytt').onclick = () => {
+  let n;
+  do n = UTVALG[Math.floor(Math.random() * UTVALG.length)]; while (n === antall);
+  settAntall(n, true);
+};
+
+// Trykk/dra: antall = alle celler fram til og med den du peker på (kolonnevis)
+let drar = false;
+function fraPeker(e) {
+  const r = $('svg').getBoundingClientRect();
+  const kol = Math.min(9, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 10)));
+  const rad = Math.min(9, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * 10)));
+  const n = kol * 10 + rad + 1;
+  settAntall(n === antall && !drar ? n - 1 : n, false);
+}
+$('svg').addEventListener('pointerdown', (e) => { fraPeker(e); drar = true; $('svg').setPointerCapture(e.pointerId); });
+$('svg').addEventListener('pointermove', (e) => { if (drar) fraPeker(e); });
+$('svg').addEventListener('pointerup', () => { drar = false; });
+oppdater();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ Siden er offentlig. Skriv aldri elevnavn, karakterer, tilpasninger eller annen e
 - `innhold/timeplaner/*.yaml` – `alle_uker`, `kun_a`, `kun_b`, `ab_referanse`, `unntak`. Uke 50 i 2026 er B-uke (uke 49 og 51 er A-uker).
 - `innhold/timer/ÅÅÅÅ-MM-DD-gruppe[-HHMM].md` – én fil per time. Dato og gruppe kommer fra filnavnet (ikke frontmatter). Skjema i `src/content.config.ts`.
 - `innhold/gjoremal.yaml`, `innhold/prover.yaml`.
+- `innhold/kompetansemal.yaml` – kompetansemål per læreplan (id → tekst, ev. forklaring). Vises på `/kompetansemal/` med timene som er koblet til hvert mål. Koble en time med `kompetansemal: [nat10-atommodeller, …]` i timefilen.
 - `innhold/ark/<id>.md` – arbeidsark (sjekkliste, ord og regler, oppgaver, fasit). Vises på `/ark/<id>/`, kan skrives ut og vises på skjerm.
 - Markdown-konvensjon: alt under `## Lærernotater` skjules i presentasjonsmodus. Alt under `## Fasit` er skjult på ark til man trykker «Vis fasit» (`src/lib/rehype-seksjoner.mjs`).
 - `illustrasjoner/<slug>/` – `info.yaml` + én av `lag.py` | `scene.py` (manim) | `index.html`. Slug: små bokstaver, a–z, 0–9, bindestrek.
@@ -39,6 +40,7 @@ Hver time skal ha:
 - `mal:` – alltid. Skriv dem som «Jeg kan …». Målene vises for elevene i presentasjonsmodus.
 - `illustrasjoner:` – 1–4 grafiske eksempler som er morsomme å se på tavla. Lag nye ved behov, og gjenbruk de som finnes.
 - `ark:` hvis det finnes et passende arbeidsark.
+- `kompetansemal:` – id-er fra `innhold/kompetansemal.yaml` som timen jobber med (når det finnes mål for faget).
 - `pomodoro:` når elevene skal jobbe selv: `true` (3 × 20 min jobb, 5 min pause) eller `{ jobb: 20, pause: 5, okter: 1, siste_pause: true }`. Gir en «Arbeidsøkt»-boks med timer i fullskjerm (`src/components/Pomodoro.astro`) som viser målene i jobbe-øktene.
 - En brødtekst som elevene kan se (kort plan), og deretter `## Lærernotater` med tidsbruk, hvordan illustrasjonene skal brukes, typiske feil og fasit.
 

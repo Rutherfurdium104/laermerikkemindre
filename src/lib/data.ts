@@ -77,6 +77,23 @@ export const prover: Prove[] = ((lesYaml('innhold/prover.yaml') ?? []) as any[])
   .map((p) => ({ dato: String(p.dato), gruppe: String(p.gruppe), tittel: String(p.tittel) }))
   .sort((a, b) => a.dato.localeCompare(b.dato));
 
+// ---------- kompetansemål ----------
+export type Kompetansemal = { id: string; tekst: string; forklaring?: string; plan: string; planNavn: string; fag?: string };
+export type Laereplan = { id: string; navn: string; fag?: string; kilde?: string; mal: Kompetansemal[] };
+const kmSti = path.join(ROT, 'innhold/kompetansemal.yaml');
+export const laereplaner: Laereplan[] = Object.entries<any>(fs.existsSync(kmSti) ? lesYaml('innhold/kompetansemal.yaml') ?? {} : {}).map(([pid, p]) => ({
+  id: String(pid),
+  navn: String(p?.navn ?? pid),
+  fag: p?.fag ? String(p.fag) : undefined,
+  kilde: p?.kilde ? String(p.kilde) : undefined,
+  mal: Object.entries<any>(p?.mal ?? {}).map(([mid, m]) => ({
+    id: String(mid), tekst: String(m?.tekst ?? m ?? ''), forklaring: m?.forklaring ? String(m.forklaring) : undefined,
+    plan: String(pid), planNavn: String(p?.navn ?? pid), fag: p?.fag ? String(p.fag) : undefined,
+  })),
+}));
+export const kompetansemalMap: Record<string, Kompetansemal> = Object.fromEntries(laereplaner.flatMap((p) => p.mal.map((m) => [m.id, m])));
+export const kompetansemalUrl = (id: string) => url(`kompetansemal/#${id}`);
+
 // ---------- illustrasjoner ----------
 export type Illustrasjon = {
   slug: string; tittel: string; beskrivelse: string; fag: string[]; trinn: string[]; tagger: string[];
@@ -94,7 +111,7 @@ export const illFil = (i: Illustrasjon, fil: string) => url(`grafikk/${i.slug}/$
 export type Time = {
   id: string; dato: string; gruppe: string; fag: string; start?: string; slutt?: string; rom?: string;
   tittel: string; status: 'utkast' | 'klar'; mal: string[]; start_neste?: string | null; onenote?: string | null; presentasjon?: string | null;
-  video: string[]; lenker: { tekst: string; url: string }[]; illustrasjoner: string[]; ark: string[]; tagger: string[];
+  video: string[]; lenker: { tekst: string; url: string }[]; illustrasjoner: string[]; ark: string[]; tagger: string[]; kompetansemal: string[];
   pomodoro: { jobb: number; pause: number; okter: number; siste_pause: boolean } | null;
   advarsler: string[]; entry: CollectionEntry<'timer'>;
 };
@@ -124,6 +141,7 @@ export async function hentTimer(): Promise<Time[]> {
     if (e.data.mal.length === 0) advarsler.push('Timen har ingen mål ennå (mal:). Målene vises for elevene i presentasjonsmodus.');
     for (const t of e.data.tagger) if (!tagger[t]) advarsler.push(`Ukjent tagg «${t}» – legg den til i innhold/tagger.yaml.`);
     for (const s of e.data.illustrasjoner) if (!illustrasjonMap[s]) advarsler.push(`Fant ingen illustrasjon som heter «${s}».`);
+    for (const k of e.data.kompetansemal) if (!kompetansemalMap[k]) advarsler.push(`Ukjent kompetansemål «${k}» – se innhold/kompetansemal.yaml.`);
     const arkIder = new Set((await hentArk()).map((a) => a.id));
     for (const s of e.data.ark) if (!arkIder.has(s)) advarsler.push(`Fant ikke arbeidsarket «${s}» i innhold/ark/.`);
     ut.push({
@@ -132,7 +150,7 @@ export async function hentTimer(): Promise<Time[]> {
       slutt: plass?.slutt, rom: plass?.rom,
       tittel: e.data.tittel ?? '', status: e.data.status, mal: e.data.mal, start_neste: e.data.start_neste,
       onenote: e.data.onenote || null, presentasjon: e.data.presentasjon || null,
-      video: e.data.video, lenker: e.data.lenker ?? [], illustrasjoner: e.data.illustrasjoner, ark: e.data.ark, tagger: e.data.tagger, pomodoro: e.data.pomodoro,
+      video: e.data.video, lenker: e.data.lenker ?? [], illustrasjoner: e.data.illustrasjoner, ark: e.data.ark, tagger: e.data.tagger, kompetansemal: e.data.kompetansemal, pomodoro: e.data.pomodoro,
       advarsler, entry: e,
     });
   }
@@ -152,6 +170,7 @@ tittel:
 mal:
   -
 illustrasjoner: []
+kompetansemal: []
 onenote:
 presentasjon:
 video:

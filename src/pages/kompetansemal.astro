@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { laereplaner, hentTimer, timeUrl, gruppeNavn, fagMap, redigerUrl } from '../lib/data';
+import { penDato } from '../lib/timeplan';
+
+const timer = await hentTimer();
+const timerFor = (id: string) => timer.filter((t) => t.kompetansemal.includes(id));
+---
+<Layout tittel="Kompetansemål" aktiv="kompetansemal">
+  <div class="overskrift-rad">
+    <h1>Kompetansemål</h1>
+    <a class="knapp" href={redigerUrl('innhold/kompetansemal.yaml')} target="_blank" rel="noopener">✎ Rediger målene</a>
+  </div>
+  <p class="dempet">Koble en time til et mål ved å skrive id-en i timefilen, for eksempel <code>kompetansemal: [nat10-atommodeller]</code>. Timene dukker da opp under målet her.</p>
+
+  {laereplaner.map((p) => {
+    const dekket = p.mal.filter((m) => timerFor(m.id).length > 0).length;
+    const f = p.fag ? fagMap[p.fag] : undefined;
+    return (
+      <section class="plan" style={f ? `--f:${f.farge}` : ''}>
+        <div class="plan-hode">
+          <h2>{p.navn}</h2>
+          <span class="etikett">{dekket} av {p.mal.length} mål har timer</span>
+          {p.kilde && <a class="liten" href={p.kilde} target="_blank" rel="noopener">Læreplanen hos Udir ↗</a>}
+        </div>
+        <p class="dempet liten">Mål for opplæringen er at eleven skal kunne</p>
+        <ol class="mal-liste">
+          {p.mal.map((m) => {
+            const tt = timerFor(m.id);
+            return (
+              <li id={m.id} class={`kort ${tt.length ? 'dekket' : 'udekket'}`}>
+                <div class="mal-tekst">{m.tekst}</div>
+                {m.forklaring && <details class="liten"><summary>Forklaring til kompetansemål</summary><p>{m.forklaring}</p></details>}
+                <div class="mal-fot">
+                  <code class="liten dempet">{m.id}</code>
+                  {tt.length === 0
+                    ? <span class="liten dempet">Ingen timer ennå</span>
+                    : <ul class="timer">{tt.map((t) => (
+                        <li><a href={timeUrl(t.id)}><span class="etikett fag" style={`--f:${fagMap[t.fag]?.farge}`}>{gruppeNavn(t.gruppe)}</span> {penDato(t.dato, false)}{t.tittel && ` – ${t.tittel}`}</a></li>
+                      ))}</ul>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    );
+  })}
+</Layout>
+<style>
+  .plan { margin-top: 1.5rem; }
+  .plan-hode { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+  .plan-hode h2 { margin: 0; }
+  .mal-liste { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .6rem; }
+  .mal-liste > li { border-left: 4px solid var(--linje); scroll-margin-top: 1rem; }
+  .mal-liste > li.dekket { border-left-color: var(--f, #1f9d6b); }
+  .mal-liste > li:target { outline: 3px solid var(--f, #1f9d6b); }
+  .mal-tekst { font-size: 1.05rem; line-height: 1.35; }
+  .mal-fot { display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; margin-top: .4rem; }
+  .timer { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .9rem; }
+  .timer a { color: inherit; }
+  details { margin-top: .3rem; }
+  details p { margin: .3rem 0 0; }
+</style>

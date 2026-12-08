@@ -23,6 +23,8 @@ const timer = defineCollection({
     lenker: z.array(z.object({ tekst: z.string(), url: z.string().url() })).nullish(),
     illustrasjoner: tekster,
     ark: tekster,
+    // Kompetansemål timen jobber med (id-er fra innhold/kompetansemal.yaml)
+    kompetansemal: tekster,
     tagger: tekster,
     // Pomodoro på skjerm: true (3 × 20 min jobb, 5 min pause) eller { jobb, pause, okter, siste_pause }
     pomodoro: z

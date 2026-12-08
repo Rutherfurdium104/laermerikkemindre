@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legeringer – slik blander man metaller</title>
+<style>
+  :root { --cu: #d9824a; --cuK: #9a4a1c; --zn: #a9b3c2; --znK: #5b6678; --e: #2f6fd6; --p: #d1345b; --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.2vh 2.5vw; gap: 1.2vh; font-size: clamp(13px, 1.5vw, 26px); overflow: hidden; }
+  h1 { margin: 0; font-size: 1.6em; }
+  .paneler { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2vw; }
+  .panel { display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--linje); border-radius: .6em; overflow: hidden; }
+  .hode { padding: .45em .7em; color: #fff; background: var(--cuK); }
+  .hode.b { background: var(--e); }
+  .hode h2 { margin: 0; font-size: 1.15em; }
+  svg { flex: 1; min-height: 0; width: 100%; display: block; }
+  .tekst { padding: .3em .8em .5em; min-height: 3.2em; line-height: 1.3; }
+  .knapper { display: flex; gap: .4em; padding: 0 .8em .6em; min-height: 2.3em; }
+  button { font: inherit; font-size: .85em; padding: .3em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.hovedknapp { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; }
+  .hint { color: var(--dempet); font-size: .75em; }
+  .skjult { opacity: .0; transition: opacity .5s; } .vis { opacity: 1; }
+</style>
+</head>
+<body>
+<h1>Legeringer: blandinger av metaller</h1>
+<div class="paneler">
+  <div class="panel">
+    <div class="hode"><h2>Slik lager man messing (kobber + sink)</h2></div>
+    <svg id="lag" viewBox="0 0 500 400" font-family="system-ui,sans-serif"></svg>
+    <div class="tekst" id="tekst"></div>
+  </div>
+  <div class="panel">
+    <div class="hode b"><h2>Hvorfor blir legeringen hardere?</h2></div>
+    <svg id="hard" viewBox="0 0 500 400" font-family="system-ui,sans-serif"></svg>
+    <div class="tekst" id="tekst2"></div>
+    <div class="knapper" id="knapper"></div>
+  </div>
+</div>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <span class="hint" id="teller"></span>
+  <button id="neste" class="hovedknapp">Neste ▶</button>
+</div>
+<script>
+const SISTE = 4;
+const TEKST = [
+  'Vi har <b>kobber</b> (oransje) og <b>sink</b> (grå). Begge er faste metaller. <i>Hvordan kan vi blande dem?</i>',
+  'Vi <b>varmer</b> opp til begge metallene smelter (over 1000 °C). Nå kan atomene bevege seg fritt.',
+  'Vi <b>rører</b> slik at atomene blandes jevnt.',
+  'Vi lar det <b>avkjøles</b>. Atomene setter seg i et gitter igjen, men nå er de blandet. Det er <b>messing</b>!',
+  'Messing er blankt og gult som gull, men mye billigere. Og det er <b>hardere</b> enn rent kobber. Se til høyre!',
+];
+const ease = (a) => a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+const kl = (x) => Math.max(0, Math.min(1, x));
+let steg = 0, t0 = performance.now();
+
+// ---------- Venstre: smelte, blande, avkjøle ----------
+const SP = 30, KOL = 10, RAD = 5, X0 = 112, Y0 = 210;
+const atomer = [];
+for (let j = 0; j < RAD; j++) for (let i = 0; i < KOL; i++) {
+  const sink = i >= 7; // 30 % sink
+  atomer.push({ sink, startX: X0 + i * SP + (sink ? 12 : 0), startY: Y0 + j * SP, x: 0, y: 0, vx: 0, vy: 0 });
+}
+// sluttplasser: tilfeldig blandet gitter (fast rekkefølge, så det ser likt ut hver gang)
+const plasser = atomer.map((_, k) => k);
+let frø = 7; const tilf = () => (frø = (frø * 16807) % 2147483647) / 2147483647;
+for (let k = plasser.length - 1; k > 0; k--) { const r = Math.floor(tilf() * (k + 1)); [plasser[k], plasser[r]] = [plasser[r], plasser[k]]; }
+atomer.forEach((a, k) => { a.sluttX = X0 + (plasser[k] % KOL) * SP; a.sluttY = Y0 + Math.floor(plasser[k] / KOL) * SP; a.x = a.startX; a.y = a.startY; });
+const digel = `<path d="M85 150 L100 375 Q250 392 400 375 L415 150" fill="#f6efe9" stroke="#8a7a6e" stroke-width="5"/>`;
+function flammer(t) {
+  let u = '';
+  for (let i = 0; i < 7; i++) { const x = 140 + i * 38, h = 22 + 8 * Math.sin(t * 9 + i * 1.7); u += `<path d="M${x - 10} 398 Q${x} ${398 - h * 2} ${x + 10} 398 Z" fill="${i % 2 ? '#f4a340' : '#e9572f'}" opacity=".9"/>`; }
+  return u;
+}
+function tegnVenstre(t, dt) {
+  let u = digel;
+  const flytende = steg === 1 || steg === 2;
+  if (flytende) u += `<rect x="100" y="185" width="300" height="185" fill="#fde7c9" opacity="${steg === 1 ? kl(t / 1.5) * .8 : .8}"/>`;
+  for (const a of atomer) {
+    if (steg === 0) { a.x = a.startX; a.y = a.startY; a.vx = a.vy = 0; }
+    else if (flytende) {
+      const fart = steg === 1 ? 30 + 50 * kl(t / 2) : 120;
+      a.vx += (Math.random() - .5) * 600 * dt; a.vy += (Math.random() - .5) * 600 * dt;
+      if (steg === 2) a.vx += Math.sin((a.y - 280) / 40) * 200 * dt; // røring
+      const v = Math.hypot(a.vx, a.vy); if (v > fart) { a.vx *= fart / v; a.vy *= fart / v; }
+      a.x += a.vx * dt; a.y += a.vy * dt;
+      if (a.x < 118 || a.x > 382) { a.vx *= -1; a.x = Math.max(118, Math.min(382, a.x)); }
+      if (a.y < 200 || a.y > 355) { a.vy *= -1; a.y = Math.max(200, Math.min(355, a.y)); }
+    } else { // avkjøling: på vei til gitterplassen
+      a.x += (a.sluttX - a.x) * Math.min(1, dt * 3); a.y += (a.sluttY - a.y) * Math.min(1, dt * 3);
+    }
+    u += a.sink ? `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="14" fill="var(--zn)" stroke="var(--znK)" stroke-width="2"/>`
+                : `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="12" fill="var(--cu)" stroke="var(--cuK)" stroke-width="2"/>`;
+  }
+  if (flytende) u += flammer(t);
+  if (steg === 2) u += `<path d="M250 60 L250 330" stroke="#6a5a4e" stroke-width="8" stroke-linecap="round" transform="rotate(${18 * Math.sin(t * 3)} 250 60)"/>`;
+  const etikett = steg === 0 ? ['kobber', 'sink'] : null;
+  if (etikett) u += `<text x="${X0 + 95}" y="${Y0 - 22}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--cuK)">kobber (Cu)</text><text x="${X0 + 268}" y="${Y0 - 22}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--znK)">sink (Zn)</text>`;
+  if (steg === 1) u += `<text x="250" y="120" text-anchor="middle" font-size="26" font-weight="800" fill="#e9572f">over 1000 °C</text>`;
+  if (steg >= 3) u += `<text x="250" y="140" text-anchor="middle" font-size="30" font-weight="800" fill="#b8860b" opacity="${kl(t / 1)}">Messing!</text>`;
+  return u;
+}
+
+// ---------- Høyre: hammertest ----------
+let hammer = null;
+function gitter(ox, legering, ht) {
+  // 6 × 5 atomer. De to øverste radene skyves til høyre av hammeren.
+  const sp = 34, x0 = ox, y0 = 150;
+  let topp = '', bunn = '';
+  const store = legering ? new Set(['1,1', '4,1', '2,2', '0,3', '5,2', '3,4']) : new Set();
+  let skyv = 0;
+  if (ht >= 0) skyv = legering ? 9 * Math.min(1, ht / .3) + (ht > .3 && ht < 1.2 ? 3 * Math.sin(ht * 50) : 0) : sp * ease(kl(ht / .8));
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
+    const stor = store.has(i + ',' + j);
+    const s = stor ? `<circle cx="${x0 + i * sp}" cy="${y0 + j * sp}" r="20" fill="var(--zn)" stroke="var(--znK)" stroke-width="2"/>`
+                   : `<circle cx="${x0 + i * sp}" cy="${y0 + j * sp}" r="15" fill="var(--cu)" stroke="var(--cuK)" stroke-width="2"/>`;
+    if (j < 2) topp += s; else bunn += s;
+  }
+  return bunn + `<g transform="translate(${skyv} 0)">${topp}</g>`;
+}
+function tegnHoyre() {
+  if (steg < 4) return `<text x="250" y="210" text-anchor="middle" font-size="90" fill="#dcdfe6" font-weight="800">?</text>`;
+  const ht = hammer == null ? -1 : (performance.now() - hammer) / 1000;
+  let u = `<text x="130" y="95" text-anchor="middle" font-size="24" font-weight="800" fill="var(--cuK)">Rent kobber</text><text x="375" y="95" text-anchor="middle" font-size="24" font-weight="800" fill="#b8860b">Messing</text>`;
+  u += gitter(28, false, ht) + gitter(300, true, ht);
+  u += `<line x1="250" y1="80" x2="250" y2="330" stroke="#dcdfe6" stroke-width="3"/>`;
+  if (ht >= 0 && ht < .6) u += `<text x="${-5 + ht * 30}" y="175" font-size="44">🔨</text><text x="${240 + ht * 30}" y="175" font-size="44">🔨</text>`;
+  const op = kl((ht - .9) / .4);
+  if (ht >= 0) {
+    u += `<text x="130" y="350" text-anchor="middle" font-size="19" font-weight="700" fill="var(--cuK)" opacity="${op}">Lagene glir lett:</text><text x="130" y="374" text-anchor="middle" font-size="19" font-weight="700" fill="var(--cuK)" opacity="${op}">mykt og bøyelig</text>`;
+    u += `<text x="375" y="350" text-anchor="middle" font-size="19" font-weight="700" fill="#b8860b" opacity="${op}">De store atomene stopper</text><text x="375" y="374" text-anchor="middle" font-size="19" font-weight="700" fill="#b8860b" opacity="${op}">lagene: hardere!</text>`;
+  }
+  return u;
+}
+
+// ---------- Styring ----------
+const svgV = document.getElementById('lag'), svgH = document.getElementById('hard');
+function oppdater() {
+  t0 = performance.now(); hammer = null;
+  if (steg <= 2) atomer.forEach((a) => { if (steg === 0) { a.x = a.startX; a.y = a.startY; } });
+  document.getElementById('tekst').innerHTML = TEKST[Math.min(steg, 3)];
+  document.getElementById('tekst2').innerHTML = steg < 4 ? '<span style="color:var(--dempet)">Kommer i siste steg.</span>' : TEKST[4] + ' Trykk på hammeren.';
+  const k = document.getElementById('knapper'); k.innerHTML = '';
+  if (steg === 4) { const b = document.createElement('button'); b.textContent = '🔨 Slå på begge'; b.onclick = () => hammer = performance.now(); k.append(b); }
+  document.getElementById('teller').textContent = `Steg ${steg + 1} av ${SISTE + 1}  ·  → / mellomrom = neste`;
+  document.getElementById('forrige').disabled = steg === 0;
+  document.getElementById('neste').disabled = steg === SISTE;
+}
+let forrigeT = performance.now();
+function loop(n) {
+  const dt = Math.min(.05, (n - forrigeT) / 1000); forrigeT = n;
+  const t = (n - t0) / 1000;
+  svgV.innerHTML = tegnVenstre(t, dt);
+  svgH.innerHTML = tegnHoyre();
+  requestAnimationFrame(loop);
+}
+const gaa = (d) => { const ny = Math.max(0, Math.min(SISTE, steg + d)); if (ny !== steg) { steg = ny; oppdater(); } };
+document.getElementById('neste').onclick = () => gaa(1);
+document.getElementById('forrige').onclick = () => gaa(-1);
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); gaa(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); gaa(-1); }
+});
+oppdater();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

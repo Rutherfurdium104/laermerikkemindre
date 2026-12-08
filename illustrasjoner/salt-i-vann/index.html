@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salt i vann – oppløsning og strøm</title>
+<style>
+  :root { --na: #2f6fd6; --naF: #dbe4fb; --cl: #1f9d6b; --clF: #d7f0e3; --o: #e2504c; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; --gronn: #1f9d6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.2vh 2.5vw; gap: 1.2vh; font-size: clamp(13px, 1.5vw, 26px); overflow: hidden; }
+  h1 { margin: 0; font-size: 1.6em; }
+  .innhold { flex: 1; min-height: 0; display: grid; grid-template-columns: 30% 1fr; gap: 2vw; }
+  .side { display: flex; flex-direction: column; gap: .8em; }
+  .side h2 { margin: 0; font-size: 1.2em; }
+  .side p { margin: 0; line-height: 1.35; }
+  .knapper { display: flex; flex-direction: column; gap: .4em; align-items: flex-start; }
+  svg { width: 100%; height: 100%; display: block; min-height: 0; }
+  button { font: inherit; font-size: .85em; padding: .3em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.valgt { border-color: var(--tekst); font-weight: 800; }
+  button.hovedknapp { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; }
+  .hint { color: var(--dempet); font-size: .75em; }
+  .boks { background: #f3f5f9; border-radius: .5em; padding: .5em .8em; }
+</style>
+</head>
+<body>
+<h1>Salt i vann: hvorfor løses saltet opp, og hvorfor leder saltvann strøm?</h1>
+<div class="innhold">
+  <div class="side"><h2 id="overskrift"></h2><p id="tekst"></p><div class="knapper" id="knapper"></div></div>
+  <svg id="s" viewBox="0 0 1000 600" font-family="system-ui,sans-serif"></svg>
+</div>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <span class="hint" id="teller"></span>
+  <button id="neste" class="hovedknapp">Neste ▶</button>
+</div>
+<script>
+const SISTE = 3;
+const STEG = [
+  ['Salt i vann', 'Vi legger en saltkrystall (NaCl) i vann. Krystallen er laget av Na⁺-ioner (blå) og Cl⁻-ioner (grønne). <i>Hva tror du skjer?</i>'],
+  ['Vannmolekylet er litt ladet', 'Oksygen trekker elektronene litt mot seg. Da blir O-siden <b>litt negativ</b> (δ−) og H-siden <b>litt positiv</b> (δ+).'],
+  ['Vannet drar ionene løs', 'O-siden (δ−) trekkes mot Na⁺, og H-siden (δ+) trekkes mot Cl⁻. Mange vannmolekyler drar sammen og river ionene løs, ett og ett. Ionene blir omringet av vann og spres i hele glasset.'],
+  ['Koble til strøm', ''],
+];
+const MODUS = {
+  salt: '<b>Saltvann:</b> Ionene kan bevege seg fritt. Na⁺ vandrer mot minuspolen og Cl⁻ mot plusspolen. Ladninger som beveger seg, er strøm, og lampa lyser!',
+  sukker: '<b>Sukkervann:</b> Sukker løses også opp, men sukkermolekylene har ingen ladning. Ingen ladninger vandrer, og lampa lyser ikke.',
+  tort: '<b>Tørt salt:</b> Ionene har ladning, men sitter fast i krystallen. De kan ikke bevege seg, og lampa lyser ikke.',
+};
+let steg = 0, t0 = performance.now(), modus = 'salt';
+const kl = (x) => Math.max(0, Math.min(1, x));
+const tilf = (a, b) => a + Math.random() * (b - a);
+const SP = 46, IX = 431, IY = 420;
+let ioner = [], vann = [], sukker = [];
+function nullstill() {
+  ioner = [];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+    const na = (i + j) % 2 === 0;
+    ioner.push({ na, hx: IX + i * SP, hy: IY + j * SP, x: IX + i * SP, y: IY + j * SP, fri: false, vx: 0, vy: 0, mx: 0, my: 0, op: 1 });
+  }
+  vann = Array.from({ length: 46 }, () => ({ x: tilf(70, 930), y: tilf(130, 540), vx: tilf(-40, 40), vy: tilf(-40, 40), a: tilf(0, 6.3), w: tilf(-1, 1), feste: null, v: 0 }));
+  sukker = Array.from({ length: 8 }, () => ({ x: tilf(120, 880), y: tilf(150, 540), vx: tilf(-30, 30), vy: tilf(-30, 30), r: tilf(0, 6) }));
+}
+nullstill();
+// Rekkefølge ionene løses: hjørner og kanter først
+const ORDEN = [0, 3, 11, 8, 1, 2, 7, 4, 9, 10, 5, 6];
+function slippIon(ion) {
+  if (ion.fri) return;
+  ion.fri = true;
+  ion.mx = tilf(120, 880); ion.my = tilf(150, 540);
+  const ledige = vann.filter((w) => !w.feste).sort((a, b) => Math.hypot(a.x - ion.x, a.y - ion.y) - Math.hypot(b.x - ion.x, b.y - ion.y)).slice(0, 3);
+  ledige.forEach((w, k) => { w.feste = ion; w.v = k * 2.09 + tilf(0, .5); });
+}
+function vannmolekyl(w) {
+  const h1 = [w.x + 12 * Math.cos(w.a - .9), w.y + 12 * Math.sin(w.a - .9)], h2 = [w.x + 12 * Math.cos(w.a + .9), w.y + 12 * Math.sin(w.a + .9)];
+  return `<circle cx="${h1[0].toFixed(1)}" cy="${h1[1].toFixed(1)}" r="6" fill="#fff" stroke="#9aa1b0" stroke-width="1.5"/><circle cx="${h2[0].toFixed(1)}" cy="${h2[1].toFixed(1)}" r="6" fill="#fff" stroke="#9aa1b0" stroke-width="1.5"/><circle cx="${w.x.toFixed(1)}" cy="${w.y.toFixed(1)}" r="10" fill="var(--o)"/>`;
+}
+const ionSvg = (ion) => ion.na
+  ? `<g opacity="${ion.op}"><circle cx="${ion.x.toFixed(1)}" cy="${ion.y.toFixed(1)}" r="15" fill="var(--naF)" stroke="var(--na)" stroke-width="2.5"/><text x="${ion.x.toFixed(1)}" y="${(ion.y + 7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="900" fill="var(--na)">+</text></g>`
+  : `<g opacity="${ion.op}"><circle cx="${ion.x.toFixed(1)}" cy="${ion.y.toFixed(1)}" r="21" fill="var(--clF)" stroke="var(--cl)" stroke-width="2.5"/><text x="${ion.x.toFixed(1)}" y="${(ion.y + 8).toFixed(1)}" text-anchor="middle" font-size="26" font-weight="900" fill="var(--cl)">−</text></g>`;
+function bevegFritt(o, dt, maks, xmin = 70, xmax = 930, ymin = 125, ymax = 550) {
+  o.vx += tilf(-1, 1) * 300 * dt; o.vy += tilf(-1, 1) * 300 * dt;
+  const v = Math.hypot(o.vx, o.vy); if (v > maks) { o.vx *= maks / v; o.vy *= maks / v; }
+  o.x += o.vx * dt; o.y += o.vy * dt;
+  if (o.x < xmin || o.x > xmax) { o.vx *= -1; o.x = Math.max(xmin, Math.min(xmax, o.x)); }
+  if (o.y < ymin || o.y > ymax) { o.vy *= -1; o.y = Math.max(ymin, Math.min(ymax, o.y)); }
+}
+function tegn(t, dt) {
+  const strom = steg === 3;
+  let u = `<path d="M30 100 L30 580 L970 580 L970 100" fill="none" stroke="#9aa1b0" stroke-width="5"/>`;
+  if (!(strom && modus === 'tort')) u += `<rect x="33" y="115" width="934" height="462" fill="#eaf4fd"/>`;
+  // oppløsning
+  if (steg === 2) ORDEN.forEach((k, n) => { if (t > .6 + n * .55) slippIon(ioner[k]); });
+  if (strom && modus === 'salt') ioner.forEach((ion) => { if (!ion.fri) { slippIon(ion); ion.x = ion.mx; ion.y = ion.my; } });
+  // ioner
+  for (const ion of ioner) {
+    if (strom && modus === 'tort') { ion.x = ion.hx; ion.y = ion.hy; continue; }
+    if (!ion.fri) continue;
+    if (!ion.fremme && !strom) {
+      ion.x += (ion.mx - ion.x) * Math.min(1, dt * 1.2); ion.y += (ion.my - ion.y) * Math.min(1, dt * 1.2);
+      if (Math.hypot(ion.mx - ion.x, ion.my - ion.y) < 10) ion.fremme = true;
+    } else bevegFritt(ion, dt, 30, 95, 905);
+    if (strom && modus === 'salt') {
+      ion.x += (ion.na ? -55 : 55) * dt; ion.op = Math.min(1, ion.op + dt * 2);
+      if (ion.x < 100 || ion.x > 900) { ion.x = tilf(380, 620); ion.y = tilf(150, 540); ion.op = 0; }
+    }
+  }
+  // vann
+  for (const w of vann) {
+    if (w.feste && !(strom && modus !== 'salt')) {
+      const ion = w.feste, r = ion.na ? 30 : 37;
+      w.v += .4 * dt;
+      w.x = ion.x + r * Math.cos(w.v); w.y = ion.y + r * Math.sin(w.v);
+      w.a = ion.na ? w.v : w.v + Math.PI;
+    } else { bevegFritt(w, dt, 45); w.a += w.w * dt; }
+  }
+  if (strom && modus === 'tort') {
+    for (const ion of ioner) u += ionSvg(ion);
+  } else if (strom && modus === 'sukker') {
+    for (const w of vann) u += vannmolekyl(w);
+    for (const m of sukker) {
+      bevegFritt(m, dt, 30, 95, 905); m.r += .3 * dt;
+      let pts = ''; for (let k = 0; k < 6; k++) pts += `${(m.x + 20 * Math.cos(m.r + k * 1.047)).toFixed(1)},${(m.y + 20 * Math.sin(m.r + k * 1.047)).toFixed(1)} `;
+      u += `<polygon points="${pts}" fill="#f1e7d0" stroke="#8a7a52" stroke-width="2.5"/><text x="${m.x.toFixed(1)}" y="${(m.y + 6).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#8a7a52">0</text>`;
+    }
+  } else {
+    for (const w of vann) u += vannmolekyl(w);
+    for (const ion of ioner) u += ionSvg(ion);
+  }
+  // innfelt vannmolekyl i steg 1
+  if (steg === 1) {
+    const op = kl(t / .6);
+    u += `<g opacity="${op}"><rect x="600" y="150" width="340" height="200" rx="16" fill="#fff" stroke="var(--linje)" stroke-width="3"/>`;
+    u += `<circle cx="740" cy="215" r="34" fill="var(--o)"/><text x="740" y="225" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">O</text>`;
+    u += `<circle cx="700" cy="280" r="21" fill="#fff" stroke="#9aa1b0" stroke-width="2"/><text x="700" y="288" text-anchor="middle" font-size="20" font-weight="800">H</text>`;
+    u += `<circle cx="780" cy="280" r="21" fill="#fff" stroke="#9aa1b0" stroke-width="2"/><text x="780" y="288" text-anchor="middle" font-size="20" font-weight="800">H</text>`;
+    u += `<text x="820" y="205" font-size="28" font-weight="800" fill="var(--o)">δ−</text><text x="740" y="335" text-anchor="middle" font-size="28" font-weight="800" fill="var(--na)">δ+       δ+</text></g>`;
+  }
+  // strømkrets
+  if (strom) {
+    const lys = modus === 'salt';
+    u += `<rect x="55" y="80" width="26" height="460" rx="5" fill="#5b6678"/><rect x="919" y="80" width="26" height="460" rx="5" fill="#5b6678"/>`;
+    u += `<text x="68" y="575" text-anchor="middle" font-size="30" font-weight="900" fill="var(--na)">−</text><text x="932" y="575" text-anchor="middle" font-size="30" font-weight="900" fill="var(--p, #d1345b)">+</text>`;
+    u += `<path d="M68 80 L68 40 L330 40 M410 40 L590 40 M640 40 L932 40 L932 80" fill="none" stroke="#5b6678" stroke-width="5"/>`;
+    u += `<rect x="330" y="22" width="80" height="36" rx="6" fill="#ffd25e" stroke="#5b6678" stroke-width="3"/><text x="370" y="48" text-anchor="middle" font-size="20" font-weight="800">− +</text>`;
+    if (lys) u += `<circle cx="615" cy="40" r="${44 + 4 * Math.sin(t * 6)}" fill="#ffe66d" opacity=".55"/>`;
+    u += `<circle cx="615" cy="40" r="24" fill="${lys ? '#ffd83d' : '#e8eaee'}" stroke="#5b6678" stroke-width="3"/>`;
+    if (lys) u += `<text x="190" y="105" text-anchor="middle" font-size="20" font-weight="800" fill="var(--na)">← Na⁺</text><text x="810" y="105" text-anchor="middle" font-size="20" font-weight="800" fill="var(--cl)">Cl⁻ →</text>`;
+  }
+  return u;
+}
+const svg = document.getElementById('s');
+function knapp(tekst, m) { const b = document.createElement('button'); b.textContent = tekst; if (modus === m) b.className = 'valgt'; b.onclick = () => { modus = m; oppdater(false); }; return b; }
+function oppdater(nyttSteg = true) {
+  if (nyttSteg) { t0 = performance.now(); if (steg < 2) nullstill(); if (steg === 3) modus = 'salt'; }
+  document.getElementById('overskrift').textContent = STEG[steg][0];
+  document.getElementById('tekst').innerHTML = steg === 3 ? MODUS[modus] : STEG[steg][1];
+  const k = document.getElementById('knapper'); k.innerHTML = '';
+  if (steg === 3) { k.append(knapp('💧🧂 Saltvann', 'salt'), knapp('💧🍬 Sukkervann', 'sukker'), knapp('🧂 Tørt salt', 'tort')); }
+  if (steg === 3 && modus === 'sukker') nullstillSukker();
+  document.getElementById('teller').textContent = `Steg ${steg + 1} av ${SISTE + 1}  ·  → / mellomrom = neste`;
+  document.getElementById('forrige').disabled = steg === 0;
+  document.getElementById('neste').disabled = steg === SISTE;
+}
+function nullstillSukker() { vann.forEach((w) => { if (w.feste) { w.vx = tilf(-40, 40); w.vy = tilf(-40, 40); } }); }
+let forrigeT = performance.now();
+function loop(n) {
+  const dt = Math.min(.05, (n - forrigeT) / 1000); forrigeT = n;
+  svg.innerHTML = tegn((n - t0) / 1000, dt);
+  requestAnimationFrame(loop);
+}
+const gaa = (d) => { const ny = Math.max(0, Math.min(SISTE, steg + d)); if (ny !== steg) { steg = ny; oppdater(); } };
+document.getElementById('neste').onclick = () => gaa(1);
+document.getElementById('forrige').onclick = () => gaa(-1);
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); gaa(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); gaa(-1); }
+});
+oppdater();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

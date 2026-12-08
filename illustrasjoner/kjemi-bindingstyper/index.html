@@ -56,6 +56,11 @@
   table.egensk td { background: var(--flate); border-radius: .3em; }
   .brikker { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
   .brikker span { background: var(--flate); border: 2px solid var(--linje); border-radius: .4em; padding: .25em .7em; font-weight: 700; }
+  .bilder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1vw; }
+  .bilder figure { margin: 0; background: var(--flate); border-radius: .5em; overflow: hidden; }
+  .bilder .foto { height: 17vh; background: #e3e8f0; display: flex; align-items: center; justify-content: center; font-size: 2.4em; font-weight: 800; color: var(--e); }
+  .bilder .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .bilder figcaption { padding: .3em .6em .45em; font-size: .78em; line-height: 1.25; }
   .kontroll { display: flex; justify-content: space-between; align-items: center; gap: .6em; }
   button { font: inherit; font-size: .8em; padding: .35em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
   button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
@@ -150,6 +155,16 @@ function heltPS() {
   return u + '</div>';
 }
 
+const METALLER = [
+  ['Kobber', 'Cu', 'Copper', 'Rødbrunt. Ledninger og rør.'],
+  ['Jern', 'Fe', 'Iron', 'Mest brukt av alle metaller. Ruster.'],
+  ['Natrium', 'Na', 'Sodium', 'Mykt som smør. Ligger i olje fordi det reagerer med vann.'],
+  ['Kalium', 'K', 'Potassium', 'Enda mer reaktivt. Brenner med lilla flamme i vann.'],
+  ['Gull', 'Au', 'Gold', 'Ruster aldri. Svært mykt.'],
+  ['Aluminium', 'Al', 'Aluminium', 'Lett. Folie og brusbokser.'],
+  ['Magnesium', 'Mg', 'Magnesium', 'Brenner med sterkt hvitt lys.'],
+  ['Kvikksølv', 'Hg', 'Mercury_(element)', 'Flytende ved romtemperatur. Giftig.'],
+];
 // ---------- Lysbildene ----------
 const L = [
 { t: 'Repetisjon: elektronskall, ioner og ionbinding', h: `
@@ -195,17 +210,12 @@ const L = [
   <div class="tegn"><span class="m steg" data-steg="1">Metaller: 92 av 118</span><span class="i steg" data-steg="2">Ikke-metaller: 18</span><span class="h steg" data-steg="3">Halvmetaller («trappa»): 8</span></div>
   <p class="midt steg" data-steg="4">Metallene er til venstre og i midten. Ikke-metallene er øverst til høyre, og <b>hydrogen</b>!</p>` },
 
-{ t: 'Metalliske egenskaper', h: `
-  <p class="stor midt">Hvordan kjenner du igjen et metall?</p>
-  <div class="kort">
-    <div class="steg" data-steg="1"><div class="ikon">✨</div><h3>Blanke</h3><p>Metallglans når overflaten er ren.</p></div>
-    <div class="steg" data-steg="2"><div class="ikon">⚡</div><h3>Leder strøm</h3><p>Ledninger er laget av kobber.</p></div>
-    <div class="steg" data-steg="3"><div class="ikon">🔥</div><h3>Leder varme</h3><p>Stekepanner og kasseroller.</p></div>
-    <div class="steg" data-steg="4"><div class="ikon">🔨</div><h3>Kan formes</h3><p>Kan bøyes, hamres flate og trekkes ut til tråd.</p></div>
-    <div class="steg" data-steg="5"><div class="ikon">🧱</div><h3>Faste stoffer</h3><p>Nesten alle er faste ved romtemperatur. Unntak: kvikksølv.</p></div>
-    <div class="steg" data-steg="6"><div class="ikon">🧲</div><h3>Noen er magnetiske</h3><p>Jern, nikkel og kobolt. Ikke aluminium og kobber!</p></div>
+{ t: 'Noen metaller', h: `
+  <p class="sporsmal midt">Hva har metallene til felles? Hva er forskjellig?</p>
+  <div class="bilder">
+    ${METALLER.map(([navn, sym, wiki, fakta], k) => `<figure class="steg" data-steg="${Math.floor(k / 4) + 1}"><div class="foto" data-wiki="${wiki}"><span>${sym}</span></div><figcaption><b>${navn} (${sym})</b><br>${fakta}</figcaption></figure>`).join('')}
   </div>
-  <p class="def steg" data-steg="7"><b>Hvorfor?</b> Elektronsjøen! De frie elektronene kan flytte seg, og da leder metallet strøm og varme. Ionene kan gli forbi hverandre uten at metallet sprekker.</p>` },
+  <p class="def steg" data-steg="3">Alle er blanke og leder strøm og varme, takket være elektronsjøen. Men de er veldig forskjellige: natrium og kalium er så myke at de kan skjæres med kniv, og kvikksølv er flytende.</p>` },
 
 { t: 'Tre typer stoffer', h: `
   <div class="tre">
@@ -220,6 +230,30 @@ const L = [
       <p class="steg" data-steg="6">Kroppen din består mest av molekyler.</p></div>
   </div>` },
 
+{ t: 'Legeringer: blandinger av metaller', h: `
+  <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:2.5vw;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:1.4vh">
+      <p class="stor">Slik lages en legering</p>
+      <p class="steg" data-steg="1"><b>1. Smelt</b> metallene i en digel (over 1000 °C).</p>
+      <p class="steg" data-steg="2"><b>2. Rør</b> så atomene blandes jevnt.</p>
+      <p class="steg" data-steg="3"><b>3. Avkjøl.</b> Atomene setter seg i et gitter igjen, men nå er de blandet.</p>
+      <p class="def steg" data-steg="4"><b>Hvorfor?</b> Atomer med en annen størrelse gjør at lagene ikke glir like lett. Legeringen blir <b>hardere og sterkere</b>. Den kan også tåle rust bedre, smelte lettere eller få en annen farge.</p>
+    </div>
+    <table class="egensk steg" data-steg="5">
+      <thead><tr><th style="background:var(--e)">Legering</th><th style="background:var(--e)">Blanding av</th><th style="background:var(--e)">Brukes til</th></tr></thead>
+      <tbody>
+        <tr><td><b>Stål</b></td><td>jern + litt karbon</td><td>bygg, biler, verktøy</td></tr>
+        <tr><td><b>Rustfritt stål</b></td><td>jern + krom + nikkel</td><td>bestikk, kjøkkenbenk</td></tr>
+        <tr><td><b>Messing</b></td><td>kobber + sink</td><td>dørhåndtak, trompet</td></tr>
+        <tr><td><b>Bronse</b></td><td>kobber + tinn</td><td>statuer, medaljer</td></tr>
+        <tr><td><b>Myntmetall</b></td><td>kobber + sink + nikkel</td><td>10- og 20-kroner</td></tr>
+        <tr><td><b>18 karat gull</b></td><td>75 % gull + sølv/kobber</td><td>smykker (rent gull er for mykt)</td></tr>
+        <tr><td><b>Loddetinn</b></td><td>tinn + litt sølv og kobber</td><td>lodde elektronikk (lavt smeltepunkt)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sporsmal midt steg" data-steg="6">Se det steg for steg i illustrasjonen «Legeringer».</p>` },
+
 { t: 'Egenskaper til stoffene', h: `
   <table class="egensk">
     <thead><tr><th style="background:none"></th><th style="background:var(--e)">Metaller</th><th style="background:var(--p)">Salter</th><th style="background:var(--gronn)">Molekylære stoffer</th></tr></thead>
@@ -232,6 +266,19 @@ const L = [
   </table>
   <p class="sporsmal midt steg" data-steg="5">Saltkrystaller leder ikke strøm, men saltvann gjør det. Hvorfor?</p>
   <p class="def gronn steg" data-steg="6">I vann kan ionene bevege seg fritt. Ladninger som beveger seg, gir strøm. I krystallen sitter ionene fast.</p>` },
+
+{ t: 'Hvorfor løses salt i vann, og hvorfor leder saltvann strøm?', h: `
+  <div class="tre">
+    <div class="kol kov"><h3>1. Vann er litt ladet</h3>
+      <svg viewBox="0 0 300 150"><circle cx="150" cy="60" r="32" fill="#e2504c"/><text x="150" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">O</text><circle cx="110" cy="112" r="20" fill="#fff" stroke="#9aa1b0" stroke-width="2"/><text x="110" y="119" text-anchor="middle" font-size="18" font-weight="800">H</text><circle cx="190" cy="112" r="20" fill="#fff" stroke="#9aa1b0" stroke-width="2"/><text x="190" y="119" text-anchor="middle" font-size="18" font-weight="800">H</text><text x="215" y="45" font-size="26" font-weight="800" fill="#e2504c">δ−</text><text x="150" y="146" text-anchor="middle" font-size="22" font-weight="800" fill="var(--e)">δ+          δ+</text></svg>
+      <p>O-siden er litt negativ, H-siden litt positiv.</p></div>
+    <div class="kol ion steg" data-steg="1"><h3>2. Vannet drar ionene løs</h3>
+      <p>O-siden trekkes mot Na⁺, H-siden mot Cl⁻. Mange vannmolekyler sammen river ionene ut av krystallen. Saltet <b>løses opp</b>.</p></div>
+    <div class="kol met steg" data-steg="2"><h3>3. Ionene kan vandre</h3>
+      <p>Kobler vi til strøm, vandrer Na⁺ mot minuspolen og Cl⁻ mot plusspolen. Ladninger som beveger seg, er <b>strøm</b>.</p></div>
+  </div>
+  <p class="sporsmal midt steg" data-steg="3">Hvorfor leder ikke sukkervann strøm, selv om sukkeret løses opp?</p>
+  <p class="svar midt steg" data-steg="4">Sukkermolekylene har ingen ladning. Da er det ingen ladninger som kan vandre.</p>` },
 
 { t: 'Oppgave: Sorter stoffene', h: `
   <p class="stor midt">To og to: sorter stoffene i metaller, salter og molekylære stoffer.</p>
@@ -287,6 +334,16 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Home') { s = 0; t = 0; vis(); }
 });
 vis();
+// Bilder av metallene hentes fra Wikipedia når siden åpnes (krever nett). Uten nett vises symbolet.
+document.querySelectorAll('.foto[data-wiki]').forEach(async (d) => {
+  try {
+    const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${d.dataset.wiki}`);
+    const j = await r.json();
+    const src = j.thumbnail?.source?.replace(/\/\d+px-/, '/500px-') || j.originalimage?.source;
+    if (!src) return;
+    const img = new Image(); img.alt = d.dataset.wiki; img.onload = () => { d.innerHTML = ''; d.append(img); }; img.src = src;
+  } catch (e) {}
+});
 </script>
 </body>
 </html>

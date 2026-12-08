@@ -5,7 +5,7 @@ fra: 2026-08-17
 til: 2026-12-20
 
 # A/B-uker: oppgi én uke du VET hva er (ISO-ukenummer). Siden regner ut resten.
-# Uke 49 (30.11–4.12) er B-uke (naturfag tirsdag).
+# Uke 49 (30.11–4.12) er B-uke. Naturfag 9E: onsdag i A-uker, tirsdag i B-uker.
 ab_referanse: { uke: 49, er: B }
 
 # Unntak: uker som er fri, eller der A/B-rytmen brytes.
@@ -24,7 +24,6 @@ alle_uker:
   onsdag:
     - { tid: "08:30-10:00", gruppe: 9e-matte, rom: "23" }
     - { tid: "12:45-14:15", gruppe: it2, rom: B42 }
-    - { tid: "14:30-16:00", gruppe: 9e-nat, rom: "23" }
   torsdag:
     - { tid: "10:20-11:50", gruppe: 1p, rom: "205" }
     - { tid: "12:30-14:00", gruppe: 1p, rom: "205" }
@@ -33,7 +32,9 @@ alle_uker:
     - { tid: "10:20-11:50", gruppe: 9d-matte, rom: "32" }
 
 # Timer som KUN er i A-uker
-kun_a: {}
+kun_a:
+  onsdag:
+    - { tid: "14:30-16:00", gruppe: 9e-nat, rom: "23" }
 
 # Timer som KUN er i B-uker
 kun_b:

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tre måter atomer går sammen</title>
+<style>
+  :root { --p: #d1345b; --e: #2f6fd6; --lilla: #8a4fd6; --gronn: #1f9d6b; --ytre: #e07a2f; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; --flate: #f3f5f9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.2vh 2.5vw; gap: 1.2vh; font-size: clamp(13px, 1.45vw, 26px); overflow: hidden; }
+  h1 { margin: 0; font-size: 1.6em; }
+  .paneler { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
+  .panel { display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--linje); border-radius: .6em; overflow: hidden; }
+  .hode { padding: .45em .7em; color: #fff; }
+  .hode h2 { margin: 0; font-size: 1.15em; }
+  .hode span { font-size: .8em; opacity: .9; }
+  .ion .hode { background: var(--p); } .kov .hode { background: var(--gronn); } .met .hode { background: var(--e); }
+  .navn { font-weight: 800; padding: .3em .7em 0; min-height: 1.6em; font-size: 1.1em; opacity: 0; transition: opacity .5s; }
+  .navn.vis { opacity: 1; }
+  .ion .navn { color: var(--p); } .kov .navn { color: var(--gronn); } .met .navn { color: var(--e); }
+  svg { flex: 1; min-height: 0; width: 100%; display: block; }
+  .tekst { padding: .2em .7em .3em; min-height: 3.9em; line-height: 1.3; }
+  .knapper { display: flex; gap: .4em; padding: 0 .7em .6em; min-height: 2.4em; }
+  button { font: inherit; font-size: .85em; padding: .3em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.hovedknapp { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; }
+  .hint { color: var(--dempet); font-size: .75em; }
+</style>
+</head>
+<body>
+<h1>Tre måter atomer går sammen</h1>
+<div class="paneler">
+  <div class="panel ion">
+    <div class="hode"><h2>Metall + ikke-metall</h2><span>natrium (Na) + klor (Cl)</span></div>
+    <div class="navn" id="navn0">Ionbinding: gi og ta</div>
+    <svg id="s0" viewBox="0 0 400 360" font-family="system-ui,sans-serif"></svg>
+    <div class="tekst" id="t0"></div><div class="knapper" id="k0"></div>
+  </div>
+  <div class="panel kov">
+    <div class="hode"><h2>Ikke-metall + ikke-metall</h2><span>klor (Cl) + klor (Cl)</span></div>
+    <div class="navn" id="navn1">Elektronparbinding: dele</div>
+    <svg id="s1" viewBox="0 0 400 360" font-family="system-ui,sans-serif"></svg>
+    <div class="tekst" id="t1"></div><div class="knapper" id="k1"></div>
+  </div>
+  <div class="panel met">
+    <div class="hode"><h2>Metall + metall</h2><span>natrium (Na) + natrium (Na) + …</span></div>
+    <div class="navn" id="navn2">Metallbinding: elektronsjø</div>
+    <svg id="s2" viewBox="0 0 400 360" font-family="system-ui,sans-serif"></svg>
+    <div class="tekst" id="t2"></div><div class="knapper" id="k2"></div>
+  </div>
+</div>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <span class="hint" id="teller"></span>
+  <button id="neste" class="hovedknapp">Neste ▶</button>
+</div>
+<script>
+const SISTE = 3;
+let steg = 0, t0 = performance.now();
+const TEKST = [
+  ['Na har <b>1</b> ytterelektron. Cl har <b>7</b>. <i>Hva tror du skjer?</i>',
+   'Na <b>gir</b> bort 1 elektron, og Cl <b>tar</b> det. Begge får fullt ytterskall.',
+   'Na⁺ og Cl⁻ er <b>ioner</b>. Pluss og minus trekker hverandre sammen.',
+   '<b>Salt</b>: millioner av ioner i et gitter. Hardt, men sprøtt. Prøv hammeren!'],
+  ['Begge Cl-atomene har <b>7</b> ytterelektroner. <i>Hva tror du skjer?</i>',
+   'Ingen av dem vil gi bort elektroner. De <b>deler</b> ett elektronpar.',
+   'Nå har begge <b>8</b>. Sammen er de et <b>molekyl</b>: Cl₂.',
+   'Mange <b>molekyler</b> med svake krefter mellom seg. Klor er en gass. Varm opp!'],
+  ['Hvert Na-atom har <b>1</b> ytterelektron. <i>Hva tror du skjer?</i>',
+   'Ytterelektronene slipper taket og flyter fritt mellom atomene.',
+   'Positive <b>metallioner</b> i en <b>elektronsjø</b>. Sjøen limer ionene sammen.',
+   '<b>Metall</b>: kan bøyes og leder strøm. Prøv hammer og strøm!'],
+];
+const ease = (a) => a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+const lerp = (a, b, x) => a + (b - a) * x;
+const kl = (x) => Math.max(0, Math.min(1, x));
+const C = { na: '#dbe4fb', naK: '#2f6fd6', cl: '#d7f0e3', clK: '#1f9d6b' };
+
+function ring(x, y, r, op = 1, strek = '') { return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c3c8d3" stroke-width="2.5" opacity="${op}" ${strek ? `stroke-dasharray="${strek}"` : ''}/>`; }
+function el(x, y, farge = 'var(--e)', r = 7, op = 1) { return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${farge}" opacity="${op}"/>`; }
+function kjerne(x, y, r, tekst, fyll, kant, fs) { return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fyll}" stroke="${kant}" stroke-width="2.5"/><text x="${x}" y="${y + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${kant}">${tekst}</text>`; }
+function txt(x, y, s, fs = 18, farge = 'var(--tekst)', vekt = 700, op = 1) { return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="${vekt}" fill="${farge}" opacity="${op}">${s}</text>`; }
+const pol = (x, y, r, gr) => [x + r * Math.cos(gr * Math.PI / 180), y + r * Math.sin(gr * Math.PI / 180)];
+
+// ---------------- 1: Ionbinding ----------------
+let hammerIon = null;
+function tegnIon(t) {
+  let u = '';
+  const R = 58;
+  if (steg <= 1) {
+    const a = steg === 1 ? ease(kl((t - .3) / 1.4)) : 0;
+    const na = [115, 180], cl = [285, 180];
+    u += ring(...na, R, 1 - a * .85, a > 0 ? '6 6' : '') + ring(...cl, R);
+    u += kjerne(...na, 27, a >= 1 ? 'Na⁺' : 'Na', C.na, C.naK, 20) + kjerne(...cl, 27, a >= 1 ? 'Cl⁻' : 'Cl', C.cl, C.clK, 20);
+    for (let k = 0; k < 8; k++) { if (k === 4) continue; u += el(...pol(...cl, R, k * 45)); }
+    const fra = [na[0] + R, na[1]], til = [cl[0] - R, cl[1]];
+    const x = lerp(fra[0], til[0], a), y = lerp(fra[1], til[1], a) - 55 * Math.sin(Math.PI * a);
+    u += el(x, y, steg === 1 ? 'var(--lilla)' : 'var(--e)', 8);
+    if (steg === 0) u += `<circle cx="${cl[0] - R}" cy="${cl[1]}" r="8" fill="none" stroke="var(--dempet)" stroke-dasharray="3 3" stroke-width="2"/>`;
+    u += txt(na[0], 285, a >= 1 ? '11 p⁺, 10 e⁻ → +1' : '1 ytterelektron', 17, 'var(--dempet)', 600);
+    u += txt(cl[0], 285, a >= 1 ? '17 p⁺, 18 e⁻ → −1' : '7 ytterelektroner', 17, 'var(--dempet)', 600);
+  } else if (steg === 2) {
+    const a = ease(kl(t / 1));
+    const nx = lerp(115, 140, a), cx = lerp(285, 262, a);
+    u += kjerne(nx, 180, 34, 'Na⁺', C.na, C.naK, 24);
+    u += ring(cx, 180, 62);
+    for (let k = 0; k < 8; k++) u += el(...pol(cx, 180, 62, k * 45), k === 4 ? 'var(--lilla)' : 'var(--e)');
+    u += kjerne(cx, 180, 40, 'Cl⁻', C.cl, C.clK, 24);
+    const op = kl((t - .8) / .6);
+    u += `<g opacity="${op}">` + txt(nx - 58, 192, '→', 34, 'var(--p)', 900) + txt(cx + 92, 192, '←', 34, 'var(--p)', 900);
+    u += txt(200, 92, '+ og − trekker hverandre', 19, 'var(--p)') + txt(200, 290, 'Bordsalt: NaCl', 22, 'var(--tekst)', 800) + '</g>';
+  } else {
+    // gitter 6 × 4, de to øverste radene kan forskyves med hammeren
+    const sp = 52, x0 = 70, y0 = 102;
+    let dx = 0, dy = 0, rot = 0, rodt = 0, ht = hammerIon == null ? -1 : (performance.now() - hammerIon) / 1000;
+    if (ht >= 0) { dx = sp * ease(kl(ht / .6)); rodt = kl((ht - .6) / .3); dy = -38 * ease(kl((ht - 1.3) / .7)); rot = -7 * ease(kl((ht - 1.3) / .7)); }
+    const ion = (x, y, pluss) => pluss ? kjerne(x, y, 17, '+', C.na, C.naK, 22) : kjerne(x, y, 23, '−', C.cl, C.clK, 26);
+    let topp = '', bunn = '';
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) {
+      const s = ion(x0 + i * sp, y0 + j * sp, (i + j) % 2 === 0);
+      if (j < 2) topp += s; else bunn += s;
+    }
+    u += bunn + `<g transform="translate(${dx} ${dy}) rotate(${rot} 200 ${y0 + sp * 1.5})">${topp}</g>`;
+    if (rodt > 0) {
+      for (let i = 1; i < 6; i++) u += txt(x0 + i * sp, y0 + sp * 1.5 + 8 + dy / 2, '↕', 26, 'var(--p)', 900, rodt);
+      u += txt(200, 330, 'Like ladninger frastøter hverandre!', 18, 'var(--p)', 800, rodt);
+    }
+    if (ht >= 0 && ht < .7) u += `<text x="${10 + dx * .3}" y="${y0 + 18}" font-size="40">🔨</text>`;
+  }
+  return u;
+}
+
+// ---------------- 2: Elektronparbinding ----------------
+const PAR = [[-90, -1], [-90, 1], [180, -1], [180, 1], [90, -1], [90, 1]];
+let molekyler = [], varme = 1;
+function lagMolekyler() {
+  molekyler = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 4) * 90 + (i > 3 ? 45 : 0), y: i > 3 ? 230 : 110, vx: (Math.random() - .5) * 70, vy: (Math.random() - .5) * 70, v: Math.random() * 6, w: (Math.random() - .5) * 2 }));
+}
+lagMolekyler();
+function tegnKov(t, dt) {
+  let u = '';
+  const R = 58;
+  if (steg <= 2) {
+    const a = steg === 0 ? 0 : steg === 1 ? ease(kl((t - .3) / 1.4)) : 1;
+    const lx = lerp(122, 155, a), rx = lerp(278, 245, a), y = 180;
+    u += ring(lx, y, R) + ring(rx, y, R);
+    if (steg === 2) u += `<ellipse cx="200" cy="180" rx="18" ry="30" fill="#efe6fb" stroke="var(--lilla)" stroke-width="2"/>`;
+    for (const [g, s] of PAR) { u += el(...pol(lx, y, R, g + s * 13)); u += el(...pol(rx, y, R, (180 - g) + s * 13)); }
+    const vl = pol(lx, y, R, 0), vr = pol(rx, y, R, 180);
+    const farge = steg >= 1 ? 'var(--lilla)' : 'var(--e)';
+    u += el(lerp(vl[0], 200, a), lerp(vl[1], 168, a), farge, 8) + el(lerp(vr[0], 200, a), lerp(vr[1], 192, a), farge, 8);
+    u += kjerne(lx, y, 27, 'Cl', C.cl, C.clK, 20) + kjerne(rx, y, 27, 'Cl', C.cl, C.clK, 20);
+    if (steg === 0) { u += txt(122, 285, '7 ytterelektroner', 17, 'var(--dempet)', 600) + txt(278, 285, '7 ytterelektroner', 17, 'var(--dempet)', 600); }
+    if (steg === 2) {
+      const op = kl(t / .6);
+      u += txt(200, 105, 'delt elektronpar', 17, 'var(--lilla)', 700, op);
+      u += txt(lx - 20, 270, '8 ✓', 22, 'var(--gronn)', 800, op) + txt(rx + 20, 270, '8 ✓', 22, 'var(--gronn)', 800, op);
+      u += txt(200, 315, 'Klor: Cl₂', 22, 'var(--tekst)', 800, op);
+    }
+  } else {
+    for (const m of molekyler) {
+      m.x += m.vx * varme * dt; m.y += m.vy * varme * dt; m.v += m.w * varme * dt;
+      if (m.x < 35 || m.x > 365) { m.vx *= -1; m.x = Math.max(35, Math.min(365, m.x)); }
+      if (m.y < 30 || m.y > 330) { m.vy *= -1; m.y = Math.max(30, Math.min(330, m.y)); }
+      const dx = Math.cos(m.v) * 12, dy = Math.sin(m.v) * 12;
+      u += kjerne(m.x - dx, m.y - dy, 16, '', C.cl, C.clK, 1) + kjerne(m.x + dx, m.y + dy, 16, '', C.cl, C.clK, 1);
+      u += `<circle cx="${m.x}" cy="${m.y}" r="5" fill="var(--lilla)"/>`;
+    }
+    u += `<rect x="10" y="8" width="380" height="344" rx="12" fill="none" stroke="${varme > 1 ? 'var(--ytre)' : 'var(--linje)'}" stroke-width="3"/>`;
+  }
+  return u;
+}
+
+// ---------------- 3: Metallbinding ----------------
+const MX = 80, MY = 105, MSP = 80;
+const ioner = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) ioner.push({ i, j, x: MX + i * MSP, y: MY + j * 75 });
+const elektroner = ioner.map((n, k) => ({ x: 0, y: 0, vx: 0, vy: 0, vinkel: k * 47 }));
+let strom = false, hammerMet = null, frigjort = false;
+function slipp() {
+  if (frigjort) return; frigjort = true;
+  for (const e of elektroner) { const a = Math.random() * Math.PI * 2; e.vx = Math.cos(a) * 60; e.vy = Math.sin(a) * 60; }
+}
+function tegnMet(t, dt) {
+  let u = '';
+  const ht = hammerMet == null ? -1 : (performance.now() - hammerMet) / 1000;
+  const skyv = ht >= 0 ? 40 * ease(kl(ht / .8)) : 0;
+  if (steg >= 2) u += `<rect x="18" y="35" width="364" height="290" rx="30" fill="#e9f1fd" opacity="${steg === 2 ? kl(t / .6) : 1}"/>`;
+  for (const n of ioner) {
+    const x = n.x + (n.j === 0 ? skyv : 0);
+    if (steg === 0) u += ring(x, n.y, 32, .9, '');
+    if (steg === 1) u += ring(x, n.y, 32, 1 - kl(t / 1.2), '5 5');
+    u += kjerne(x, n.y, 20, steg === 0 ? 'Na' : 'Na⁺', C.na, C.naK, steg === 0 ? 15 : 14);
+  }
+  elektroner.forEach((e, k) => {
+    const n = ioner[k];
+    if (steg === 0) { frigjort = false; e.vinkel += 40 * dt; [e.x, e.y] = pol(n.x, n.y, 32, e.vinkel); }
+    else {
+      slipp();
+      e.vx += (Math.random() - .5) * 160 * dt; e.vy += (Math.random() - .5) * 160 * dt;
+      const fart = Math.hypot(e.vx, e.vy); if (fart > 75) { e.vx *= 75 / fart; e.vy *= 75 / fart; }
+      e.x += (e.vx + (strom ? 110 : 0)) * dt; e.y += e.vy * dt;
+      if (strom) { if (e.x > 380) e.x = 22; } else if (e.x < 25 || e.x > 375) { e.vx *= -1; e.x = Math.max(25, Math.min(375, e.x)); }
+      if (e.y < 42 || e.y > 318) { e.vy *= -1; e.y = Math.max(42, Math.min(318, e.y)); }
+    }
+    u += el(e.x, e.y, steg >= 1 ? 'var(--lilla)' : 'var(--e)', 7);
+  });
+  if (strom) u += `<text x="200" y="352" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ytre)">⚡ elektronene vandrer → strøm</text>`;
+  if (ht >= 0) {
+    if (ht < .8) u += `<text x="${-5 + skyv * .5}" y="${MY + 10}" font-size="40">🔨</text>`;
+    u += txt(200, 352, 'Ionene glir, men sjøen holder dem sammen!', 17, 'var(--e)', 800, kl((ht - .8) / .4));
+  }
+  return u;
+}
+
+// ---------------- Styring ----------------
+const svgs = [0, 1, 2].map((i) => document.getElementById('s' + i));
+const DEFS = `<defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--p)"/></marker></defs>`;
+function knapp(tekst, fn) { const b = document.createElement('button'); b.textContent = tekst; b.onclick = fn; return b; }
+function oppdater() {
+  t0 = performance.now();
+  hammerIon = null; hammerMet = null; strom = false; varme = 1;
+  if (steg === 3) lagMolekyler();
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('t' + i).innerHTML = TEKST[i][steg];
+    document.getElementById('navn' + i).classList.toggle('vis', steg >= 2);
+    const k = document.getElementById('k' + i); k.innerHTML = '';
+    if (steg !== 3) continue;
+    if (i === 0) k.append(knapp('🔨 Slå', () => hammerIon = hammerIon == null ? performance.now() : null));
+    if (i === 1) k.append(knapp('🔥 Varm opp / ❄ kjøl ned', () => varme = varme > 1 ? 1 : 3.5));
+    if (i === 2) { k.append(knapp('🔨 Slå', () => hammerMet = hammerMet == null ? performance.now() : null)); k.append(knapp('⚡ Strøm av/på', () => strom = !strom)); }
+  }
+  document.getElementById('teller').textContent = `Steg ${steg + 1} av ${SISTE + 1}  ·  → / mellomrom = neste`;
+  document.getElementById('forrige').disabled = steg === 0;
+  document.getElementById('neste').disabled = steg === SISTE;
+}
+let forrigeT = performance.now();
+function loop(n) {
+  const dt = Math.min(.05, (n - forrigeT) / 1000); forrigeT = n;
+  const t = (n - t0) / 1000;
+  svgs[0].innerHTML = DEFS + tegnIon(t);
+  svgs[1].innerHTML = tegnKov(t, dt);
+  svgs[2].innerHTML = tegnMet(t, dt);
+  requestAnimationFrame(loop);
+}
+const gaa = (d) => { const ny = Math.max(0, Math.min(SISTE, steg + d)); if (ny !== steg) { steg = ny; oppdater(); } };
+document.getElementById('neste').onclick = () => gaa(1);
+document.getElementById('forrige').onclick = () => gaa(-1);
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); gaa(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); gaa(-1); }
+});
+oppdater();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

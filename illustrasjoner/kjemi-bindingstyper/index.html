@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kjemi 3 – metaller, ikke-metaller og tre typer binding</title>
+<style>
+  :root { --p: #d1345b; --n: #7d8494; --e: #2f6fd6; --lilla: #8a4fd6; --ytre: #e07a2f; --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; --flate: #f3f5f9;
+          --metF: #dbe4fb; --ikkeF: #d7f0e3; --halvF: #fde6d3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.5vh 3vw; gap: 1.5vh; font-size: clamp(14px, 1.65vw, 30px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+  h1 { margin: 0; font-size: 1.7em; line-height: 1.15; }
+  .teller { color: var(--dempet); font-weight: 700; white-space: nowrap; }
+  main { flex: 1; min-height: 0; position: relative; }
+  section { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; gap: 2vh; }
+  section.aktiv { display: flex; }
+  .steg { opacity: 0; transition: opacity .5s; }
+  .steg.vis { opacity: 1; }
+  p { margin: 0; line-height: 1.35; }
+  .stor { font-size: 1.45em; font-weight: 750; line-height: 1.25; }
+  .midt { text-align: center; }
+  .sporsmal { color: var(--dempet); font-style: italic; }
+  .def { background: #e9f1fd; border-left: .3em solid var(--e); padding: .5em .9em; border-radius: .3em; }
+  .def.gronn { background: #e2f4ec; border-color: var(--gronn); }
+  .tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; align-items: stretch; }
+  .kol { background: var(--flate); border-radius: .6em; padding: .7em .9em; display: flex; flex-direction: column; gap: .5em; }
+  .kol h3 { margin: 0; font-size: 1.2em; }
+  .kol .hva { font-weight: 700; color: var(--dempet); font-size: .9em; }
+  .kol.ion { border-top: .35em solid var(--p); } .kol.kov { border-top: .35em solid var(--gronn); } .kol.met { border-top: .35em solid var(--e); }
+  .kol.ion h3 { color: var(--p); } .kol.kov h3 { color: var(--gronn); } .kol.met h3 { color: var(--e); }
+  .kol svg { width: 100%; max-height: 22vh; display: block; }
+  .svar { font-weight: 700; color: var(--gronn); }
+  .kort { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vw; }
+  .kort > div { background: var(--flate); border-radius: .5em; padding: .6em .9em; }
+  .kort h3 { margin: 0 0 .2em; font-size: 1.15em; }
+  .ikon { font-size: 1.6em; line-height: 1; margin-bottom: .15em; }
+  /* periodesystem */
+  .ps { display: grid; gap: .22vw; margin: 0 auto; }
+  .ps .c { position: relative; aspect-ratio: 1; border: 2px solid var(--linje); border-radius: .2em; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; }
+  .ps .c b { position: relative; z-index: 1; }
+  .ps .c .lag { position: absolute; inset: 0; }
+  .ps .c .lag.met { background: var(--metF); box-shadow: inset 0 0 0 2px var(--e); }
+  .ps .c .lag.ikke { background: var(--ikkeF); box-shadow: inset 0 0 0 2px var(--gronn); }
+  .ps .c .lag.halv { background: var(--halvF); box-shadow: inset 0 0 0 3px var(--tekst); }
+  .ps .tom { visibility: hidden; }
+  .ps .lad { text-align: center; font-weight: 800; font-size: 1.15em; align-self: end; }
+  .tegn { display: flex; gap: 1.3em; justify-content: center; font-weight: 800; }
+  .tegn span::before { content: ''; display: inline-block; width: .8em; height: .8em; border-radius: .15em; margin-right: .35em; vertical-align: -.05em; }
+  .tegn .m::before { background: var(--metF); border: 2px solid var(--e); } .tegn .i::before { background: var(--ikkeF); border: 2px solid var(--gronn); } .tegn .h::before { background: var(--halvF); border: 2px solid var(--tekst); }
+  table.egensk { width: 100%; border-collapse: separate; border-spacing: .3em; font-size: .92em; }
+  table.egensk th, table.egensk td { padding: .4em .6em; text-align: left; vertical-align: top; }
+  table.egensk thead th { color: #fff; border-radius: .3em; }
+  table.egensk tbody th { color: var(--dempet); width: 15%; }
+  table.egensk td { background: var(--flate); border-radius: .3em; }
+  .brikker { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
+  .brikker span { background: var(--flate); border: 2px solid var(--linje); border-radius: .4em; padding: .25em .7em; font-weight: 700; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; gap: .6em; }
+  button { font: inherit; font-size: .8em; padding: .35em 1em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  .hint { color: var(--dempet); font-size: .7em; }
+  sub, sup { line-height: 0; }
+</style>
+</head>
+<body>
+<div class="topp"><h1 id="tittel"></h1><span class="teller" id="teller"></span></div>
+<main id="lysbilder"></main>
+<div class="kontroll">
+  <button id="forrige">◀ Tilbake</button>
+  <span class="hint">→ / mellomrom = neste steg</span>
+  <button id="neste" class="hoved">Neste ▶</button>
+</div>
+<script>
+const st = (k) => k == null ? '' : ` class="steg" data-steg="${k}"`;
+const pol = (x, y, r, g) => [(x + r * Math.cos(g * Math.PI / 180)).toFixed(1), (y + r * Math.sin(g * Math.PI / 180)).toFixed(1)];
+
+// Atom med elektronskall. skall = [2, 8, 1] osv. Ytterelektronene oransje.
+function atom(skall, sym, o = {}) {
+  const x = o.x ?? 150, y = o.y ?? 150, r0 = o.r0 ?? 42, dr = o.dr ?? 32, kr = o.kr ?? 24;
+  let u = '';
+  skall.forEach((n, k) => {
+    const r = r0 + k * dr;
+    u += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c3c8d3" stroke-width="2.5"/>`;
+    for (let i = 0; i < n; i++) { const [ex, ey] = pol(x, y, r, -90 + 360 * i / (k === 0 ? 2 : Math.max(n, 1)) + (k === 0 ? 0 : 0)); u += `<circle cx="${ex}" cy="${ey}" r="7" fill="${k === skall.length - 1 && o.ytre !== false ? 'var(--ytre)' : 'var(--e)'}"/>`; }
+  });
+  u += `<circle cx="${x}" cy="${y}" r="${kr}" fill="#fde3e9" stroke="var(--p)" stroke-width="2.5"/><text x="${x}" y="${y + kr * .3}" text-anchor="middle" font-size="${kr * .85}" font-weight="800" fill="var(--p)">${sym}</text>`;
+  return u;
+}
+const kule = (x, y, r, tekst, fyll, kant, fs) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fyll}" stroke="${kant}" stroke-width="2.5"/><text x="${x}" y="${y + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${kant}">${tekst}</text>`;
+const naPluss = (x, y, r = 16) => kule(x, y, r, '+', '#dbe4fb', '#2f6fd6', r * 1.3);
+const clMinus = (x, y, r = 21) => kule(x, y, r, '−', '#d7f0e3', '#1f9d6b', r * 1.3);
+
+// Små figurer til de tre bindingstypene
+function figIon() {
+  let u = '<svg viewBox="0 0 300 150">';
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) u += (i + j) % 2 ? clMinus(45 + i * 42, 33 + j * 42, 18) : naPluss(45 + i * 42, 33 + j * 42, 14);
+  return u + '</svg>';
+}
+function figKov() {
+  let u = '<svg viewBox="0 0 300 150">';
+  u += `<circle cx="115" cy="75" r="55" fill="none" stroke="#c3c8d3" stroke-width="2.5"/><circle cx="185" cy="75" r="55" fill="none" stroke="#c3c8d3" stroke-width="2.5"/>`;
+  u += `<ellipse cx="150" cy="75" rx="13" ry="24" fill="#efe6fb" stroke="var(--lilla)" stroke-width="2"/><circle cx="150" cy="64" r="7" fill="var(--lilla)"/><circle cx="150" cy="86" r="7" fill="var(--lilla)"/>`;
+  u += kule(115, 75, 22, 'Cl', '#d7f0e3', '#1f9d6b', 17) + kule(185, 75, 22, 'Cl', '#d7f0e3', '#1f9d6b', 17);
+  return u + '</svg>';
+}
+function figMet() {
+  let u = '<svg viewBox="0 0 300 150"><rect x="8" y="6" width="284" height="138" rx="22" fill="#e9f1fd"/>';
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) u += naPluss(50 + i * 50, 33 + j * 42, 15);
+  const e = [[72, 52], [125, 20], [170, 60], [222, 28], [262, 92], [98, 100], [150, 128], [200, 104], [30, 80], [240, 138], [118, 70], [270, 50]];
+  for (const [x, y] of e) u += `<circle cx="${x}" cy="${y}" r="6" fill="var(--lilla)"/>`;
+  return u + '</svg>';
+}
+
+// Kompakt periodesystem (20 første) med ionladninger over kolonnene
+const G20 = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca'.split(' ');
+function plass20(Z) { if (Z === 1) return [1, 1]; if (Z === 2) return [1, 8]; const rad = Z <= 10 ? 2 : Z <= 18 ? 3 : 4, f = { 2: 3, 3: 11, 4: 19 }[rad]; return [rad, Z - f + 1]; }
+function ladningstabell() {
+  const LAD = [['+1', 1, 'var(--e)'], ['+2', 1, 'var(--e)'], ['+3', 1, 'var(--e)'], ['deler', 3, 'var(--dempet)'], ['−3', 2, 'var(--gronn)'], ['−2', 2, 'var(--gronn)'], ['−1', 2, 'var(--gronn)'], ['ingen', 3, 'var(--dempet)']];
+  let u = '<div class="ps" style="grid-template-columns:repeat(8,1fr);width:min(100%,95vh);font-size:.95em">';
+  for (const [t, k, f] of LAD) u += `<div class="lad steg" data-steg="${k}" style="color:${f}">${t}</div>`;
+  const celle = {}; for (let Z = 1; Z <= 20; Z++) celle[plass20(Z).join()] = Z;
+  for (let r = 1; r <= 4; r++) for (let c = 1; c <= 8; c++) {
+    const Z = celle[r + ',' + c];
+    if (!Z) { u += '<div class="c tom"></div>'; continue; }
+    const t = c <= 3 && Z !== 1 && Z !== 5 ? 'met' : c === 8 ? 'edel' : 'ikke';
+    const lag = t === 'met' ? `<span class="lag met steg" data-steg="1"></span>` : t === 'ikke' && Z !== 1 && Z !== 5 && c !== 4 ? `<span class="lag ikke steg" data-steg="2"></span>` : '';
+    u += `<div class="c">${lag}<b>${G20[Z - 1]}</b></div>`;
+  }
+  return u + '</div>';
+}
+
+// Hele periodesystemet farget i tre steg
+const SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const IKKE = [1, 2, 6, 7, 8, 9, 10, 15, 16, 17, 18, 34, 35, 36, 53, 54, 86, 118], HALV = [5, 14, 32, 33, 51, 52, 85, 117];
+function plass(Z) {
+  const s = [0, 1, 3, 11, 19, 37, 55, 87, 119]; let r = 1; while (Z >= s[r + 1]) r++; const i = Z - s[r];
+  if (r === 1) return [1, Z === 1 ? 1 : 18]; if (r <= 3) return [r, i < 2 ? i + 1 : i + 11]; if (r <= 5) return [r, i + 1];
+  if (i < 2) return [r, i + 1]; if (i < 17) return null; return [r, i - 13];
+}
+function heltPS() {
+  const n = {}; for (let Z = 1; Z <= 118; Z++) { const p = plass(Z); if (p) n[p.join()] = Z; }
+  let u = '<div class="ps" style="grid-template-columns:repeat(18,1fr);width:min(100%,118vh);font-size:.7em">';
+  for (let r = 1; r <= 7; r++) for (let c = 1; c <= 18; c++) {
+    let Z = n[r + ',' + c], sym = Z ? SYM[Z - 1] : (c === 3 && r >= 6 ? '*' : null);
+    if (!sym) { u += '<div class="c tom"></div>'; continue; }
+    const t = Z && IKKE.includes(Z) ? ['ikke', 2] : Z && HALV.includes(Z) ? ['halv', 3] : ['met', 1];
+    u += `<div class="c"><span class="lag ${t[0]} steg" data-steg="${t[1]}"></span><b>${sym}</b></div>`;
+  }
+  return u + '</div>';
+}
+
+// ---------- Lysbildene ----------
+const L = [
+{ t: 'Repetisjon: elektronskall, ioner og ionbinding', h: `
+  <div class="tre">
+    <div class="kol"><h3>1. Elektronskallmodellen</h3>
+      <svg viewBox="0 0 300 300">${atom([2, 8, 1], 'Na', { x: 150, y: 150, r0: 45, dr: 40, kr: 26 })}</svg>
+      <p class="sporsmal">Hvilket grunnstoff er dette? Hvor mange ytterelektroner har det?</p>
+      <p class="svar steg" data-steg="1">Natrium (Na): 11 elektroner, 2 + 8 + 1. Det har 1 ytterelektron (oransje).</p></div>
+    <div class="kol"><h3>2. Ioner</h3>
+      <p class="sporsmal">Hva skjer med ladningen når natrium gir bort ytterelektronet sitt?</p>
+      <div class="steg" data-steg="2"><p class="stor midt">Na → Na⁺ + e⁻</p><p>11 p⁺ og 10 e⁻ gir ladning <b>+1</b>. Et <b>ion</b> er et atom som har gitt bort eller tatt opp elektroner.</p>
+      <p class="stor midt" style="margin-top:.4em">Cl + e⁻ → Cl⁻</p><p>17 p⁺ og 18 e⁻ gir <b>−1</b>.</p></div></div>
+    <div class="kol"><h3>3. Ionbinding</h3>
+      <p class="sporsmal">Hvorfor holder Na⁺ og Cl⁻ sammen?</p>
+      <div class="steg" data-steg="3"><svg viewBox="0 0 300 120">${naPluss(110, 60, 30)}${clMinus(190, 60, 40)}</svg>
+      <p>Pluss og minus trekker hverandre. Det kalles <b>ionbinding</b>. Sammen blir de saltet <b>NaCl</b>.</p></div></div>
+  </div>` },
+
+{ t: 'Repetisjon: Hvilke grunnstoff lager ioner?', h: `
+  <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:3vw;align-items:center">
+    ${ladningstabell()}
+    <div style="display:flex;flex-direction:column;gap:1.5vh">
+      <p class="steg" data-steg="1"><b style="color:var(--e)">Metallene</b> (til venstre) <b>gir</b> bort elektroner og blir <b>positive</b> ioner.</p>
+      <p class="steg" data-steg="2"><b style="color:var(--gronn)">Ikke-metallene</b> (til høyre) <b>tar</b> elektroner og blir <b>negative</b> ioner.</p>
+      <p class="steg" data-steg="3"><b>Edelgassene</b> har allerede fullt ytterskall og lager ikke ioner.</p>
+      <p class="sporsmal steg" data-steg="4">Hvilket ion lager Mg? O? K? Al?</p>
+      <p class="svar steg" data-steg="5">Mg²⁺ · O²⁻ · K⁺ · Al³⁺</p>
+    </div>
+  </div>` },
+
+{ t: 'Tre måter atomer går sammen', h: `
+  <p class="stor midt">Atomene vil ha fullt ytterskall. Det kan de få på tre måter:</p>
+  <div class="tre">
+    <div class="kol ion steg" data-steg="1"><h3>Ionbinding</h3><span class="hva">metall + ikke-metall</span>${figIon()}<p>Metallet <b>gir</b>, ikke-metallet <b>tar</b>. Positive og negative ioner trekker hverandre.</p><p><b>Eksempel:</b> NaCl, MgO</p></div>
+    <div class="kol kov steg" data-steg="2"><h3>Elektronparbinding</h3><span class="hva">ikke-metall + ikke-metall</span>${figKov()}<p>Atomene <b>deler</b> elektronpar. Det blir et <b>molekyl</b>.</p><p><b>Eksempel:</b> Cl₂, H₂O, CO₂</p></div>
+    <div class="kol met steg" data-steg="3"><h3>Metallbinding</h3><span class="hva">metall + metall</span>${figMet()}<p>Ytterelektronene blir en <b>elektronsjø</b> rundt positive metallioner.</p><p><b>Eksempel:</b> jern, kobber</p></div>
+  </div>
+  <p class="sporsmal midt steg" data-steg="4">Se det steg for steg i illustrasjonen «Tre måter atomer går sammen».</p>` },
+
+{ t: 'Periodesystemet: metaller og ikke-metaller', h: `
+  <p class="sporsmal midt">Hvor i periodesystemet tror du metallene er? Hvor mange av de 118 er metaller?</p>
+  ${heltPS()}
+  <div class="tegn"><span class="m steg" data-steg="1">Metaller: 92 av 118</span><span class="i steg" data-steg="2">Ikke-metaller: 18</span><span class="h steg" data-steg="3">Halvmetaller («trappa»): 8</span></div>
+  <p class="midt steg" data-steg="4">Metallene er til venstre og i midten. Ikke-metallene er øverst til høyre, og <b>hydrogen</b>!</p>` },
+
+{ t: 'Metalliske egenskaper', h: `
+  <p class="stor midt">Hvordan kjenner du igjen et metall?</p>
+  <div class="kort">
+    <div class="steg" data-steg="1"><div class="ikon">✨</div><h3>Blanke</h3><p>Metallglans når overflaten er ren.</p></div>
+    <div class="steg" data-steg="2"><div class="ikon">⚡</div><h3>Leder strøm</h3><p>Ledninger er laget av kobber.</p></div>
+    <div class="steg" data-steg="3"><div class="ikon">🔥</div><h3>Leder varme</h3><p>Stekepanner og kasseroller.</p></div>
+    <div class="steg" data-steg="4"><div class="ikon">🔨</div><h3>Kan formes</h3><p>Kan bøyes, hamres flate og trekkes ut til tråd.</p></div>
+    <div class="steg" data-steg="5"><div class="ikon">🧱</div><h3>Faste stoffer</h3><p>Nesten alle er faste ved romtemperatur. Unntak: kvikksølv.</p></div>
+    <div class="steg" data-steg="6"><div class="ikon">🧲</div><h3>Noen er magnetiske</h3><p>Jern, nikkel og kobolt. Ikke aluminium og kobber!</p></div>
+  </div>
+  <p class="def steg" data-steg="7"><b>Hvorfor?</b> Elektronsjøen! De frie elektronene kan flytte seg, og da leder metallet strøm og varme. Ionene kan gli forbi hverandre uten at metallet sprekker.</p>` },
+
+{ t: 'Tre typer stoffer', h: `
+  <div class="tre">
+    <div class="kol met"><h3>Bare metaller</h3><span class="hva">metallbinding</span>
+      <p class="steg" data-steg="1"><b>Metaller:</b> jern (Fe), kobber (Cu), gull (Au), aluminium (Al)</p>
+      <p class="steg" data-steg="2"><b>Legeringer</b> er blandinger av metaller: stål (jern + litt karbon), messing (kobber + sink)</p></div>
+    <div class="kol ion"><h3>Metall + ikke-metall</h3><span class="hva">ionbinding</span>
+      <p class="steg" data-steg="3"><b>Salter:</b> bordsalt (NaCl), magnesiumoksid (MgO), veisalt (CaCl₂), kaliumklorid (KCl)</p>
+      <p class="steg" data-steg="4">Navnet slutter ofte på <b>-id</b>: klor<b>id</b>, oks<b>id</b></p></div>
+    <div class="kol kov"><h3>Bare ikke-metaller</h3><span class="hva">elektronparbinding</span>
+      <p class="steg" data-steg="5"><b>Molekyler:</b> vann (H₂O), oksygen (O₂), karbondioksid (CO₂), sukker (C₁₂H₂₂O₁₁)</p>
+      <p class="steg" data-steg="6">Kroppen din består mest av molekyler.</p></div>
+  </div>` },
+
+{ t: 'Egenskaper til stoffene', h: `
+  <table class="egensk">
+    <thead><tr><th style="background:none"></th><th style="background:var(--e)">Metaller</th><th style="background:var(--p)">Salter</th><th style="background:var(--gronn)">Molekylære stoffer</th></tr></thead>
+    <tbody>
+      <tr class="steg" data-steg="1"><th>Smeltepunkt</th><td>Oftest høyt, men varierer mye</td><td>Høyt</td><td>Lavt</td></tr>
+      <tr class="steg" data-steg="2"><th>Ved 20 °C</th><td>Fast (unntatt kvikksølv)</td><td>Faste krystaller</td><td>Ofte gass eller væske</td></tr>
+      <tr class="steg" data-steg="3"><th>Leder strøm?</th><td>Ja, alltid</td><td>Bare smeltet eller løst i vann</td><td>Nei</td></tr>
+      <tr class="steg" data-steg="4"><th>Hardhet</th><td>Kan bøyes og formes</td><td>Harde, men sprø</td><td>Ofte myke</td></tr>
+    </tbody>
+  </table>
+  <p class="sporsmal midt steg" data-steg="5">Saltkrystaller leder ikke strøm, men saltvann gjør det. Hvorfor?</p>
+  <p class="def gronn steg" data-steg="6">I vann kan ionene bevege seg fritt. Ladninger som beveger seg, gir strøm. I krystallen sitter ionene fast.</p>` },
+
+{ t: 'Oppgave: Sorter stoffene', h: `
+  <p class="stor midt">To og to: sorter stoffene i metaller, salter og molekylære stoffer.</p>
+  <div class="brikker"><span>jern</span><span>bordsalt (NaCl)</span><span>vann (H₂O)</span><span>oksygen (O₂)</span><span>kobber</span><span>magnesiumoksid (MgO)</span><span>sukker</span><span>gull</span><span>karbondioksid (CO₂)</span><span>kaliumklorid (KCl)</span><span>aluminium</span><span>metan (CH₄)</span></div>
+  <p class="sporsmal midt">Tips: Finn grunnstoffene i periodesystemet. Er de metaller eller ikke-metaller?</p>
+  <div class="tre steg" data-steg="1">
+    <div class="kol met"><h3>Metaller</h3><p>jern, kobber, gull, aluminium</p></div>
+    <div class="kol ion"><h3>Salter</h3><p>bordsalt, magnesiumoksid, kaliumklorid</p></div>
+    <div class="kol kov"><h3>Molekylære stoffer</h3><p>vann, oksygen, sukker, karbondioksid, metan</p></div>
+  </div>` },
+
+{ t: 'Smeltepunkt varierer', h: `
+  <p class="def">For å smelte et stoff må partiklene få nok energi til å komme løs fra plassene sine.</p>
+  <div class="tre">
+    <div class="kol ion steg" data-steg="1"><h3>Salter: høyt</h3><p>Hvert ion holdes av mange ioner rundt seg i krystallen. Sterkt!</p><p><b>NaCl:</b> 801 °C<br><b>MgO:</b> 2852 °C</p></div>
+    <div class="kol kov steg" data-steg="2"><h3>Molekyler: lavt</h3><p>Bindingen <i>inni</i> molekylet er sterk, men kreftene <i>mellom</i> molekylene er svake.</p><p><b>O₂:</b> −218 °C<br><b>H₂O:</b> 0 °C</p></div>
+    <div class="kol met steg" data-steg="3"><h3>Metaller: varierer</h3><p>Fra flytende til ekstremt varmebestandig.</p><p><b>Kvikksølv:</b> −39 °C<br><b>Wolfram:</b> 3422 °C</p></div>
+  </div>
+  <p class="sporsmal midt steg" data-steg="4">Når is smelter, går vannmolekylene i stykker da?</p>
+  <p class="svar midt steg" data-steg="5">Nei! Molekylene slipper bare taket i hverandre. Det er fortsatt H₂O.</p>` },
+
+{ t: 'Kan du …?', h: `
+  <div style="max-width:46em;margin:0 auto;display:flex;flex-direction:column;gap:1.6vh">
+    <p class="stor">… forklare forskjellen på <span style="color:var(--p)">ionbinding</span>, <span style="color:var(--gronn)">elektronparbinding</span> og <span style="color:var(--e)">metallbinding</span>?</p>
+    <p class="stor steg" data-steg="1">… vise hvor metallene og ikke-metallene er i periodesystemet?</p>
+    <p class="stor steg" data-steg="2">… nevne tre metalliske egenskaper?</p>
+    <p class="stor steg" data-steg="3">… si om et stoff er et metall, et salt eller et molekylært stoff, og nevne egenskaper til det?</p>
+    <p class="stor steg" data-steg="4">… forklare hvorfor salter har høyere smeltepunkt enn molekylære stoffer?</p>
+  </div>` },
+];
+
+// ---------- Navigasjon ----------
+const main = document.getElementById('lysbilder');
+main.innerHTML = L.map((l) => `<section>${l.h}</section>`).join('');
+const seksjoner = [...main.children];
+let s = 0, t = 0;
+try { const lagret = JSON.parse(sessionStorage.getItem('kjemi-lysbilde-3') || 'null'); if (lagret) { s = Math.min(lagret[0], L.length - 1); t = lagret[1]; } } catch (e) {}
+const maksSteg = (sek) => Math.max(0, ...[...sek.querySelectorAll('[data-steg]')].map((e) => +e.dataset.steg));
+function vis() {
+  seksjoner.forEach((sek, i) => sek.classList.toggle('aktiv', i === s));
+  seksjoner[s].querySelectorAll('[data-steg]').forEach((e) => e.classList.toggle('vis', +e.dataset.steg <= t));
+  document.getElementById('tittel').textContent = L[s].t;
+  document.getElementById('teller').textContent = `${s + 1} / ${L.length}`;
+  try { sessionStorage.setItem('kjemi-lysbilde-3', JSON.stringify([s, t])); } catch (e) {}
+}
+function neste() { if (t < maksSteg(seksjoner[s])) t++; else if (s < L.length - 1) { s++; t = 0; } vis(); }
+function forrige() { if (t > 0) t--; else if (s > 0) { s--; t = maksSteg(seksjoner[s]); } vis(); }
+document.getElementById('neste').onclick = neste;
+document.getElementById('forrige').onclick = forrige;
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); neste(); }
+  if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); forrige(); }
+  if (e.key === 'Home') { s = 0; t = 0; vis(); }
+});
+vis();
+</script>
+</body>
+</html>

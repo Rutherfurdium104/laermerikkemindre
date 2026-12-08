@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodesystemet – metaller og ikke-metaller</title>
+<style>
+  :root { --met: #2f6fd6; --metF: #dbe4fb; --ikke: #1f9d6b; --ikkeF: #d7f0e3; --halv: #e07a2f; --halvF: #fde6d3; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2.2vh 2.5vw; gap: 1.3vh; font-size: clamp(12px, 1.4vw, 26px); overflow: hidden; }
+  .topp { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+  h1 { margin: 0; font-size: 1.6em; }
+  .faner button { font-size: .75em; }
+  .ps { display: grid; grid-template-columns: repeat(18, 1fr); gap: .25vw; width: min(100%, 132vh); margin: 0 auto; }
+  .c { aspect-ratio: 1 / 1.05; border: 2px solid var(--linje); border-radius: .25em; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; cursor: pointer; transition: background .4s, border-color .4s; padding: 0; font: inherit; color: var(--tekst); }
+  .c small { font-size: .52em; color: var(--dempet); align-self: flex-start; margin-left: .3em; }
+  .c b { font-size: 1.05em; }
+  .c.serie b { font-size: .62em; }
+  .c.met.vis { background: var(--metF); border-color: var(--met); }
+  .c.ikke.vis { background: var(--ikkeF); border-color: var(--ikke); }
+  .c.halv.vis { background: var(--halvF); border-color: var(--halv); }
+  .c.trapp { outline: .2em solid var(--tekst); outline-offset: -.1em; }
+  .c.valgt { outline: .25em solid #8a4fd6; outline-offset: -.1em; transform: scale(1.12); position: relative; z-index: 2; }
+  .tom { visibility: hidden; }
+  .nedre { display: grid; grid-template-columns: 1fr auto; gap: 2vw; align-items: start; min-height: 6.5em; }
+  .info { font-size: 1em; line-height: 1.35; }
+  .info .stor { font-size: 1.35em; font-weight: 800; }
+  .merke { display: inline-block; padding: .05em .5em; border-radius: .3em; font-weight: 800; color: #fff; }
+  .m-met { background: var(--met); } .m-ikke { background: var(--ikke); } .m-halv { background: var(--halv); }
+  .knapper { display: flex; flex-wrap: wrap; gap: .4em; justify-content: flex-end; max-width: 34em; }
+  button { font: inherit; font-size: .85em; padding: .3em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+    .knapper button.met { border-color: var(--met); color: var(--met); font-weight: 700; }    .knapper button.ikke { border-color: var(--ikke); color: var(--ikke); font-weight: 700; }   .knapper button.halv { border-color: var(--halv); color: var(--halv); font-weight: 700; }
+  button.aktiv { color: #fff !important; } button.met.aktiv { background: var(--met); } button.ikke.aktiv { background: var(--ikke); } button.halv.aktiv { background: var(--halv); }
+  button.svart { background: var(--tekst); color: #fff; border-color: var(--tekst); }
+  .riktig { color: var(--ikke); font-weight: 800; } .feil { color: #d1345b; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="topp"><h1>Periodesystemet: metaller og ikke-metaller</h1>
+  <span class="faner"><button id="modusUtforsk" class="svart">Utforsk</button> <button id="modusQuiz">Quiz: metall eller ikke?</button></span></div>
+<div class="ps" id="ps"></div>
+<div class="nedre">
+  <div class="info" id="info"></div>
+  <div class="knapper" id="knapper"></div>
+</div>
+<script>
+const SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const NAVN = {1:'hydrogen',2:'helium',3:'litium',4:'beryllium',5:'bor',6:'karbon',7:'nitrogen',8:'oksygen',9:'fluor',10:'neon',11:'natrium',12:'magnesium',13:'aluminium',14:'silisium',15:'fosfor',16:'svovel',17:'klor',18:'argon',19:'kalium',20:'kalsium',21:'scandium',22:'titan',23:'vanadium',24:'krom',25:'mangan',26:'jern',27:'kobolt',28:'nikkel',29:'kobber',30:'sink',31:'gallium',32:'germanium',33:'arsen',34:'selen',35:'brom',36:'krypton',37:'rubidium',38:'strontium',39:'yttrium',40:'zirkonium',41:'niob',42:'molybden',43:'technetium',44:'ruthenium',45:'rhodium',46:'palladium',47:'sølv',48:'kadmium',49:'indium',50:'tinn',51:'antimon',52:'tellur',53:'jod',54:'xenon',55:'cesium',56:'barium',72:'hafnium',73:'tantal',74:'wolfram',75:'rhenium',76:'osmium',77:'iridium',78:'platina',79:'gull',80:'kvikksølv',81:'thallium',82:'bly',83:'vismut',84:'polonium',85:'astat',86:'radon',87:'francium',88:'radium',104:'rutherfordium',105:'dubnium',106:'seaborgium',107:'bohrium',108:'hassium',109:'meitnerium',110:'darmstadtium',111:'røntgenium',112:'copernicium',113:'nihonium',114:'flerovium',115:'moscovium',116:'livermorium',117:'tenness',118:'oganesson'};
+const IKKE = [1,2,6,7,8,9,10,15,16,17,18,34,35,36,53,54,86,118];
+const HALV = [5,14,32,33,51,52,85,117];
+const GASS = [1,2,7,8,9,10,17,18,36,54,86], VASKE = [35,80];
+const type = (Z) => IKKE.includes(Z) ? 'ikke' : HALV.includes(Z) ? 'halv' : 'met';
+const TYPENAVN = { met: 'metall', ikke: 'ikke-metall', halv: 'halvmetall' };
+const stor = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function plass(Z) {
+  const start = [0, 1, 3, 11, 19, 37, 55, 87, 119];
+  let rad = 1; while (Z >= start[rad + 1]) rad++;
+  const i = Z - start[rad];
+  if (rad === 1) return [1, Z === 1 ? 1 : 18];
+  if (rad <= 3) return [rad, i < 2 ? i + 1 : i + 11];
+  if (rad <= 5) return [rad, i + 1];
+  if (i < 2) return [rad, i + 1];
+  if (i < 17) return null; // lantanoider / aktinoider samles i én rute
+  return [rad, i - 14 + 1];
+}
+const ps = document.getElementById('ps'), info = document.getElementById('info'), knapper = document.getElementById('knapper');
+const celler = {};
+const nett = {};
+for (let Z = 1; Z <= 118; Z++) { const p = plass(Z); if (p) nett[p.join()] = Z; }
+for (let r = 1; r <= 7; r++) for (let c = 1; c <= 18; c++) {
+  const Z = nett[r + ',' + c];
+  const d = document.createElement('button');
+  if (Z) { d.className = 'c ' + type(Z); d.innerHTML = `<small>${Z}</small><b>${SYM[Z - 1]}</b>`; d.onclick = () => klikk(Z); celler[Z] = d; }
+  else if (c === 3 && r >= 6) { d.className = 'c met serie'; d.innerHTML = `<small>${r === 6 ? '57–71' : '89–103'}</small><b>${r === 6 ? 'La–Lu' : 'Ac–Lr'}</b>`; d.onclick = () => serie(r); celler['s' + r] = d; }
+  else d.className = 'c tom';
+  ps.append(d);
+}
+const vis = { met: false, ikke: false, halv: false, trapp: false };
+let modus = 'utforsk', valgt = null, quiz = { Z: 0, riktig: 0, antall: 0, svart: false };
+const antall = (t) => { let n = 0; for (let Z = 1; Z <= 118; Z++) if (type(Z) === t) n++; return n; };
+function tegn() {
+  for (const d of ps.querySelectorAll('.c')) {
+    for (const t of ['met', 'ikke', 'halv']) if (d.classList.contains(t)) d.classList.toggle('vis', vis[t]);
+    d.classList.toggle('trapp', vis.trapp && d.classList.contains('halv'));
+    d.classList.remove('valgt');
+  }
+  if (valgt && celler[valgt]) celler[valgt].classList.add('valgt');
+}
+function utforskInfo() {
+  if (valgt) return;
+  const linjer = [];
+  if (!vis.met && !vis.ikke && !vis.halv) linjer.push('<span class="stor">Hvor mange av de 118 grunnstoffene tror du er metaller?</span>');
+  if (vis.met) linjer.push(`<span class="merke m-met">Metaller</span> ${antall('met')} av 118. Til venstre og i midten. Blanke, leder strøm og varme, kan formes.`);
+  if (vis.ikke) linjer.push(`<span class="merke m-ikke">Ikke-metaller</span> ${antall('ikke')} av 118. Øverst til høyre (og hydrogen!). Leder ikke strøm, mange er gasser.`);
+  if (vis.halv) linjer.push(`<span class="merke m-halv">Halvmetaller</span> ${antall('halv')} av 118. Litt av begge deler. Silisium brukes i datamaskinbrikker.`);
+  if (vis.trapp) linjer.push('<b>Trappa</b> skiller metallene (til venstre) fra ikke-metallene (til høyre).');
+  info.innerHTML = linjer.join('<br>');
+}
+function klikk(Z) {
+  if (modus === 'quiz') return;
+  valgt = valgt === Z ? null : Z; tegn();
+  if (!valgt) return utforskInfo();
+  const t = type(Z), tilstand = GASS.includes(Z) ? 'gass' : VASKE.includes(Z) ? 'væske' : 'fast stoff';
+  info.innerHTML = `<span class="stor">${Z} ${SYM[Z - 1]} – ${stor(NAVN[Z] ?? '')}</span><br><span class="merke m-${t}">${stor(TYPENAVN[t])}</span> · ${stor(tilstand)} ved romtemperatur` +
+    (Z === 1 ? '<br>Står til venstre, men er et ikke-metall!' : '') + (Z === 80 ? '<br>Det eneste metallet som er flytende ved romtemperatur.' : '');
+}
+function serie(r) {
+  if (modus === 'quiz') return;
+  valgt = null; tegn();
+  info.innerHTML = `<span class="stor">${r === 6 ? 'Lantanoidene (57–71)' : 'Aktinoidene (89–103)'}</span><br><span class="merke m-met">Metaller</span> Alle 15 er metaller. De står vanligvis i en egen rad under tabellen.`;
+}
+function lagKnapper() {
+  knapper.innerHTML = '';
+  if (modus === 'utforsk') {
+    for (const [t, tekst] of [['met', 'Metaller'], ['ikke', 'Ikke-metaller'], ['halv', 'Halvmetaller']]) {
+      const b = document.createElement('button'); b.className = t + (vis[t] ? ' aktiv' : ''); b.textContent = (vis[t] ? 'Skjul ' : 'Vis ') + tekst.toLowerCase();
+      b.onclick = () => { vis[t] = !vis[t]; valgt = null; tegn(); lagKnapper(); utforskInfo(); }; knapper.append(b);
+    }
+    const tr = document.createElement('button'); tr.textContent = vis.trapp ? 'Skjul trappa' : 'Vis trappa';
+    tr.onclick = () => { vis.trapp = !vis.trapp; valgt = null; tegn(); lagKnapper(); utforskInfo(); }; knapper.append(tr);
+    const nl = document.createElement('button'); nl.textContent = 'Nullstill';
+    nl.onclick = () => { Object.keys(vis).forEach((k) => vis[k] = false); valgt = null; tegn(); lagKnapper(); utforskInfo(); }; knapper.append(nl);
+  } else if (!quiz.svart) {
+    for (const t of ['met', 'halv', 'ikke']) { const b = document.createElement('button'); b.className = t; b.textContent = stor(TYPENAVN[t]); b.onclick = () => svar(t); knapper.append(b); }
+  } else { const b = document.createElement('button'); b.className = 'svart'; b.textContent = 'Neste grunnstoff ▶'; b.onclick = nyttSporsmal; knapper.append(b); }
+}
+const KJENTE = [26, 29, 79, 47, 13, 11, 12, 20, 19, 30, 82, 80, 50, 28, 22, 24, 8, 7, 6, 16, 17, 1, 2, 10, 18, 53, 15, 9, 35, 14, 3, 78];
+let kø = [];
+function nyttSporsmal() {
+  if (!kø.length) kø = [...KJENTE].sort(() => Math.random() - .5);
+  quiz.Z = kø.pop(); quiz.svart = false; valgt = quiz.Z; tegn();
+  info.innerHTML = `<span class="stor">Er ${NAVN[quiz.Z]} (${SYM[quiz.Z - 1]}) et metall, et halvmetall eller et ikke-metall?</span><br><span style="color:var(--dempet)">Riktige: ${quiz.riktig} av ${quiz.antall}</span>`;
+  lagKnapper();
+}
+function svar(t) {
+  const fasit = type(quiz.Z); quiz.antall++; quiz.svart = true;
+  const ok = t === fasit; if (ok) quiz.riktig++;
+  celler[quiz.Z].classList.add('vis');
+  info.innerHTML = `<span class="stor">${stor(NAVN[quiz.Z])} (${SYM[quiz.Z - 1]}): <span class="${ok ? 'riktig' : 'feil'}">${ok ? 'Riktig!' : 'Ikke helt.'}</span></span><br>Det er et <span class="merke m-${fasit}">${TYPENAVN[fasit]}</span> · Riktige: ${quiz.riktig} av ${quiz.antall}`;
+  lagKnapper();
+}
+function settModus(m) {
+  modus = m; valgt = null;
+  document.getElementById('modusUtforsk').className = m === 'utforsk' ? 'svart' : '';
+  document.getElementById('modusQuiz').className = m === 'quiz' ? 'svart' : '';
+  if (m === 'quiz') { Object.keys(vis).forEach((k) => vis[k] = false); quiz = { Z: 0, riktig: 0, antall: 0, svart: false }; tegn(); nyttSporsmal(); }
+  else { tegn(); lagKnapper(); utforskInfo(); }
+}
+document.getElementById('modusUtforsk').onclick = () => settModus('utforsk');
+document.getElementById('modusQuiz').onclick = () => settModus('quiz');
+settModus('utforsk');
+</script>
+</body>
+</html>

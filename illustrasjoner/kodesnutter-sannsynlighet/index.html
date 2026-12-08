@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kodesnutter – sannsynlighet og statistikk</title>
+<style>
+  :root { --e: #2f6fd6; --gronn: #1f9d6b; --tekst: #1d2330; --dempet: #6a7182; --linje: #dcdfe6; --flate: #f3f5f9; --kode: #1f2430; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 2vh 2.2vw; gap: 1.2vh; font-size: clamp(13px, 1.45vw, 26px); overflow: hidden; }
+  .topp { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.45em; }
+  .faner { display: flex; gap: .3em; flex-wrap: wrap; }
+  .faner button { min-width: 2.2em; }
+  .faner button.valgt { background: var(--e); border-color: var(--e); color: #fff; }
+  .innhold { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.8vw; }
+  .kodeboks { background: var(--kode); color: #e8eaf0; border-radius: .6em; padding: .8em 0; overflow: auto; font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 1.1em; line-height: 1.5; }
+  .kodeboks h2 { font-family: system-ui, sans-serif; font-size: .95em; margin: 0 1em .5em; color: #9fb3d9; }
+  .l { display: grid; grid-template-columns: 2.6em 1fr; white-space: pre; padding: 0 1em 0 0; cursor: pointer; border-left: .25em solid transparent; transition: background .2s; }
+  .l .nr { color: #6b7488; text-align: right; padding-right: .9em; user-select: none; }
+  .l.aktiv { background: #33405e; border-left-color: #ffd25e; }
+  .l.ferdig { opacity: .7; }
+  .kw { color: #c792ea; } .fn { color: #82aaff; } .st { color: #c3e88d; } .tall { color: #f78c6c; } .kom { color: #7f8aa3; font-style: italic; }
+  .side { display: flex; flex-direction: column; gap: .8em; min-height: 0; }
+  .forklaring { background: var(--flate); border-radius: .6em; padding: .7em 1em; min-height: 6.5em; }
+  .forklaring h3 { margin: 0 0 .3em; font-size: 1em; color: var(--e); }
+  .forklaring p { margin: 0; line-height: 1.4; }
+  .forklaring code, .sporsmal code { background: #e3e8f0; padding: 0 .25em; border-radius: .2em; font-size: .92em; }
+  .sporsmal { border: 2px dashed var(--linje); border-radius: .6em; padding: .6em 1em; }
+  .sporsmal b { color: var(--gronn); }
+  .utskrift { flex: 1; min-height: 4em; background: #0f1320; color: #b9f6ca; border-radius: .6em; padding: .6em 1em; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; white-space: pre; overflow: auto; }
+  .utskrift .tom { color: #6b7488; font-style: italic; font-family: system-ui, sans-serif; white-space: normal; }
+  .kontroll { display: flex; justify-content: space-between; align-items: center; gap: .5em; flex-wrap: wrap; }
+  .kontroll > div { display: flex; gap: .4em; }
+  button { font: inherit; font-size: .85em; padding: .3em .9em; border-radius: .5em; border: 2px solid var(--linje); background: #fff; color: var(--tekst); cursor: pointer; }
+  button.hoved { background: var(--gronn); border-color: var(--gronn); color: #fff; }
+  button.kjor { background: var(--kode); border-color: var(--kode); color: #b9f6ca; }
+  .hint { color: var(--dempet); font-size: .7em; }
+</style>
+</head>
+<body>
+<div class="topp"><h1>Kode linje for linje</h1><div class="faner" id="faner"></div></div>
+<div class="innhold">
+  <div class="kodeboks" id="kode"></div>
+  <div class="side">
+    <div class="forklaring" id="forklaring"></div>
+    <div class="sporsmal" id="sporsmal"></div>
+    <div class="utskrift" id="utskrift"></div>
+  </div>
+</div>
+<div class="kontroll">
+  <div><button id="forrige">◀ Forrige linje</button><button id="neste" class="hoved">Neste linje ▶</button></div>
+  <span class="hint">→ / mellomrom = neste linje · 1–8 = velg program · K = kjør</span>
+  <div><button id="kopier">📋 Kopier koden</button><button id="kjor" class="kjor">▶ Kjør programmet</button></div>
+</div>
+<script>
+// ---------- Python-lignende hjelpere for «Kjør» ----------
+const randint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const choice = (liste) => liste[Math.floor(Math.random() * liste.length)];
+const tellAntall = (liste, x) => liste.filter((y) => y === x).length;
+const pyFloat = (x) => Number.isInteger(x) ? x.toFixed(1) : String(x);
+
+// Hvert program: tittel, linjer [kode, forklaring], spørsmål og en «kjør»-funksjon som lager utskriften.
+const PROGRAM = [
+  { tittel: 'Ett terningkast',
+    linjer: [
+      ['import random', 'Vi henter verktøykassa <code>random</code>. Den kan lage tilfeldige tall.'],
+      ['', ''],
+      ['kast = random.randint(1, 6)', '<code>randint(1, 6)</code> lager et tilfeldig heltall fra og med 1 til og med 6. Tallet lagres i variabelen <code>kast</code>. Tegnet <code>=</code> betyr «lagre i».'],
+      ['print("Du fikk", kast)', '<code>print</code> skriver ut. Teksten i anførselstegn skrives som den er, og <code>kast</code> erstattes med tallet som ligger i variabelen.'],
+    ],
+    sporsmal: 'Hva må du endre for å kaste en terning med 20 sider?',
+    kjor: () => `Du fikk ${randint(1, 6)}` },
+
+  { tittel: 'Ett spinn på lykkehjulet',
+    linjer: [
+      ['import random', 'Henter verktøykassa <code>random</code>.'],
+      ['', ''],
+      ['hjul = ["rød", "rød", "rød", "blå", "blå", "gul"]', 'En <b>liste</b> med seks like store felt. «rød» står tre ganger fordi tre av feltene er røde.'],
+      ['resultat = random.choice(hjul)', '<code>choice</code> velger ett tilfeldig element fra lista. Alle seks feltene er like sannsynlige.'],
+      ['print("Hjulet stoppet på", resultat)', 'Skriver ut fargen hjulet stoppet på.'],
+      ['print("P(rød) =", hjul.count("rød"), "/", len(hjul))', '<code>count("rød")</code> teller hvor mange ganger «rød» står i lista (3). <code>len</code> gir lengden på lista (6). Det er gunstige utfall delt på mulige utfall.'],
+    ],
+    sporsmal: 'Hva er P(gul)? Hvordan kan du endre lista slik at gul blir like sannsynlig som rød?',
+    kjor: () => { const hjul = ['rød', 'rød', 'rød', 'blå', 'blå', 'gul']; return `Hjulet stoppet på ${choice(hjul)}\nP(rød) = 3 / 6`; } },
+
+  { tittel: 'Ti myntkast',
+    linjer: [
+      ['import random', 'Henter verktøykassa <code>random</code>.'],
+      ['', ''],
+      ['kron = 0', 'En <b>teller</b>. Den starter på 0 fordi vi ikke har fått noen kron ennå.'],
+      ['for i in range(10):', 'En <b>løkke</b>. Linjene med innrykk under kjøres 10 ganger.'],
+      ['    mynt = random.choice(["kron", "mynt"])', 'Velger «kron» eller «mynt». Begge er like sannsynlige.'],
+      ['    print(mynt)', 'Skriver ut resultatet av hvert kast.'],
+      ['    if mynt == "kron":', '<code>if</code> betyr «hvis». <code>==</code> sjekker om to ting er like. Husk: <code>=</code> betyr «lagre», <code>==</code> betyr «er lik?».'],
+      ['        kron = kron + 1', 'Øker telleren med 1. Linjen har dobbelt innrykk, så den kjøres bare når det ble kron.'],
+      ['', ''],
+      ['print("Antall kron:", kron)', 'Denne linjen har ikke innrykk. Den kjøres bare én gang, etter at løkka er ferdig.'],
+    ],
+    sporsmal: 'Blir det alltid 5 kron? Hva skjer hvis den siste linjen får innrykk?',
+    kjor: () => { let k = 0, u = []; for (let i = 0; i < 10; i++) { const m = choice(['kron', 'mynt']); u.push(m); if (m === 'kron') k++; } return u.join('\n') + `\nAntall kron: ${k}`; } },
+
+  { tittel: 'Hvor mange kast til første sekser?',
+    linjer: [
+      ['import random', 'Henter verktøykassa <code>random</code>.'],
+      ['', ''],
+      ['antall_kast = 0', 'Teller hvor mange kast vi har gjort.'],
+      ['terning = 0', 'En startverdi som ikke er 6, slik at løkka kan starte.'],
+      ['', ''],
+      ['while terning != 6:', '<code>while</code> betyr «så lenge». <code>!=</code> betyr «ikke lik». Løkka går så lenge terningen <i>ikke</i> viser 6.'],
+      ['    terning = random.randint(1, 6)', 'Kaster terningen.'],
+      ['    antall_kast = antall_kast + 1', 'Teller kastet.'],
+      ['    print("Kast", antall_kast, ":", terning)', 'Skriver ut nummeret på kastet og hva terningen viste.'],
+      ['', ''],
+      ['print("Det tok", antall_kast, "kast å få en sekser")', 'Når vi får 6, stopper løkka, og denne linjen kjøres.'],
+    ],
+    sporsmal: 'Hva er det minste antallet kast det kan ta? Det største? Hvorfor bruker vi <code>while</code> og ikke <code>for</code> her?',
+    kjor: () => { let n = 0, t = 0, u = []; while (t !== 6) { t = randint(1, 6); n++; u.push(`Kast ${n} : ${t}`); } return u.join('\n') + `\nDet tok ${n} kast å få en sekser`; } },
+
+  { tittel: 'Relativ frekvens',
+    linjer: [
+      ['import random', 'Henter verktøykassa <code>random</code>.'],
+      ['', ''],
+      ['antall = 1000', 'Hvor mange ganger vi skal kaste. Prøv å endre tallet!'],
+      ['seksere = 0', 'Teller antall seksere.'],
+      ['', ''],
+      ['for i in range(antall):', 'Løkka går 1000 ganger.'],
+      ['    if random.randint(1, 6) == 6:', 'Kaster terningen og sjekker med én gang om den viste 6.'],
+      ['        seksere = seksere + 1', 'Teller sekseren.'],
+      ['', ''],
+      ['print("Relativ frekvens:", seksere / antall)', '<b>Relativ frekvens</b> = hvor mange ganger det skjedde delt på hvor mange forsøk. <code>/</code> betyr deling.'],
+      ['print("Sannsynlighet:", 1 / 6)', 'Den teoretiske sannsynligheten: 1 gunstig utfall av 6 mulige. Python skriver desimaltall med punktum.'],
+    ],
+    sporsmal: 'Hva skjer med den relative frekvensen hvis <code>antall</code> er 10? 100? 100 000?',
+    kjor: () => { let s = 0; for (let i = 0; i < 1000; i++) if (randint(1, 6) === 6) s++; return `Relativ frekvens: ${pyFloat(s / 1000)}\nSannsynlighet: 0.16666666666666666`; } },
+
+  { tittel: 'Lykkehjulet 600 ganger',
+    linjer: [
+      ['import random', 'Henter verktøykassa <code>random</code>.'],
+      ['', ''],
+      ['hjul = ["rød", "rød", "rød", "blå", "blå", "gul"]', 'Det samme lykkehjulet: tre røde, to blå og ett gult felt.'],
+      ['resultater = []', 'En tom liste. Her samler vi alle resultatene.'],
+      ['', ''],
+      ['for i in range(600):', 'Vi spinner 600 ganger.'],
+      ['    resultater.append(random.choice(hjul))', '<code>append</code> legger et nytt resultat bakerst i lista. Etter løkka har lista 600 farger.'],
+      ['', ''],
+      ['for farge in ["rød", "blå", "gul"]:', 'En løkke over fargene. Variabelen <code>farge</code> blir først «rød», så «blå», så «gul».'],
+      ['    print(farge, resultater.count(farge))', 'Teller hvor mange ganger fargen står i lista med resultater. Det gir en frekvenstabell.'],
+    ],
+    sporsmal: 'Omtrent hvor mange røde, blå og gule forventer du? Regn ut før du kjører.',
+    kjor: () => { const hjul = ['rød', 'rød', 'rød', 'blå', 'blå', 'gul'], r = []; for (let i = 0; i < 600; i++) r.push(choice(hjul)); return ['rød', 'blå', 'gul'].map((f) => `${f} ${tellAntall(r, f)}`).join('\n'); } },
+
+  { tittel: 'Summen av to terninger',
+    linjer: [
+      ['import random', 'Henter verktøykassa <code>random</code>.'],
+      ['', ''],
+      ['antall = 10000', 'Vi kaster to terninger 10 000 ganger.'],
+      ['treff = 0', 'Teller hvor mange ganger summen blir 7.'],
+      ['', ''],
+      ['for i in range(antall):', 'Løkka går 10 000 ganger.'],
+      ['    terning1 = random.randint(1, 6)', 'Kaster den første terningen.'],
+      ['    terning2 = random.randint(1, 6)', 'Kaster den andre terningen. To kast samtidig er et <b>sammensatt forsøk</b>.'],
+      ['    summen = terning1 + terning2', 'Legger sammen øynene på de to terningene.'],
+      ['    if summen == 7:', 'Sjekker om summen ble 7.'],
+      ['        treff = treff + 1', 'Teller treffet.'],
+      ['', ''],
+      ['print("Simulert:", treff / antall)', 'Den relative frekvensen fra simuleringen.'],
+      ['print("Teoretisk:", 6 / 36)', 'To terninger gir 6 · 6 = 36 kombinasjoner. Seks av dem gir sum 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).'],
+    ],
+    sporsmal: 'Endre programmet så det finner sannsynligheten for summen 12. Hva forventer du?',
+    kjor: () => { let t = 0; for (let i = 0; i < 10000; i++) if (randint(1, 6) + randint(1, 6) === 7) t++; return `Simulert: ${pyFloat(t / 10000)}\nTeoretisk: 0.16666666666666666`; } },
+
+  { tittel: 'Statistikk på ti terningkast',
+    linjer: [
+      ['kast = [3, 6, 2, 6, 5, 1, 6, 4, 2, 5]', 'En liste med ti terningkast. Nå trenger vi ikke <code>random</code>, for tallene står i lista.'],
+      ['', ''],
+      ['gjennomsnitt = sum(kast) / len(kast)', '<code>sum</code> legger sammen alle tallene (40). <code>len</code> teller hvor mange de er (10). 40 / 10 = 4.'],
+      ['variasjonsbredde = max(kast) - min(kast)', 'Største verdi minus minste verdi: 6 − 1 = 5.'],
+      ['sortert = sorted(kast)', 'Lager en ny, sortert liste: [1, 2, 2, 3, 4, 5, 5, 6, 6, 6].'],
+      ['median = (sortert[4] + sortert[5]) / 2', 'Ti tall er et partall, så medianen er gjennomsnittet av de to i midten. Python teller fra 0, så <code>sortert[4]</code> er tall nr. 5 (4), og <code>sortert[5]</code> er tall nr. 6 (5).'],
+      ['', ''],
+      ['print("Gjennomsnitt:", gjennomsnitt)', 'Skriver 4.0. Deling gir alltid desimaltall i Python.'],
+      ['print("Median:", median)', '(4 + 5) / 2 = 4,5'],
+      ['print("Variasjonsbredde:", variasjonsbredde)', '6 − 1 = 5'],
+      ['print("Antall seksere:", kast.count(6))', '<code>count(6)</code> teller hvor mange ganger 6 står i lista. Ingen andre tall kommer så mange ganger, så 6 er typetallet.'],
+    ],
+    sporsmal: 'Regn ut gjennomsnitt, median og variasjonsbredde for hånd før du kjører. Får du det samme?',
+    kjor: () => 'Gjennomsnitt: 4.0\nMedian: 4.5\nVariasjonsbredde: 5\nAntall seksere: 3' },
+];
+
+// ---------- Fargelegging av Python ----------
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function farge(linje) {
+  return esc(linje).replace(/("[^"]*")|(#.*$)|\b(import|for|in|if|elif|else|while|def|return|and|or|not)\b|\b(print|range|len|sum|max|min|sorted|randint|choice|count|append)\b|\b(\d+)\b/g,
+    (m, st, kom, kw, fn, tall) => st ? `<span class="st">${st}</span>` : kom ? `<span class="kom">${kom}</span>` : kw ? `<span class="kw">${kw}</span>` : fn ? `<span class="fn">${fn}</span>` : `<span class="tall">${tall}</span>`);
+}
+
+// ---------- Styring ----------
+let p = 0, linje = -1;
+const kodelinjer = () => PROGRAM[p].linjer.map((l, i) => i).filter((i) => PROGRAM[p].linjer[i][0].trim());
+const faner = document.getElementById('faner');
+PROGRAM.forEach((pr, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = pr.tittel; b.onclick = () => velg(i); faner.append(b); });
+function velg(i) { p = i; linje = -1; tegnKode(); oppdater(); document.getElementById('utskrift').innerHTML = '<span class="tom">Trykk «Kjør programmet» for å se hva det skriver ut. Gjett først!</span>'; }
+function tegnKode() {
+  const pr = PROGRAM[p];
+  document.getElementById('kode').innerHTML = `<h2>${p + 1}. ${pr.tittel}</h2>` + pr.linjer.map(([k], i) => `<div class="l" data-i="${i}"><span class="nr">${i + 1}</span><span>${farge(k) || ' '}</span></div>`).join('');
+  document.querySelectorAll('.l').forEach((d) => d.onclick = () => { if (PROGRAM[p].linjer[+d.dataset.i][0].trim()) { linje = +d.dataset.i; oppdater(); } });
+  [...faner.children].forEach((b, i) => b.classList.toggle('valgt', i === p));
+}
+function oppdater() {
+  const pr = PROGRAM[p];
+  document.querySelectorAll('.l').forEach((d) => { const i = +d.dataset.i; d.classList.toggle('aktiv', i === linje); d.classList.toggle('ferdig', linje >= 0 && i < linje); });
+  const f = document.getElementById('forklaring');
+  f.innerHTML = linje < 0
+    ? '<h3>Les hele programmet først</h3><p>Hva tror du programmet gjør? Hva tror du det skriver ut? Trykk «Neste linje» for å gå gjennom linje for linje.</p>'
+    : `<h3>Linje ${linje + 1}</h3><p>${pr.linjer[linje][1]}</p>`;
+  document.getElementById('sporsmal').innerHTML = `<b>Utfordring:</b> ${pr.sporsmal}`;
+  const aktiv = document.querySelector('.l.aktiv'); if (aktiv) aktiv.scrollIntoView({ block: 'nearest' });
+}
+function flytt(d) {
+  const kl = kodelinjer(), pos = kl.indexOf(linje);
+  if (d > 0) linje = pos < kl.length - 1 ? kl[pos + 1] : linje;
+  else linje = pos > 0 ? kl[pos - 1] : -1;
+  oppdater();
+}
+function kjor() { document.getElementById('utskrift').textContent = PROGRAM[p].kjor(); }
+document.getElementById('neste').onclick = () => flytt(1);
+document.getElementById('forrige').onclick = () => flytt(-1);
+document.getElementById('kjor').onclick = kjor;
+document.getElementById('kopier').onclick = async (e) => {
+  try { await navigator.clipboard.writeText(PROGRAM[p].linjer.map((l) => l[0]).join('\n') + '\n'); e.target.textContent = '✓ Kopiert'; } catch (_) { e.target.textContent = 'Kunne ikke kopiere'; }
+  setTimeout(() => e.target.textContent = '📋 Kopier koden', 1500);
+};
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); flytt(1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); flytt(-1); }
+  else if (/^[1-8]$/.test(e.key)) velg(+e.key - 1);
+  else if (e.key === 'k' || e.key === 'K') kjor();
+});
+velg(0);
+</script>
+</body>
+</html>

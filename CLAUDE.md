@@ -8,7 +8,7 @@ Siden er offentlig. Skriv aldri elevnavn, karakterer, tilpasninger eller annen e
 ## Struktur
 - `innhold/fag.yaml` – fag → grupper. Gruppe-id-er (`9d-matte`, `9e-matte`, `9e-nat`, `1p`, `it2`) brukes overalt.
 - `innhold/tagger.yaml` – **fast** taggliste. Bruk bare tagger herfra; legg til nye her først.
-- `innhold/timeplaner/*.yaml` – `alle_uker`, `kun_a`, `kun_b`, `ab_referanse`, `unntak`. Uke 49 i 2026 er B-uke.
+- `innhold/timeplaner/*.yaml` – `alle_uker`, `kun_a`, `kun_b`, `ab_referanse`, `unntak`. Uke 50 i 2026 er B-uke (uke 49 og 51 er A-uker).
 - `innhold/timer/ÅÅÅÅ-MM-DD-gruppe[-HHMM].md` – én fil per time. Dato og gruppe kommer fra filnavnet (ikke frontmatter). Skjema i `src/content.config.ts`.
 - `innhold/gjoremal.yaml`, `innhold/prover.yaml`.
 - `innhold/ark/<id>.md` – arbeidsark (sjekkliste, ord og regler, oppgaver, fasit). Vises på `/ark/<id>/`, kan skrives ut og vises på skjerm.

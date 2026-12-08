@@ -1,0 +1,58 @@
+# KOMPETANSEMÅL
+# Koble en time til mål med f.eks. «kompetansemal: [nat10-atommodeller, nat10-hypoteser]» i timefilen.
+# id-ene under brukes i timefilene. Ikke endre en id som allerede er i bruk.
+# Ny læreplan: legg til en ny blokk med egen id, navn og fag (fag-id fra fag.yaml).
+
+naturfag10:
+  navn: Naturfag etter 10. trinn
+  fag: naturfag9
+  kilde: https://www.udir.no/lk20/nat01-04
+  mal:
+    nat10-hypoteser:
+      tekst: stille spørsmål og lage hypoteser om naturfaglige fenomener, identifisere avhengige og uavhengige variabler og samle data for å finne svar
+    nat10-analysere:
+      tekst: analysere og bruke innsamlede data til å lage forklaringer, drøfte forklaringene i lys av relevant teori og vurdere kvaliteten på egne og andres utforskinger
+    nat10-modeller:
+      tekst: bruke og lage modeller for å forutsi eller beskrive naturfaglige prosesser og systemer og gjøre rede for modellenes styrker og begrensninger
+    nat10-risiko:
+      tekst: delta i risikovurderinger knyttet til forsøk og følge sikkerhetstiltakene
+      forklaring: Risikovurderinger er knyttet til farer og problemer som kan oppstå og tiltak for å unngå at det går galt.
+    nat10-forskning:
+      tekst: gi eksempler på dagsaktuell forskning og drøfte hvordan ny kunnskap genereres gjennom samarbeid og kritisk tilnærming til eksisterende kunnskap
+    nat10-sender-mottaker:
+      tekst: utforske, forstå og lage teknologiske systemer som består av en sender og en mottaker
+      forklaring: Kompetansemålet er tenkt å kunne kobles til andre kompetansemål og programmering kan inngå i arbeidet med dette.
+    nat10-programmering:
+      tekst: bruke programmering til å utforske naturfaglige fenomener
+      forklaring: Kompetansemålet er tenkt å kunne kobles til andre kompetansemål.
+    nat10-reaksjoner:
+      tekst: utforske kjemiske reaksjoner, forklare massebevaring og gjøre rede for betydninger av noen forbrenningsreaksjoner
+    nat10-atommodeller:
+      tekst: bruke atommodeller og periodesystemet til å gjøre rede for egenskaper til grunnstoffer og kjemiske forbindelser
+    nat10-drivhuseffekten:
+      tekst: beskrive drivhuseffekten og gjøre rede for faktorer som kan forårsake globale klimaendringer
+    nat10-energi:
+      tekst: gjøre rede for energibevaring og energikvalitet og utforske ulike måter å omdanne, transportere og lagre energi på
+    nat10-energi-miljo:
+      tekst: drøfte hvordan energiproduksjon og energibruk kan påvirke miljøet lokalt og globalt
+    nat10-evolusjon:
+      tekst: beskrive hvordan forskere har kommet fram til evolusjonsteorien og bruke denne til å forklare utvikling av biologisk mangfold
+    nat10-celler:
+      tekst: sammenligne celler hos ulike organismer og beskrive sammenhenger mellom oppbygning og funksjon
+    nat10-okosystem:
+      tekst: utforske sammenhenger mellom abiotiske og biotiske faktorer i et økosystem og diskutere hvordan energi og materie omdannes i kretsløp
+      forklaring: Materie er en fellesbetegnelse for stoffer og partiklene stoffer er satt sammen av. Alt stoff rundt oss, fra elementærpartikler, til molekyler, celler, mennesker, trær, fjell, planeter, stjerner og galakser består av materie.
+    nat10-naturressurser:
+      tekst: gi eksempler på og drøfte aktuelle dilemmaer knyttet til utnyttelse av naturressurser og tap av biologisk mangfold
+    nat10-samisk-kunnskap:
+      tekst: gi eksempler på samers tradisjonelle kunnskap om naturen og diskutere hvordan denne kunnskapen kan bidra til bærekraftig forvaltning av naturen
+    nat10-fotosyntese:
+      tekst: gjøre rede for hvordan fotosyntese og celleånding gir energi til alt levende gjennom karbonkretsløpet
+    nat10-platetektonikk:
+      tekst: bruke platetektonikkteorien til å forklare jordas utvikling over tid og gi eksempler på observasjoner som støtter teorien
+    nat10-seksuell-helse:
+      tekst: drøfte spørsmål knyttet til seksuell og reproduktiv helse
+    nat10-signalsystemer:
+      tekst: sammenligne nervesystemet og hormonsystemet og beskrive hvordan rusmidler, legemidler, miljøgifter og doping påvirker signalsystemene
+    nat10-immunforsvar:
+      tekst: beskrive kroppens immunforsvar og hvordan vaksiner virker, og gjøre rede for hva vaksiner betyr for folkehelsen
